@@ -5,6 +5,14 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — claude-animated-shorts vendored (DONE)
+Owner order (a YouTube video, "get this tool and put it on the Animation repo"): Mr omi's free Claude skill, MIT, from the video description.
+- **Vendored** into `studio/toolkit/claude-animated-shorts/` @ e3b817b (SKILL.md, README, STYLE_BIBLE, 7 reports, `templates/` source, LICENSE): wrapper skill
+  `claude-animated-shorts`, SKILLS.md row, capability row, TECH_RADAR row, toolkit README row, Arabic guide in `docs/studio/SKILLS.md`.
+- **Left out on purpose:** `references/frames` and `references/sheets` (about 18 MB of another channel's frames; upstream says study only). Code was read: no network calls,
+  only ffmpeg subprocesses.
+- **Caveat:** its render route uses Remotion (company licence above 3 people). Not run here; no film made with it yet.
+
 ## 2026-11-11 — Improvement pass: front door, servers, any-model door, web builder and the gallery
 
 Owner order: "improve this app in all ways possible". The studio was probed the way it is used (every command with wrong input, malformed specs, the web check run on every page we show) and each defect found was fixed with a test.

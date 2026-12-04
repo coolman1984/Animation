@@ -1,6 +1,6 @@
 {
   "about": "Third-party agent tools vendored whole (owner order 2026-10-24: 'take everything we can learn and every tool we can use'). Each package is copied unchanged from a pinned commit except the listed removals; its licence travels with it. Front door: node studio/studio.mjs toolkit. Guide: toolkit/README.md.",
-  "updated": "2026-11-10",
+  "updated": "2026-12-04",
   "packages": [
     {
       "name": "impeccable",
@@ -239,6 +239,27 @@
       "department": "web",
       "what": "Emil Kowalski's 18 design-engineering skills (Vercel/Linear): animation decisions (should it animate, purpose, easing, duration), animate, choreograph, gestures, review/improve/find/remove animations, animation performance and vocabulary, Apple design, mobile-native web fixes, break-ui worst-case data, prototype picker, UI library picks, Sonner, Expo/React Native motion and modern Swift. Text only, no scripts.",
       "changed": "Whole skills folder + README and the two cheatsheets; .gitattributes, .pl and repo images stay upstream. Not installed with `npx skills add` (unpinned, writes its own agent folders): the wrapper skill routes every model to this pinned copy."
+    },
+    {
+      "name": "claude-animated-shorts",
+      "repo": "mromidev/claude-animated-shorts",
+      "commit": "e3b817b",
+      "licence": "MIT",
+      "from": ".",
+      "include": [
+        "SKILL.md",
+        "README.md",
+        "references/STYLE_BIBLE.md",
+        "references/reports",
+        "templates"
+      ],
+      "notices": [
+        "LICENSE"
+      ],
+      "skill": "claude-animated-shorts",
+      "department": "motion",
+      "what": "Mr omi's free Claude skill for 55-70 s vertical animated story shorts (2D cartoon characters in a colourful 3D world, three.js inside Remotion): pipeline from facts and script to renders, measured style reports (motion, depth, textures, characters, lighting, outlines, grade), and the full source of the proof short (world, ink outlines, lens blur, grade, camera) plus synthesized SFX/music/mix scripts.",
+      "changed": "Left out references/frames and references/sheets (about 18 MB of frames taken from another channel's videos: the upstream README says study only, so they are not republished in a public repo). Code, docs and reports are copied unedited. Not run here: it needs Remotion (company licence above 3 people), a GPU PC and ffmpeg."
     }
   ],
   "notVendored": [
