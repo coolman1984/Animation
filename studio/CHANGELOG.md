@@ -5,6 +5,11 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — three.js and Remotion installed
+
+Owner order: "install both". `node studio.mjs setup gpu` → three 0.186.1 + pixi.js 8.22.0 in `vendor/` (caps: three ready, pixi ready). Remotion 4.0.548 as an isolated project `engines/remotion/` (exact pins, own README, `render.mjs` using the machine's Chromium so nothing is downloaded); capability `remotion` LEARN → EXPERIMENTAL.
+Evidence: `node render.mjs` rendered `Proof` (three.js cube, 1080×1920, 30 fps, 3.0 s, H.264) in 14.2 s; three frames looked at. Not verified: the animated-shorts bridge source inside Remotion (needs @react-three/postprocessing), Windows Chrome path. Licence: Remotion needs a company licence above 3 people.
+
 ## 2026-12-04 — claude-animated-shorts vendored (cartoon story Shorts)
 
 Owner order: "learn precisely from this repo and bring all its contents into both repos" (mromidev/claude-animated-shorts, MIT, 6.2k stars).
