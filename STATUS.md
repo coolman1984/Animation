@@ -2,7 +2,9 @@
 
 Updated: 2026-12-04.
 
-**Current scope: DONE — three.js and Remotion installed (owner 2026-12-04: "install both").** three 0.186.1 via `setup gpu` (caps ready); Remotion 4.0.548 isolated in `studio/engines/remotion/` with a proof render (3D cube, 1080×1920, 3 s, 14 s). Remotion needs a company licence above 3 people. Details: `studio/CHANGELOG.md` 2026-12-04.
+**Current scope: DONE — Blender and Godot running (owner 2026-12-04).** Godot 4.5.1 (preview video made); Blender 5.3.0 as a Python module (`native/install.sh bpy`; the Blender download site is blocked here), demo .blend + Cycles render made; demo colour bug fixed. Details: `studio/CHANGELOG.md` 2026-12-04.
+
+**Previous scope: DONE — three.js and Remotion installed (owner 2026-12-04: "install both").** three 0.186.1 via `setup gpu` (caps ready); Remotion 4.0.548 isolated in `studio/engines/remotion/` with a proof render (3D cube, 1080×1920, 3 s, 14 s). Remotion needs a company licence above 3 people. Details: `studio/CHANGELOG.md` 2026-12-04.
 
 **Previous scope: DONE — claude-animated-shorts vendored (owner 2026-12-04: "learn precisely from this repo and bring everything into both repos").** Code, docs and the seven measured look reports in `studio/toolkit/animated-shorts/` (wrapper skill `animated-shorts`) and in Video-Creation `tools/animated-shorts/`; lessons in TECHNIQUES/CRAFT/YOUTUBE. The upstream's 58 reference frames/sheets (another channel's videos, marked private study by the upstream) were deliberately not copied. Not verified: no short rendered with it yet. Details: `studio/CHANGELOG.md` 2026-12-04.
 

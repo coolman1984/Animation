@@ -5,6 +5,11 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — Blender and Godot running in the cloud session
+
+Owner order: "we need Blender and Godot". Godot 4.5.1 installed with `native/install.sh godot` (hash checked); `native/preview.sh godot` wrote the 2 s preview video. The proxy refuses download.blender.org, so `install.sh bpy` installs Blender 5.3.0 as a Python module from PyPI (cached venv) and `preview.sh blender` runs the same script with `STUDIO_BLENDER_PY`: scene.blend + Cycles PNG in ~3 s. Fixed the demo: its teal was viewport-only and Cycles rendered grey; the Principled BSDF now carries the colour. `install.sh` download time is `STUDIO_DOWNLOAD_MAX_TIME` (default 300 s).
+Not verified: the Blender app 4.5.15 download (host blocked here), a Blender scene used in a film, GPU rendering.
+
 ## 2026-12-04 — three.js and Remotion installed
 
 Owner order: "install both". `node studio.mjs setup gpu` → three 0.186.1 + pixi.js 8.22.0 in `vendor/` (caps: three ready, pixi ready). Remotion 4.0.548 as an isolated project `engines/remotion/` (exact pins, own README, `render.mjs` using the machine's Chromium so nothing is downloaded); capability `remotion` LEARN → EXPERIMENTAL.
