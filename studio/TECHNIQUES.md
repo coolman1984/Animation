@@ -477,3 +477,17 @@ The owner's supplied visual references now guide composition, imagery, type and 
 `node studio.mjs youtube <share.mp4> --spec=studio-engine/films/<film>/spec.json --title="…" --fix` → `<video>.youtube/`. Chapters come from
 `"chapter": "<title>"` on the scenes that open one (first at 0:00, ≥ 3, each ≥ 10 s). `--fix` re-masters audio only (`masterAudio`, −14 LUFS,
 ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--format=shorts` (text band [48, 288, 888, 1248]). Guide: `YOUTUBE.md`.
+
+## Cartoon story Short numbers (from `toolkit/animated-shorts`, measured on 20 reference shorts) — 2026-12-04
+- **Script:** voice from frame 1, 3.5–4.1 words/s, no intro/logo/outro; hook = a paradox stated as fact (10–16 words); 3–6 escalation beats;
+  one mystery beat; pivot "You see," + an everyday analogy; ironic payoff in the last 1–2 sentences; the video ends on the last word.
+- **Camera:** ~80 % of frames hold, but no hold is static — push in 0.15–0.35 %/frame, 0.6 %/frame on punch words; moves are smootherstep
+  glides of 18–40 frames peaking ≤ 25 px/frame at 720p; hard cuts only on big jumps; place changes = 6–8 frame dissolve or a followed object;
+  impacts = a shake that flips sign every frame and decays over 7 frames; rolls 4–5°; a foreground prop in ~1/3 of shots.
+- **Depth:** lens blur on ~1/3 of screen time (close-ups 12–14 px, mediums 10–12 at 1080 wide), focus on the eyes; wides sharp; fog colour = horizon colour.
+- **Light/colour:** two-tone shade (cool tint only in shadow), golden hour = low backlight with violet-blue shadows, never brown; day median luma ~.57,
+  no crushed blacks (non-ink p5 ~.23); bloom only on true highlights (threshold 1.0); no film grain (it bloats the file and YouTube smears it).
+- **Ink:** a separate outline pass (depth jumps + normal creases) BEFORE the blur; ~3 px at 1080, near-black; characters keep their own plum
+  outline and are excluded from the world ink.
+- **Sound:** voice unchanged, music +3 dB, SFX −6 dB relative; −14 LUFS, LRA ~2.4 LU (Shorts are heavily compressed).
+- **Look-match loop:** one measurer per topic writes numbers (not adjectives) → one owner per file in sandboxes → merge → a verifier scores 8 areas /10 with frame numbers.

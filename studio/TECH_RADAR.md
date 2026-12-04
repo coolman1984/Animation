@@ -176,6 +176,7 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 ## Emil Kowalski's skills — 2026-11-10
 | Technology | What was learned | Decision | Source |
 |---|---|---|---|
+| mromidev/claude-animated-shorts (MIT, 6.2k stars per the owner's screenshot, 2026-12-04) | A complete code-made cartoon Short: Canvas2D bean-head characters as lit billboards, normal+depth ink pass before thin-lens blur, two-tone shade, per-shot day/golden light, smootherstep camera glides with creeping push-ins, synthesized SFX + ducked score, frame-by-frame QA; look reached by measuring a reference into numbers and a verifier scoring 8 areas | INTEGRATED: vendored @ e3b817b in `toolkit/animated-shorts/` (frames/sheets excluded), wrapper skill `animated-shorts`; Remotion itself not installed (licence above 3 people) | github.com/mromidev/claude-animated-shorts |
 | emilkowalski/skills (MIT, 18 skills, ~55k stars per the owner) | Animation decision order (frequency → purpose → easing → duration), strong custom curves, UI ≤ 300 ms, origin-aware popovers, press feedback, interruptible transitions, choreography, 1:1 gestures with momentum, composite-only performance, phone-native web fixes, worst-case data testing | INTEGRATED: vendored @ 715c180 in `toolkit/emil-skills/`, wrapper skill `emil-skills` for web stages C/D | github.com/emilkowalski/skills |
 
 ## SageCut (levantolabs) — 2026-10-27

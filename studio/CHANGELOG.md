@@ -5,6 +5,18 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — claude-animated-shorts vendored (cartoon story Shorts)
+
+Owner order: "learn precisely from this repo and bring all its contents into both repos" (mromidev/claude-animated-shorts, MIT, 6.2k stars).
+Read whole: skill, README, style bible, the seven measured look reports, the bridge-short source (14 TypeScript files), the sound synth (7 Python files) and the QA scripts; no network calls or installers in the code.
+
+- Vendored @ e3b817b through the toolkit (`toolkit/animated-shorts/`, 40 files, manifest row in `toolkit.json`), wrapper skill `animated-shorts`, routed in `SKILLS.md`, toolkit README and TECH_RADAR (INTEGRATED).
+- **Left out:** `references/frames/` (38) and `references/sheets/` (20): frames of a third-party channel's videos. The upstream itself marks them private study material ("never upload, publish or send"), and its MIT grant cannot cover another channel's copyright.
+- Lessons: script formula, camera, depth, light, ink and sound numbers in `TECHNIQUES.md`; the measure-then-match lesson in `CRAFT.md`; `YOUTUBE.md` §2b.
+- The same code and docs copied to the Video-Creation repo (`tools/animated-shorts/`).
+
+Evidence: `node studio.mjs toolkit check` PASS for the four animated-shorts rows; `npm test` (see STATUS). Not verified: no short rendered with it; Remotion is not installed and its company licence applies above 3 people.
+
 ## 2026-12-04 — YouTube layer: Shorts format, upload pack, retention guide
 
 Owner order: "videos and Shorts on YouTube made as code in the browser, turned into professional uploads, at the level of the big channels".
