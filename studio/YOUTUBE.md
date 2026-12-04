@@ -25,7 +25,7 @@ the two shapes, the retention craft and the upload pack. Craft rules here are st
 8. **Series, not singles.** One look per channel (`styles/` cards, one brand.json), one recurring opening grammar, one end grammar — channels are recognised by consistency.
 
 ## 2b. Cartoon story Shorts
-For a story Short with characters (history, science, "how did this happen"), use skill `animated-shorts` (`toolkit/animated-shorts/`):
+For a story Short with characters (history, science, "how did this happen"), use skill `claude-animated-shorts` (`toolkit/claude-animated-shorts/`):
 its script formula, camera numbers and look reports are summarised in `TECHNIQUES.md` (2026-12-04).
 
 ## 3. Production path

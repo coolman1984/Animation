@@ -241,7 +241,7 @@
       "changed": "Whole skills folder + README and the two cheatsheets; .gitattributes, .pl and repo images stay upstream. Not installed with `npx skills add` (unpinned, writes its own agent folders): the wrapper skill routes every model to this pinned copy."
     },
     {
-      "name": "animated-shorts",
+      "name": "claude-animated-shorts",
       "repo": "mromidev/claude-animated-shorts",
       "commit": "e3b817b",
       "licence": "MIT",
@@ -249,17 +249,17 @@
       "include": [
         "SKILL.md",
         "README.md",
-        "templates",
         "references/STYLE_BIBLE.md",
-        "references/reports"
+        "references/reports",
+        "templates"
       ],
       "notices": [
         "LICENSE"
       ],
-      "skill": "animated-shorts",
-      "department": "3d",
-      "what": "Animated story shorts (55-70 s vertical): flat 2D cartoon cards in an ink-outlined painted three.js world inside Remotion. Full source of the proven 'Bridge That Fell for a Song' short (world, characters, ink pass, lens blur, grade, story/camera), synthesized SFX + march score + ducked mix (Python/numpy/scipy), stills/side-by-side/merge/frame QA scripts, a measured style bible and seven measured look reports (motion, depth, textures, characters, lighting, outlines, grade).",
-      "changed": "Code and docs copied whole. NOT copied: references/frames (38) and references/sheets (20) — frames of a third-party channel's videos; the upstream marks them private study material, outside its MIT grant (the copyright is the channel's). Remotion is the upstream's engine: its company licence applies above 3 people; we read the code as recipes for our own Three.js/GPU route."
+      "skill": "claude-animated-shorts",
+      "department": "motion",
+      "what": "Mr omi's free Claude skill for 55-70 s vertical animated story shorts (2D cartoon characters in a colourful 3D world, three.js inside Remotion): pipeline from facts and script to renders, measured style reports (motion, depth, textures, characters, lighting, outlines, grade), and the full source of the proof short (world, ink outlines, lens blur, grade, camera) plus synthesized SFX/music/mix scripts.",
+      "changed": "Left out references/frames and references/sheets (about 18 MB of frames taken from another channel's videos: the upstream README says study only, so they are not republished in a public repo). Code, docs and reports are copied unedited. Not run here: it needs Remotion (company licence above 3 people), a GPU PC and ffmpeg."
     }
   ],
   "notVendored": [

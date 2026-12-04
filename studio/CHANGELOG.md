@@ -13,19 +13,11 @@ Not verified: the Blender app 4.5.15 download (host blocked here), a Blender sce
 ## 2026-12-04 — three.js and Remotion installed
 
 Owner order: "install both". `node studio.mjs setup gpu` → three 0.186.1 + pixi.js 8.22.0 in `vendor/` (caps: three ready, pixi ready). Remotion 4.0.548 as an isolated project `engines/remotion/` (exact pins, own README, `render.mjs` using the machine's Chromium so nothing is downloaded); capability `remotion` LEARN → EXPERIMENTAL.
-Evidence: `node render.mjs` rendered `Proof` (three.js cube, 1080×1920, 30 fps, 3.0 s, H.264) in 14.2 s; three frames looked at. Not verified: the animated-shorts bridge source inside Remotion (needs @react-three/postprocessing), Windows Chrome path. Licence: Remotion needs a company licence above 3 people.
+Evidence: `node render.mjs` rendered `Proof` (three.js cube, 1080×1920, 30 fps, 3.0 s, H.264) in 14.2 s; three frames looked at. Not verified: the claude-animated-shorts bridge source inside Remotion (needs @react-three/postprocessing), Windows Chrome path. Licence: Remotion needs a company licence above 3 people.
 
-## 2026-12-04 — claude-animated-shorts vendored (cartoon story Shorts)
+## 2026-12-04 — claude-animated-shorts: one copy, lessons and Video-Creation copy
 
-Owner order: "learn precisely from this repo and bring all its contents into both repos" (mromidev/claude-animated-shorts, MIT, 6.2k stars).
-Read whole: skill, README, style bible, the seven measured look reports, the bridge-short source (14 TypeScript files), the sound synth (7 Python files) and the QA scripts; no network calls or installers in the code.
-
-- Vendored @ e3b817b through the toolkit (`toolkit/animated-shorts/`, 40 files, manifest row in `toolkit.json`), wrapper skill `animated-shorts`, routed in `SKILLS.md`, toolkit README and TECH_RADAR (INTEGRATED).
-- **Left out:** `references/frames/` (38) and `references/sheets/` (20): frames of a third-party channel's videos. The upstream itself marks them private study material ("never upload, publish or send"), and its MIT grant cannot cover another channel's copyright.
-- Lessons: script formula, camera, depth, light, ink and sound numbers in `TECHNIQUES.md`; the measure-then-match lesson in `CRAFT.md`; `YOUTUBE.md` §2b.
-- The same code and docs copied to the Video-Creation repo (`tools/animated-shorts/`).
-
-Evidence: `node studio.mjs toolkit check` PASS for the four animated-shorts rows; `npm test` (see STATUS). Not verified: no short rendered with it; Remotion is not installed and its company licence applies above 3 people.
+The same upstream was vendored twice the same day (this branch as `toolkit/claude-animated-shorts`, main as `toolkit/claude-animated-shorts`, entry below). Merged onto main's copy: the duplicate folder, skill and manifest row were removed and every link points at `claude-animated-shorts`. Kept from this branch: the numbers in `TECHNIQUES.md` (script formula, camera, depth, light, ink, sound), the measure-then-match lesson in `CRAFT.md`, `YOUTUBE.md` §2b, and a copy for the Video-Creation repo (`tools/animated-shorts/`). The wrapper skill now notes that Remotion is installed in `engines/remotion/`.
 
 ## 2026-12-04 — YouTube layer: Shorts format, upload pack, retention guide
 
@@ -38,6 +30,13 @@ The studio's vertical delivery was built for Meta Reels; nothing modelled YouTub
 
 Evidence: `node --test test/youtube.test.mjs` 5/5 (one encodes a real 2 s clip and fixes its loudness to −14 LUFS); CLI run on a 40 s landscape test clip: 3 valid chapters, fixed copy −14 LUFS. `aixhr --format=shorts --stage=stills`: the text gate refused the reel layout (CTA pill, host names, comparison cards under the Shorts UI) — the format works and a reel is not automatically a Short. `npm test`: 189 tests, 170 pass, 0 fail, 19 skipped.
 Not verified: a Short rendered final and posted; the real YouTube app overlay; YouTube's own loudness behaviour; Arabic captions upload.
+## 2026-12-04 — claude-animated-shorts vendored (DONE)
+Owner order (a YouTube video, "get this tool and put it on the Animation repo"): Mr omi's free Claude skill, MIT, from the video description.
+- **Vendored** into `studio/toolkit/claude-animated-shorts/` @ e3b817b (SKILL.md, README, STYLE_BIBLE, 7 reports, `templates/` source, LICENSE): wrapper skill
+  `claude-animated-shorts`, SKILLS.md row, capability row, TECH_RADAR row, toolkit README row, Arabic guide in `docs/studio/SKILLS.md`.
+- **Left out on purpose:** `references/frames` and `references/sheets` (about 18 MB of another channel's frames; upstream says study only). Code was read: no network calls,
+  only ffmpeg subprocesses.
+- **Caveat:** its render route uses Remotion (company licence above 3 people). Not run here; no film made with it yet.
 
 ## 2026-11-11 — Improvement pass: front door, servers, any-model door, web builder and the gallery
 

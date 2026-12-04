@@ -478,7 +478,7 @@ The owner's supplied visual references now guide composition, imagery, type and 
 `"chapter": "<title>"` on the scenes that open one (first at 0:00, ≥ 3, each ≥ 10 s). `--fix` re-masters audio only (`masterAudio`, −14 LUFS,
 ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--format=shorts` (text band [48, 288, 888, 1248]). Guide: `YOUTUBE.md`.
 
-## Cartoon story Short numbers (from `toolkit/animated-shorts`, measured on 20 reference shorts) — 2026-12-04
+## Cartoon story Short numbers (from `toolkit/claude-animated-shorts`, measured on 20 reference shorts) — 2026-12-04
 - **Script:** voice from frame 1, 3.5–4.1 words/s, no intro/logo/outro; hook = a paradox stated as fact (10–16 words); 3–6 escalation beats;
   one mystery beat; pivot "You see," + an everyday analogy; ironic payoff in the last 1–2 sentences; the video ends on the last word.
 - **Camera:** ~80 % of frames hold, but no hold is static — push in 0.15–0.35 %/frame, 0.6 %/frame on punch words; moves are smootherstep

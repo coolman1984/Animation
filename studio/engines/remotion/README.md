@@ -8,4 +8,4 @@ Owner order 2026-12-04: "install both" (three.js and Remotion). This folder is i
 - **Edit live:** `npm run studio` opens Remotion's editor.
 - **Proof:** `src/Proof.tsx` — a lit three.js cube with a creeping push-in, 1080×1920, 30 fps, 3 s; rendered in 14 s on the cloud CPU.
 - **Rule:** every value is a function of `useCurrentFrame()`; never clocks, timers or `requestAnimationFrame`.
-- **Animated shorts:** to run `toolkit/animated-shorts/templates/bridge/` as-is, copy it to `src/videos/<name>/`, register its composition in `src/Root.tsx`, and add `@react-three/postprocessing` + `postprocessing` (the upstream used 3.0.4 / 6.37.2). See skill `animated-shorts`.
+- **Animated shorts:** to run `toolkit/claude-animated-shorts/templates/bridge/` as-is, copy it to `src/videos/<name>/`, register its composition in `src/Root.tsx`, and add `@react-three/postprocessing` + `postprocessing` (the upstream used 3.0.4 / 6.37.2). See skill `claude-animated-shorts`.
