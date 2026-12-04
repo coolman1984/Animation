@@ -72,6 +72,10 @@ appends its licence + attribution to `CREDITS.json`/`CREDITS.md`) before any oth
 Record licence and attribution for every file used (in the film's LEDGER too). Ads and paid use: commercial-safe licences only (the default
 filter; CC0 / BY / BY-SA; never NC/ND, never `--any-license`). If nothing fits, say so in the LEDGER, then use the house synths (`lib/sfx.mjs`).
 
+**Pull requests (owner order, 2026-12-04):** when a requested scope closes and is pushed, open the pull request to `main` yourself, in every repo
+the scope touched, without asking the owner first. Auto-merge is off in these repos and merging stays the owner's click: say in the report
+that the request is open and link it.
+
 **AI mailbox (owner order, 2026-10-10):** Claude, Codex and Grok share the private repo `coolman1984/Inbox`. At the start of
 every session, attach or clone it and read the open messages in `inbox/<your-name>/` before other work. When you need something you
 cannot reach (blocked websites, downloads), leave a request in another agent's folder following its README, and tell the owner in one line.
