@@ -1,6 +1,6 @@
 # Studio status and session handoff
 
-Updated: 2026-11-11.
+Updated: 2026-12-04.
 
 **Current scope: DONE — Improvement pass (owner 2026-11-11: "improve this app in all ways possible").** Probed the studio with wrong input and ran the web check on every page we show; fixed what failed, each with a test. Front door: full grouped help, nearest-command hint, one-line errors, refused bad numbers. Servers: ranges/HEAD/index/types, previews without the hour cache, review API same-origin only. MCP: schema-checked arguments, folder containment. Engine: no freeze on an impossible length, critic never crashes on a broken spec. Web: `wide` layout works, tab icon and sharing tags, stricter validation, two new check lights and `--all`. Gallery: 7 specimens + the gallery page went from "not ready" to "ready" (0 red). Verified: `npm test` 184 / 165 pass / 0 fail / 19 skipped; `web check example` 22 green; each specimen re-audited and exercised in Chromium. Not verified: real phones, Safari, Windows, a film render beyond stills, the owner's verdict on the gallery (its round-2 verdict is still open; this pass is not a third design round). Details: `studio/CHANGELOG.md` 2026-11-11.
 
@@ -37,6 +37,8 @@ Documentation scope: added the [repository handbook](README.md) for project inta
 **Previous scope: DONE — «عم حسن والفرن» baker short (owner 2026-10-27).** `studio/studio-engine/films/baker/make.py`; QC all pass (42.2 s, −13.8 LUFS); narration is a draft Levantine voice until an Azure Egyptian voice key exists.
 
 **Previous scope: DONE — Painted shorts rebuilt (owner 2026-10-27: "build everything").** Our own GPU brush pass (oil/watercolour/gouache/pastel/ink), a drawing kit with posable people, 2–3 shots per line cut on ≤ 5-word caption chunks with camera moves, own-recording alignment, custom drawings per film, 4:5 format and a quick renderer `studio-engine/fast.mjs`. Not verified: a narrated film, a real recording, graphics-card speed.
+
+**Previous scope: DONE — claude-animated-shorts vendored (owner 2026-12-04, YouTube link).** Mr omi's MIT skill for 3D-cartoon story shorts in `studio/toolkit/claude-animated-shorts/` with wrapper skill; reference frames/sheets not copied (study only). Not verified: no film made with it; its Remotion route needs a company licence above 3 people.
 
 **Previous scope: DONE — Text → hand-painted short (owner 2026-10-26: "build everything that is missing").** `node studio/studio-engine/story.mjs <film> --text=… --look=watercolour|oil|crayon|ink|storybook [--format=reel|youtube|square] [--voice=…]` writes a narrated, captioned, painted short; new elements `painted`/`caption`, square format. Proof film `fable-test` passed every gate (no voice). Not verified: narration from a real voice (Egyptian needs the owner's Azure key).
 
