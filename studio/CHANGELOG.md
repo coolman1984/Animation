@@ -5,6 +5,10 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — Remotion renders through the guarded path (review fix, PR #51)
+
+Codex review (P1): `engines/remotion/render.mjs` rendered straight, bypassing the render rule (orphan reap, memory headroom, build log). `buildCmd`'s guard is now `guardedRun()` in `studio.mjs`, shared by `build` and the new `node studio.mjs remotion [Comp] [out.mp4]` (refuses below 2 GB headroom, logs to `takes/remotion-<Comp>/build-full.log`); `render.mjs` exits 2 unless started by it. Evidence: direct `node render.mjs` refused; `node studio.mjs remotion Proof` rendered in 15.0 s, exit 0, log written; quick suite green.
+
 ## 2026-12-04 — YouTube upload and study fetch
 
 Owner order: "do both" (a YouTube downloader and direct upload to the channel).

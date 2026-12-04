@@ -49,6 +49,7 @@ export const HELP = [
   ]],
   ['Render, watch and judge', [
     ['build <film> [--profile=draft|review|final] [--range=a:b] [--only=…]', 'the safe way to render: reaps orphans, sizes workers to memory, resumes, logs to takes/<film>/build-full.log'],
+    ['remotion [Composition] [out.mp4]', 'render a Remotion composition (studio/engines/remotion) through the guarded render path: orphan reap, memory check, build log'],
     ['review <film | out/<film>/takeNN> [--port=8765] [--no-open]', 'playback review: frame steps, A/B, timed notes, hash-bound approval'],
     ['triage <video.mp4> [--format=reel] [--brand=brand.json | --palette=#hex,#hex] [--ask="q1|q2"]', 'code checks every frame; the critic opens only the flagged ones'],
     ['youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]', 'YouTube pack: upload-format, loudness, Shorts/chapter checks, description + chapters, thumbnail candidates (lib/youtube.mjs)'],
@@ -277,16 +278,22 @@ async function buildCmd(args) {
   const film = args.find((a) => !a.startsWith('--'));
   if (!film) throw usage('node studio.mjs build <film> [--profile=draft|review|final] [--range=a:b] [--only=…] [--workers=n]');
   if (!existsSync(join(STUDIO, film, 'config.mjs'))) throw new Error(`no film "${film}" (studio/${film}/config.mjs is missing). Hand-built films: node studio.mjs new ${film} …; Studio Engine films render with: node studio-engine/run.mjs <film>`);
+  await guardedRun(film, process.execPath, ['make.mjs', ...args], STUDIO, `node make.mjs ${args.join(' ')}`);
+}
+// The render rule (AGENTS.md) for every engine: reap browsers left by crashes, print memory headroom, refuse when it is too low,
+// tee everything to takes/<label>/build-full.log, reap again after a failure.
+async function guardedRun(label, cmd, cmdArgs, cwd, title, { env = process.env, minHeadroomGB = 0 } = {}) {
   const { reap } = await import('./lib/procs.mjs');
   const { createWriteStream, mkdirSync: mk } = await import('node:fs');
   const { spawn } = await import('node:child_process');
   reap({ log: console.log });
   const mb = memoryBudget();
   console.log(`memory headroom ${mb.headroomGB} GB${mb.commitFreeGB !== null ? ` (commit free ${mb.commitFreeGB} GB, page file ${mb.pagefileMB} MB ${mb.pagefileAuto ? 'system-managed' : 'FIXED'})` : ''}`);
-  mk(join(STUDIO, 'takes', film), { recursive: true });
-  const logPath = join(STUDIO, 'takes', film, 'build-full.log'), out = createWriteStream(logPath);
-  out.write(`${new Date().toISOString()} node make.mjs ${args.join(' ')}\n`);
-  const child = spawn(process.execPath, ['make.mjs', ...args], { cwd: STUDIO, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (mb.headroomGB < minHeadroomGB) throw new Error(`only ${mb.headroomGB} GB of memory headroom; this render needs ${minHeadroomGB} GB. Close other programs (or a running render) and try again.`);
+  mk(join(STUDIO, 'takes', label), { recursive: true });
+  const logPath = join(STUDIO, 'takes', label, 'build-full.log'), out = createWriteStream(logPath);
+  out.write(`${new Date().toISOString()} ${title}\n`);
+  const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
   const tee = (chunk) => { process.stdout.write(chunk); out.write(chunk); };
   child.stdout.on('data', tee); child.stderr.on('data', tee);
   const code = await new Promise((res) => child.on('close', (c, sig) => res(c ?? `signal ${sig}`)));
@@ -295,6 +302,15 @@ async function buildCmd(args) {
   if (code !== 0) { reap({ log: console.log }); console.log('the run failed: fix the cause and run the same build again; finished slices are reused (resume)'); }
   process.exitCode = code === 0 ? 0 : 1;
 }
+// Remotion (engines/remotion, isolated): only through the guarded path. One tab, the machine's Chromium.
+async function remotionCmd([comp = 'Proof', outFile], opt) {
+  const dir = join(STUDIO, 'engines', 'remotion');
+  if (!existsSync(join(dir, 'node_modules', 'remotion'))) throw new Error('Remotion is not installed: cd studio/engines/remotion && npm install (licence: studio/engines/remotion/README.md)');
+  if (!/^[A-Za-z][\w-]*$/.test(comp)) throw usage('composition ids are letters, digits, - and _');
+  const out = outFile || join('out', `${comp}.mp4`);
+  await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
+}
+
 async function reviewCmd(target, opt) {
   const { readdirSync, statSync } = await import('node:fs');
   const { dirname, basename, resolve } = await import('node:path');
@@ -638,6 +654,7 @@ export const COMMANDS = {
   toolkit: (a) => toolkitCmd(pos(a), flags(a)),
   triage: (a) => triageCmd(pos(a), flags(a)),
   youtube: (a) => youtubeCmd(pos(a), flags(a)),
+  remotion: (a) => remotionCmd(pos(a), flags(a)),
   fetch: async (a) => {
     const [url] = pos(a), opt = flags(a);
     if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');

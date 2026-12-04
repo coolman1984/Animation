@@ -6,7 +6,7 @@
   "description": "Optional isolated Remotion 4 project (React + @remotion/three). The main studio never imports these packages. Remotion licence: free for individuals and companies of up to 3 people; a company licence above that.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "node render.mjs"
+    "render": "node ../../studio.mjs remotion"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
