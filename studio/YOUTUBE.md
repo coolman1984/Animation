@@ -1,0 +1,48 @@
+# YOUTUBE — code-made videos and Shorts at a professional channel's level
+
+Owner order 2026-12-04: "videos and Shorts on YouTube made as code in the browser, then turned into professional uploads".
+This is the YouTube layer on top of the house method (`QUALITY_PLAYBOOK.md` §0 wins on taste). It adds what is specific to YouTube:
+the two shapes, the retention craft and the upload pack. Craft rules here are studio practice, not YouTube facts; platform facts carry a source.
+
+## 1. Two shapes, two engines of attention
+| | Short | Video |
+|---|---|---|
+| Canvas | 1080×1920, Studio Engine `--format=shorts` | 1920×1080, `--format=youtube` |
+| Length | ≤ 180 s uploads as a Short (vertical or square) | anything; chapters from 10 s each |
+| Job of the first second | stop the thumb: motion and the promise are already on screen at frame 0 | confirm the title/thumbnail promise within ~5 s, then open a question |
+| Text | inside the Shorts band x 48–888, y 288–1248 (right side = buttons, bottom = channel + caption) | 5 % margins |
+| Ending | loops: the last frame leads back into the first (no "thanks for watching") | payoff, then one next step; end screen space in the last 5–20 s |
+| Captions | burned in, ≤ 5 words a chunk (story shorts already do this) | uploaded `.srt` (Arabic + English), burned only for stylised titles |
+
+## 2. Retention craft for code-made films (what top explainer channels do)
+1. **Promise → proof → payoff.** Line one names the viewer's question; every scene answers part of it; the payoff is a visual, not a sentence.
+2. **One visual idea per beat, a change every 2–4 s.** A new shape, camera move, colour world or reveal — a "pattern change", never a random effect. The critic's `edit-pace` already measures holds.
+3. **Show the mechanism.** Code's advantage over stock footage is that things can *transform*: morph the problem into the answer (`shape`/`path` morph, `cards` before/after, exploded/ghosted views from `VISION_3D_AND_MOTION.md`).
+4. **One hero object across the film** (QUALITY_PLAYBOOK §1): the thing that moves from scene to scene gives the eye a thread to follow.
+5. **Open loops.** Ask before you answer ("why does this fail?" … two scenes later … the answer). For videos, the chapter title is the loop.
+6. **Sound sells the cut.** One hook that returns, a hit on every visual event (the engine does this per element), −14 LUFS master.
+7. **Read hold.** Keep each line ≥ 1.8 s; for Shorts a viewer reads on a phone at arm's length: Arabic ≥ 34 px at 1080 wide (critic `type-size`).
+8. **Series, not singles.** One look per channel (`styles/` cards, one brand.json), one recurring opening grammar, one end grammar — channels are recognised by consistency.
+
+## 3. Production path
+1. Plan: `node studio.mjs director plan` (or `story.mjs` for a narrated painted short) → `films/<film>/spec.json`.
+2. Add `"chapter": "<title>"` to the scenes that start a chapter (videos only).
+3. For a Short: `--format=shorts`; reuse a reel cut's overrides automatically (`reel: {}` applies first, then `shorts: {}`).
+4. `run.mjs <film> --format=shorts --stage=stills` until the text gate passes, then the one final render (`STUDIO.md`).
+5. **Upload pack:** `node studio.mjs youtube <share.mp4> --spec=studio-engine/films/<film>/spec.json --title="…" --fix`
+   → `<video>.youtube/`: `REPORT.md` (codec, colour, audio, fps, loudness, Short or video, chapter rules), `chapters.txt`,
+   `description.txt` (skeleton: the owner's words only), three thumbnail candidate frames, captions copied if `<video>.srt` exists,
+   and with `--fix` a copy mastered to −14 LUFS / ≤ −1 dBTP with the picture stream untouched.
+6. Thumbnail for videos: skill `thumbnail-poster` + `node studio.mjs cover` (≤ 4 words, one face/object, high contrast). Shorts pick a frame in the app.
+
+## 4. Facts and their sources (check again at delivery)
+- Upload settings: MP4, H.264, yuv420p, BT.709 for SDR, AAC — YouTube Help "Recommended upload encoding settings" (support.google.com/youtube/answer/1722171).
+- Chapters: first at 0:00, at least three, each at least 10 s — YouTube Help "Video chapters".
+- Shorts length: vertical or square up to 3 minutes (YouTube, October 2024 change).
+- Loudness: YouTube does not publish a target; −14 LUFS integrated is the common working value (studio target, not a mandate).
+- Shorts text band [48, 288, 888, 1248]: third-party measurements disagree (≈ 888×1500 to 900×1160 centred); this is the strictest one.
+  Always check one frame in the real YouTube app before posting.
+
+## 5. Proof (2026-12-04)
+`aixhr` (a reel built for Meta's band) re-run with `--format=shorts --stage=stills`: the gate refused it — the CTA pill, the host
+names and the comparison cards sit under the Shorts buttons/caption. A reel is not automatically a Short: recompose with `shorts: {}` overrides.

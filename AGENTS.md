@@ -28,7 +28,7 @@ logos, copy or honesty, the house method wins; engineering rules (testing policy
 This repo is a code-driven film studio. Everything lives in `studio/` (start with `studio/WORKFLOW.md` and `studio/SKILLS.md`).
 Front door: `node studio/studio.mjs` (`caps`, `new`, `route`, `setup`, `doctor`, `agents`). Architecture, the capability registry and maturity
 rules: `studio/PLATFORM.md` + `studio/capabilities.json`. Speech, narration, transcripts, dubbing and the final mix: skill `voice-director` / `studio/VOICE_STUDIO.md`.
-Watch and approve an export: `node studio/studio.mjs review <film>`. Browser: private headless Chrome by default; if Chrome must come from an approved
+Watch and approve an export: `node studio/studio.mjs review <film>`. YouTube videos and Shorts: `studio/YOUTUBE.md` (format `shorts`, upload pack `node studio/studio.mjs youtube <video>`). Browser: private headless Chrome by default; if Chrome must come from an approved
 launcher, set `STUDIO_CDP_URL` (attach mode, isolated context; one film = one mode). New tools follow learn → adapt → integrate (skill `technology-scout`, dated `studio/TECH_RADAR.md`).
 The skill library is in `.claude/skills/` (Agent Skills format; mirrored to `.agents/skills/` by `node studio/studio.mjs agents --sync` — edit
 `.claude/skills/` only). Read `film-director` first for any video request.

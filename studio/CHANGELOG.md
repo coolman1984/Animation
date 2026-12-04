@@ -5,6 +5,18 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — YouTube layer: Shorts format, upload pack, retention guide
+
+Owner order: "videos and Shorts on YouTube made as code in the browser, turned into professional uploads, at the level of the big channels".
+The studio's vertical delivery was built for Meta Reels; nothing modelled YouTube.
+
+- **`shorts` format (Studio Engine):** 1080×1920 with the text band [48, 288, 888, 1248] (right-side buttons, bottom channel/caption row; strictest third-party measurement, verify in the app). `--format=shorts`; a spec's `reel: {}` overrides apply first, then `shorts: {}` (`spec.mjs` `INHERITS`); `only: "reel"` elements stay in. The player now takes the safe box from the named format, not the first one with the same size; the critic treats `shorts` as portrait. `studio.mjs` placements: `shorts` added, the `reels` note no longer claims YouTube.
+- **`node studio.mjs youtube <video>` (`lib/youtube.mjs`):** measured upload checks (H.264, yuv420p, BT.709, AAC, fps, loudness −14±1 LUFS / ≤ −1 dBTP), Short or video (vertical/square ≤ 180 s), YouTube chapter rules on chapters from the spec (`"chapter"` on a scene) or a `0:00 Title` file, `chapters.txt`, a `description.txt` skeleton (no invented copy), three thumbnail candidate frames, captions copied, and `--fix`: a loudness-corrected copy with the picture stream copied.
+- **`YOUTUBE.md`:** the two shapes, retention craft for code-made films, the production path and sourced platform facts.
+
+Evidence: `node --test test/youtube.test.mjs` 5/5 (one encodes a real 2 s clip and fixes its loudness to −14 LUFS); CLI run on a 40 s landscape test clip: 3 valid chapters, fixed copy −14 LUFS. `aixhr --format=shorts --stage=stills`: the text gate refused the reel layout (CTA pill, host names, comparison cards under the Shorts UI) — the format works and a reel is not automatically a Short. `npm test`: 189 tests, 170 pass, 0 fail, 19 skipped.
+Not verified: a Short rendered final and posted; the real YouTube app overlay; YouTube's own loudness behaviour; Arabic captions upload.
+
 ## 2026-11-11 — Improvement pass: front door, servers, any-model door, web builder and the gallery
 
 Owner order: "improve this app in all ways possible". The studio was probed the way it is used (every command with wrong input, malformed specs, the web check run on every page we show) and each defect found was fixed with a test.

@@ -472,3 +472,8 @@ The owner's supplied visual references now guide composition, imagery, type and 
 - **Shared clock:** `timeline()` refuses a film longer than `MAX_SECONDS` (3600) and names `beats`/`bpm`; `critique()` returns the verdict "broken spec" with lint's messages instead of throwing on an unlinted spec.
 - **Web check:** lights carry `items` (every finding); `missing-files` reads `PerformanceResourceTiming.responseStatus`; `names` computes an accessible name (aria-label, labelledby, text, labelled image, title) for links, buttons and fields; overflow inside an `overflow-x: auto|scroll` box is not page overflow.
 - **Contrast helper (scratch, not in the repo):** to move a token the smallest step that passes, scale its RGB toward black (light page) or white (dark page) in 1 % steps until every ground it sits on reaches the target ratio.
+
+## YouTube upload pack — 2026-12-04
+`node studio.mjs youtube <share.mp4> --spec=studio-engine/films/<film>/spec.json --title="…" --fix` → `<video>.youtube/`. Chapters come from
+`"chapter": "<title>"` on the scenes that open one (first at 0:00, ≥ 3, each ≥ 10 s). `--fix` re-masters audio only (`masterAudio`, −14 LUFS,
+ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--format=shorts` (text band [48, 288, 888, 1248]). Guide: `YOUTUBE.md`.

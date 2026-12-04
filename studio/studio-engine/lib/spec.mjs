@@ -6,15 +6,20 @@ const merge = (a, b) => {
   for (const [k, v] of Object.entries(b)) out[k] = object(v) && object(out[k]) ? merge(out[k], v) : v;
   return out;
 };
+// Formats that inherit another's overrides first: a YouTube Short is a vertical cut, so `reel: {}` applies, then `shorts: {}`.
+export const FORMAT_KEYS = ['reel', 'shorts', 'youtube', 'square', 'post'];
+export const INHERITS = { shorts: 'reel' };
 export function forFormat(spec, format) {
+  const chain = [INHERITS[format], format].filter(Boolean);
   const visit = (v) => {
     if (Array.isArray(v)) return v.map(visit);
     if (!object(v)) return v;
-    const base = Object.fromEntries(Object.entries(v).filter(([k]) => !['reel', 'youtube', 'square', 'post'].includes(k)));
-    return Object.fromEntries(Object.entries(v[format] ? merge(base, v[format]) : base).map(([k, x]) => [k, visit(x)]));
+    const base = Object.fromEntries(Object.entries(v).filter(([k]) => !FORMAT_KEYS.includes(k)));
+    const merged = chain.reduce((acc, f) => (object(v[f]) ? merge(acc, v[f]) : acc), base);
+    return Object.fromEntries(Object.entries(merged).map(([k, x]) => [k, visit(x)]));
   };
   const out = visit(spec);
-  if (Array.isArray(out?.scenes)) for (const s of out.scenes) if (Array.isArray(s?.elements)) s.elements = s.elements.filter((e) => !e?.only || e.only === format);
+  if (Array.isArray(out?.scenes)) for (const s of out.scenes) if (Array.isArray(s?.elements)) s.elements = s.elements.filter((e) => !e?.only || chain.includes(e.only));
   return out;
 }
 export function mediaAssets(spec, ready) {

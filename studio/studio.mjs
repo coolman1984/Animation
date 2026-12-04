@@ -12,7 +12,8 @@ import { loadRegistry, detect, route, STUDIO } from './lib/capabilities.mjs';
 import { PYTHON, WINDOWS, isMain, memoryBudget } from './lib/platform.mjs';
 
 const PLACEMENTS = {
-  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels, YouTube Shorts (commonly published Meta safe band)' },
+  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels (commonly published Meta safe band)' },
+  shorts: { w: 1080, h: 1920, safe: [48, 288, 888, 1248], note: 'YouTube Shorts (right-side buttons; strictest published third-party band, check in the app)' },
   youtube: { w: 1920, h: 1080, safe: [96, 54, 1824, 1026], note: 'normal YouTube video (5 % margins)', share: false }, // YouTube re-encodes uploads: deliver the master
   feed: { w: 1080, h: 1350, safe: [54, 68, 1026, 1282], note: 'Facebook/Instagram portrait feed (5 % margins)' },
   square: { w: 1080, h: 1080, safe: [54, 54, 1026, 1026], note: 'square post (5 % margins)' },
@@ -50,6 +51,7 @@ export const HELP = [
     ['build <film> [--profile=draft|review|final] [--range=a:b] [--only=…]', 'the safe way to render: reaps orphans, sizes workers to memory, resumes, logs to takes/<film>/build-full.log'],
     ['review <film | out/<film>/takeNN> [--port=8765] [--no-open]', 'playback review: frame steps, A/B, timed notes, hash-bound approval'],
     ['triage <video.mp4> [--format=reel] [--brand=brand.json | --palette=#hex,#hex] [--ask="q1|q2"]', 'code checks every frame; the critic opens only the flagged ones'],
+    ['youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]', 'YouTube pack: upload-format, loudness, Shorts/chapter checks, description + chapters, thumbnail candidates (lib/youtube.mjs)'],
     ['taste <video.mp4 | film> [--json]  ·  taste calibrate', 'the owner-calibrated taste gate on a finished export'],
     ['color check|scopes|range', 'export colour accuracy (ΔE), scopes for one frame, legal range'],
   ]],
@@ -410,6 +412,20 @@ async function triageCmd([video], opt) {
   process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
 }
 
+// YouTube pack (lib/youtube.mjs): measured upload checks + the text files an upload needs. --fix writes a loudness-corrected copy.
+async function youtubeCmd([video], opt) {
+  if (!video) throw usage('node studio.mjs youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]');
+  if (!existsSync(video)) throw new Error(`no such file: ${video}`);
+  for (const k of ['spec', 'chapters']) if (opt[k] && !existsSync(opt[k])) throw new Error(`no such file: ${opt[k]}`);
+  const { youtubePack } = await import('./lib/youtube.mjs');
+  const r = await youtubePack(video, { spec: opt.spec ? JSON.parse(readFileSync(opt.spec, 'utf8')) : null, chaptersText: opt.chapters ? readFileSync(opt.chapters, 'utf8') : null,
+    title: typeof opt.title === 'string' ? opt.title : '', out: typeof opt.out === 'string' ? opt.out : undefined, fix: !!opt.fix });
+  if (opt.json) { console.log(JSON.stringify(r, null, 2)); return; }
+  for (const c of r.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${pad(c.id, 10)} ${c.value} (want ${c.want})`);
+  console.log(`pack: ${r.out}`);
+  process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
+}
+
 async function tasteCmd([target], opt) {
   const tg = await import('./lib/tastegate.mjs'), { readdirSync: rd, existsSync: ex, readFileSync: rf, writeFileSync: wf } = await import('node:fs');
   const latest = (film) => { const base = join(STUDIO, 'out', film); if (!ex(base)) return null; const takes = rd(base).filter((d) => /^take\d+$/.test(d)).sort((a, b) => +a.slice(4) - +b.slice(4)); for (const t of takes.reverse()) { const v = rd(join(base, t)).filter((f) => f.endsWith('.mp4')).sort((a, b) => (/-share-/.test(b) ? 1 : 0) - (/-share-/.test(a) ? 1 : 0))[0]; if (v) return join(base, t, v); } return null; };
@@ -607,6 +623,7 @@ export const COMMANDS = {
   agents: (a) => agentsCmd(flags(a)),
   toolkit: (a) => toolkitCmd(pos(a), flags(a)),
   triage: (a) => triageCmd(pos(a), flags(a)),
+  youtube: (a) => youtubeCmd(pos(a), flags(a)),
   taste: (a) => tasteCmd(pos(a), flags(a)),
   styles: async (a) => { const st = await import('./lib/styles.mjs'), o = flags(a), slug = pos(a)[0]; if (slug) console.log(st.readStyle(slug)); else for (const s of st.listStyles({ library: o.library })) console.log(s.library === 'lemo' ? `${pad(s.slug, 30)}${s.essence}` : `${pad(s.slug, 17)}${pad(s.route, 9)}${pad(s.from.join(', '), 34)}${s.bestFor}`); },
   web: (a) => webCmd(pos(a), flags(a)),
