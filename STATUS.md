@@ -2,7 +2,9 @@
 
 Updated: 2026-12-04.
 
-**Current scope: DONE — Blender and Godot running (owner 2026-12-04).** Godot 4.5.1 (preview video made); Blender 5.3.0 as a Python module (`native/install.sh bpy`; the Blender download site is blocked here), demo .blend + Cycles render made; demo colour bug fixed. Details: `studio/CHANGELOG.md` 2026-12-04.
+**Current scope: DONE — YouTube upload + study fetch (owner 2026-12-04: "do both").** `node studio.mjs youtube login | upload <video>` (private by default, limits checked, thumbnail + captions) and `node studio.mjs fetch <url>` (yt-dlp, study only, licence recorded). Verified with fakes and a dry run; not verified: a real upload (needs the owner's Google Cloud client, YOUTUBE.md §6) and a real fetch (YouTube is blocked in the cloud session). Details: `studio/CHANGELOG.md` 2026-12-04.
+
+**Previous scope: DONE — Blender and Godot running (owner 2026-12-04).** Godot 4.5.1 (preview video made); Blender 5.3.0 as a Python module (`native/install.sh bpy`; the Blender download site is blocked here), demo .blend + Cycles render made; demo colour bug fixed. Details: `studio/CHANGELOG.md` 2026-12-04.
 
 **Previous scope: DONE — three.js and Remotion installed (owner 2026-12-04: "install both").** three 0.186.1 via `setup gpu` (caps ready); Remotion 4.0.548 isolated in `studio/engines/remotion/` with a proof render (3D cube, 1080×1920, 3 s, 14 s). Remotion needs a company licence above 3 people. Details: `studio/CHANGELOG.md` 2026-12-04.
 

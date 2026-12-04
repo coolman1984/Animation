@@ -30,7 +30,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers) or show links (core, pro)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, youtube) or show links (core, pro)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -52,6 +52,8 @@ export const HELP = [
     ['review <film | out/<film>/takeNN> [--port=8765] [--no-open]', 'playback review: frame steps, A/B, timed notes, hash-bound approval'],
     ['triage <video.mp4> [--format=reel] [--brand=brand.json | --palette=#hex,#hex] [--ask="q1|q2"]', 'code checks every frame; the critic opens only the flagged ones'],
     ['youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]', 'YouTube pack: upload-format, loudness, Shorts/chapter checks, description + chapters, thumbnail candidates (lib/youtube.mjs)'],
+    ['youtube login  ·  youtube upload <video.mp4> --title=… [--privacy=private] [--publish-at=ISO] [--thumbnail=img] [--dry-run]', 'upload to the owner\'s channel (YouTube Data API, private by default; lib/ytupload.mjs, YOUTUBE.md §6)'],
+    ['fetch <youtube-or-video-url> [--out=dir] [--max-seconds=300] [--height=720]', 'download a public video for STUDY only (yt-dlp; takes/fetch/<id>/ + source.json with its licence; lib/ytfetch.mjs)'],
     ['taste <video.mp4 | film> [--json]  ·  taste calibrate', 'the owner-calibrated taste gate on a finished export'],
     ['color check|scopes|range', 'export colour accuracy (ΔE), scopes for one frame, legal range'],
   ]],
@@ -413,7 +415,19 @@ async function triageCmd([video], opt) {
 }
 
 // YouTube pack (lib/youtube.mjs): measured upload checks + the text files an upload needs. --fix writes a loudness-corrected copy.
-async function youtubeCmd([video], opt) {
+async function youtubeCmd([video, file], opt) {
+  if (video === 'login') {
+    const { login } = await import('./lib/ytupload.mjs');
+    const opener = (url) => { if (WINDOWS) spawnSync('cmd', ['/c', 'start', '', url.replace(/&/g, '^&')]); else if (process.platform === 'darwin') spawnSync('open', [url]); };
+    console.log(`signed in; token saved at ${await login({ open: opener })}`); return;
+  }
+  if (video === 'upload') {
+    if (!file) throw usage('node studio.mjs youtube upload <video.mp4> --title="…" [--privacy=private|unlisted|public] [--publish-at=ISO] [--description=file] [--tags=a,b] [--lang=ar] [--category=1] [--thumbnail=img] [--captions=file.srt] [--kids] [--synthetic] [--dry-run]');
+    const { upload } = await import('./lib/ytupload.mjs');
+    const r = await upload(file, opt);
+    if (r.dryRun) { console.log(JSON.stringify({ video: r.video, resource: r.resource, thumbnail: r.thumbnail, captions: r.captions, description: r.descFile }, null, 2)); console.log('dry run: nothing was sent'); return; }
+    console.log(`uploaded: ${r.url} (${r.privacy})`); for (const n of r.notes) console.log(`note: ${n}`); return;
+  }
   if (!video) throw usage('node studio.mjs youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]');
   if (!existsSync(video)) throw new Error(`no such file: ${video}`);
   for (const k of ['spec', 'chapters']) if (opt[k] && !existsSync(opt[k])) throw new Error(`no such file: ${opt[k]}`);
@@ -624,6 +638,14 @@ export const COMMANDS = {
   toolkit: (a) => toolkitCmd(pos(a), flags(a)),
   triage: (a) => triageCmd(pos(a), flags(a)),
   youtube: (a) => youtubeCmd(pos(a), flags(a)),
+  fetch: async (a) => {
+    const [url] = pos(a), opt = flags(a);
+    if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');
+    for (const k of ['max-seconds', 'height']) if (opt[k] !== undefined && !(Number.isInteger(+opt[k]) && +opt[k] > 0)) throw usage(`--${k} must be a positive whole number`);
+    const { fetchReference } = await import('./lib/ytfetch.mjs');
+    const r = fetchReference(url, { out: typeof opt.out === 'string' ? opt.out : undefined, maxSeconds: opt['max-seconds'] ? +opt['max-seconds'] : undefined, height: opt.height ? +opt.height : undefined });
+    console.log(`${r.file}\n${r.info.title} — ${r.info.channel}\nlicence: ${r.info.licence}\nrule: ${r.info.rule}\nnext: node reference.mjs analyze ${r.file}`);
+  },
   taste: (a) => tasteCmd(pos(a), flags(a)),
   styles: async (a) => { const st = await import('./lib/styles.mjs'), o = flags(a), slug = pos(a)[0]; if (slug) console.log(st.readStyle(slug)); else for (const s of st.listStyles({ library: o.library })) console.log(s.library === 'lemo' ? `${pad(s.slug, 30)}${s.essence}` : `${pad(s.slug, 17)}${pad(s.route, 9)}${pad(s.from.join(', '), 34)}${s.bestFor}`); },
   web: (a) => webCmd(pos(a), flags(a)),

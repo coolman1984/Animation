@@ -5,6 +5,15 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-04 — YouTube upload and study fetch
+
+Owner order: "do both" (a YouTube downloader and direct upload to the channel).
+- **Upload:** `lib/ytupload.mjs`, `node studio.mjs youtube login | upload <video>`. YouTube Data API v3 with Node fetch only: PKCE loopback sign-in, refresh token in `~/.config/animation-studio/` (never in a repo), resumable 8 MiB chunks with resume-on-error, thumbnail and caption upload. Private by default; YouTube's limits (title 100, description 5000 bytes, no `<`/`>`, tags 500, scheduled = private) checked before sending, so an unfilled pack placeholder can never go up. `--dry-run` prints the request.
+- **Fetch:** `lib/ytfetch.mjs`, `node studio.mjs fetch <url>`, `setup youtube` (yt-dlp 2026.11.23, Unlicense). Public/unlisted, ≤ 300 s, ≤ 720p, no live, no cookies; `source.json` records the licence and the rule (standard = study only, CC = reuse with attribution). A network block is reported as such.
+- Guide: `YOUTUBE.md` §6 (the owner's one-time Google Cloud steps).
+Evidence: `node --test test/ytupload.test.mjs` 5/5 (fakes, no network); CLI: dry run on a 3 s clip, the placeholder refusal, login without a client file. yt-dlp installed here; the cloud network blocks youtube.com (proxy 403), so no real fetch ran.
+Not verified: a real sign-in and upload (needs the owner's Google Cloud client), a real fetch.
+
 ## 2026-12-04 — Blender and Godot running in the cloud session
 
 Owner order: "we need Blender and Godot". Godot 4.5.1 installed with `native/install.sh godot` (hash checked); `native/preview.sh godot` wrote the 2 s preview video. The proxy refuses download.blender.org, so `install.sh bpy` installs Blender 5.3.0 as a Python module from PyPI (cached venv) and `preview.sh blender` runs the same script with `STUDIO_BLENDER_PY`: scene.blend + Cycles PNG in ~3 s. Fixed the demo: its teal was viewport-only and Cycles rendered grey; the Principled BSDF now carries the colour. `install.sh` download time is `STUDIO_DOWNLOAD_MAX_TIME` (default 300 s).

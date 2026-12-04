@@ -7,7 +7,7 @@ Operating policy: `studio/WORKFLOW.md`; load only the relevant department via `s
 
 
 Common starting layouts: feed 4:5 1080×1350, Reels/Stories 9:16 1080×1920; requested duration takes priority.
-**YouTube (2026-12-04):** read `studio/YOUTUBE.md`. Shorts = Studio Engine `--format=shorts` (text band [48,288,888,1248], not the Meta reel band); before upload run `node studio.mjs youtube <video> --spec=… --fix` (checks, chapters, description skeleton, thumbnail candidates, −14 LUFS copy).
+**YouTube (2026-12-04):** read `studio/YOUTUBE.md`. Shorts = Studio Engine `--format=shorts` (text band [48,288,888,1248], not the Meta reel band); before upload run `node studio.mjs youtube <video> --spec=… --fix` (checks, chapters, description skeleton, thumbnail candidates, −14 LUFS copy). Upload: `node studio.mjs youtube upload <video> --title=…` (private unless the owner says otherwise for that video; YOUTUBE.md §6).
 Use H.264/yuv420p/bt709, AAC 48kHz and faststart. The studio's −14 LUFS/−1.5dBTP targets are not official Meta mandates.
 Verify changing placement requirements in official docs when delivering. Do not repeat unsourced muted-viewing percentages,
 universal winning durations, file caps or historical safe-zone percentages as current platform facts.

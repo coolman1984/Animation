@@ -11,6 +11,7 @@
     "gpu": { "about": "Browser 3D and GPU 2D engines, vendored into studio/vendor (git-ignored), pinned.", "npm": ["three@0.186.1", "pixi.js@8.22.0"] },
     "physics": { "about": "Rigid-body bake. @dimforge/rapier3d-compat 0.21.0 (Apache-2.0), WASM inlined, into studio/vendor (git-ignored). Fixed step, interpolation, auto colliders and sleeping follow pmndrs/react-three-rapier (MIT); this is not a React port.", "npm": ["@dimforge/rapier3d-compat@0.21.0"] },
     "covers": { "about": "Title cards and thumbnails. Satori and resvg, both MPL-2.0, installed unmodified into studio/vendor (MPL file-level copyleft is not triggered).", "npm": ["satori@0.63.2", "@resvg/resvg-js@2.6.2"] },
+    "youtube": { "about": "yt-dlp (Unlicense) for `node studio.mjs fetch`: public videos downloaded for study only (lib/ytfetch.mjs). Uploading needs no package (lib/ytupload.mjs).", "pip": ["yt-dlp==2026.11.23"] },
     "color": { "about": "Professional color/image libraries for a future EXR/OCIO route. Installed tools only; no studio adapter yet.", "pip": ["opencolorio", "OpenImageIO", "OpenEXR"] },
     "pro": { "about": "External desktop applications. Never auto-downloaded; install from the official site when a film needs them.", "manual": ["Blender 5.2 LTS: https://www.blender.org/download/", "DaVinci Resolve: https://www.blackmagicdesign.com/products/davinciresolve"] },
     "whisper": { "about": "Optional local captions (lib/whisper.mjs). setup does not install packages and does not download models. No cloud API.", "manual": [

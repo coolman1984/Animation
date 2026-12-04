@@ -50,3 +50,23 @@ its script formula, camera numbers and look reports are summarised in `TECHNIQUE
 ## 5. Proof (2026-12-04)
 `aixhr` (a reel built for Meta's band) re-run with `--format=shorts --stage=stills`: the gate refused it — the CTA pill, the host
 names and the comparison cards sit under the Shorts buttons/caption. A reel is not automatically a Short: recompose with `shorts: {}` overrides.
+
+## 6. Upload to the channel and fetch for study (2026-12-04)
+**Upload** (`lib/ytupload.mjs`, YouTube Data API v3, no packages):
+1. One time, on the PC that will upload (owner, ~10 minutes): in Google Cloud Console create a project → enable "YouTube Data API v3" →
+   OAuth consent screen (External, add your own Google account as a test user) → Credentials → OAuth client ID → "Desktop app" → download the JSON
+   to `~/.config/animation-studio/youtube-client.json` (or set `STUDIO_YT_CLIENT`). Never put it in a repo.
+2. `node studio.mjs youtube login` — opens Google sign-in; the refresh token is saved beside the client file (mode 600).
+3. `node studio.mjs youtube upload <share.mp4> --title="…"` — takes `description.txt` and `captions.srt` from the pack (`youtube <video>`),
+   refuses unfilled `<placeholders>`, uploads **private** in resumable 8 MiB chunks, then sets `--thumbnail` and captions.
+   `--privacy=unlisted|public` or `--publish-at=<ISO>` (scheduled, stays private until then) only on the owner's word for that video.
+   `--dry-run` prints exactly what would be sent. `--synthetic` sets YouTube's altered/synthetic-content disclosure (realistic AI people or places);
+   `--kids` only for content made for children. Custom thumbnails need a verified channel.
+- Quota: each upload costs about 1,600 of the default 10,000 daily API units (about six uploads a day).
+- Cloud sessions: Google's sign-in needs a browser on the same machine, so log in on the owner's PC.
+
+**Fetch for study** (`lib/ytfetch.mjs`, yt-dlp via `node studio.mjs setup youtube`):
+`node studio.mjs fetch <url>` → `takes/fetch/<id>/<id>.mp4` + `source.json` (title, channel, licence, rule), ≤ 300 s and ≤ 720p by default,
+public/unlisted only, no live streams, no logins or cookies. Then `node reference.mjs analyze <file>` (skill `reference-ingest`).
+Standard-licence videos are **study only** (measure timing, motion, structure; never reuse frames, sound or words); Creative Commons videos
+may be reused with attribution in CREDITS.md. The cloud session's network blocks YouTube: run it on the owner's PC.
