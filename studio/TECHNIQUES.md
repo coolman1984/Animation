@@ -547,6 +547,12 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Captions from the script: strip harakat for display, ≤ 4 words a chunk, break on punctuation, time by letter count inside the line.
 - `@react-three/postprocessing` under Remotion: use 3.0.4 (composer built synchronously); 3.2.x renders blank stills.
 
+## One recorded hit re-placed on the score's beats — 2026-12-05 (sugar-heart)
+- A recorded heartbeat or monitor loop never matches a picture whose tempo changes. Cut ONE event around its loudest sample (`cut_peak`: 0.12 s before,
+  0.55 s after, 10 ms fades), then place it on each beat of the beat list the picture already pulses to. Real texture, exact sync.
+- Licensed music shorter or longer than the film: end-align it (`m[-N:]`) so the track's own closing phrase lands on the end card; duck −5 dB under speech.
+- Real photo into 3D: show the photo full-frame with a slow push for ~1.5 s, then blur + fade it over the matching 3D object (sugar cubes → 3D sugar).
+
 ## Narrated episode from `script.json` — 2026-12-05 (`studio/EPISODES.md`)
 - `node studio.mjs episode check <dir>` validates the contract and the retention rules (3 s hook for Shorts, promise + open loop for long videos, every loop closed, a pattern interrupt every 2–4 s in a Short and 10–20 s in a long video, no greeting or fluff opener).
 - `episode build <dir> --voice --lipsync --thumbnail` → `takes/<name>/`: one WAV per scene, `voiceover.wav`, film-time `words.json`, `mouth.json`, `timeline.json`, `thumbnail.png`.

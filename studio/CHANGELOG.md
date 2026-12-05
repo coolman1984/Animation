@@ -16,6 +16,15 @@ Owner order: add what the Arabic guide has and the studio lacked (4K upscaling n
 - **Downloads:** `lib/download.mjs` (per-OS URL, check file, licence record; bz2 without bzip2 via Python).
 Verified on Linux: Kokoro two lines (4.06 s, 1.14 s); full `episode build --voice --lipsync --thumbnail` on an English copy of the example (7 lines, 28.8 s voiceover, 104 words, 187 mouth cues, 1280×720 thumbnail, contrast 0.79); `test/guide-gaps.test.mjs` 13 tests. Not verified: Windows setup downloads, the Arabic example's voice (needs Windows Hoda or Azure), a film that draws mouths, a listening review.
 
+## 2026-12-05 — "Sugar and your heart": 30 s English Short, final with real media (sugar-heart)
+
+Owner order: a 30 s Short on how high blood sugar harms the heart, real photos, real sounds, a very human English voice; "start with a quick draft and the free voice".
+- **Film:** `engines/remotion/src/videos/sugar-heart/` (LEDGER there) — six scenes timed by the voice (Kokoro `am_michael`, offline): beating 3D heart, inside the
+  artery, a vessel cross-section with a hurt nerve and a skipping ECG, "×2" built from sugar grains (CDC), the vessel healing, "Check your number".
+- **Real media through the AI mailbox:** Openverse/Unsplash/Freesound are blocked here, so billy sourced 12 photos, 4 SFX and the music
+  (`public/sugar-heart/`, credits table there). The film uses 4 photos (sugar opener, walk, plate, meter), one stethoscope lub-dub re-placed on every
+  score beat, scrape, water, one monitor beep re-timed, and Kevin MacLeod's excerpt end-aligned on the end card. CC BY lines go in the description.
+Evidence: draft at half scale (111.6 s render), stills check of the real photos, full-resolution final, YouTube pack `--fix`.
 ## 2026-12-05 — Merge everything, always (owner order)
 
 Owner order: "merge automatically, always, everything from any branch that needs merging". `AGENTS.md` now says agents open AND merge their pull requests

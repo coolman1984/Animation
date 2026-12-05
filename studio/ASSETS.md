@@ -168,6 +168,10 @@ reused); copyright and licence records stay inside the file. Ship the font's OFL
   every drawing is original inline SVG or Three.js primitives. Fonts load from Google Fonts at view time like the other examples
   (IBM Plex Sans Arabic, Rubik, Noto Naskh Arabic, Vazirmatn, Almarai — all SIL OFL 1.1). `bunn-coldbrew` imports the repository's
   Three.js 0.186.1 subset (MIT) from `web/explainers/anatomy/engine/three/` (no new copy).
+## Sugar-and-heart Short media — 2026-12-05
+`engines/remotion/public/sugar-heart/`: 4 photos (Unsplash License: Daniel Kraus, Haewon Oh, Mike Kenneally, Sweet Life), heartbeat / water / scrape
+(CC0: modusmogulus, Daen23, Rvgerxini), monitor beep (CC BY 4.0, Benboncan), music "Comfortable Mystery 2" (CC BY 4.0, Kevin MacLeod). Full table and the
+description credit lines: `CREDITS.md` in that folder. Sourced by billy through the AI mailbox (`coolman1984/Inbox`, `shared/2026-12-05-sugar-heart/`).
 ## Rave Studio stage assets — 2026-11-19
 | Asset | Where | Licence / origin |
 |---|---|---|
