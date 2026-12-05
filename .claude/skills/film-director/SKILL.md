@@ -3,6 +3,9 @@ name: film-director
 description: Route a film from a concise brief through one proof clip to verified delivery; load departments only as needed.
 ---
 # film-director
+**THE FACTORY first (owner order 2026-12-05):** every new narrated Short/episode goes through `studio/FACTORY.md` — `episodes/<name>/script.json` (with `shots[]` and a `factory` block) → `node studio/studio.mjs factory check|voice|stills|draft|final|pack <name>`. New shot kinds go into `engines/remotion/src/factory/`; caught mistakes become an engine fix + test or a line in `studio/FACTORY_LESSONS.md`. The steps below apply to the frozen engines (old films, kinetic-type ads).
+
+**FX library (owner order 2026-12-05):** transitions, kinetic type, light, atmosphere, LUT looks and beat-driven motion live in `engines/remotion/src/factory/fx/` (`studio/FX.md`). In an episode use shot `transition`/`fx`, `factory.captions.style`, `factory.look.lut`; on an existing video run `node studio/studio.mjs fx edit <video> --name=<n>`. See every effect with `fx catalog` before choosing.
 Operating policy: `studio/WORKFLOW.md`; load only the relevant department via `studio/SKILLS.md`.
 
 

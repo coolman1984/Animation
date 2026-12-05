@@ -30,7 +30,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, kokoro, lipsync, webperf, stems, cad, youtube) or show links (core, pro, upscale)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, kokoro, lipsync, sfxlib, webperf, stems, cad, youtube) or show links (core, pro, upscale)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -46,6 +46,8 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
+    ['fx edit <video> [--name= --look=midnight_trance|teal_orange|warm_clinical|cyber_neon|golden_hour|bleach_bypass --cuts=2,4.5 --energy=1 --plan]  ·  fx map <audio|video>  ·  fx catalog  ·  fx list', 'THE FX library (FX.md): CapCut-style transitions, light, smoke, beat pump, speed ramps and looks applied to a video from its own beat and cuts (lib/fxedit.mjs)'],
+    ['factory check|voice|stills|draft|final|pack|all <episode> [--draft-voice]', 'THE production line (FACTORY.md): script.json → voice clock → plan → stills sheet + gates → 540×960 draft → final + gates → pack (lib/factory.mjs)'],
     ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
     ['thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]', '1280×720 3D thumbnail scene: dramatic angle, high contrast, ≤ 3 elements, ≤ 3 words (lib/thumbnail.mjs)'],
   ]],
@@ -152,6 +154,7 @@ async function setup(profile) {
     run('npm', ['install', '--no-audit', '--no-fund', ...p.npm], join(STUDIO, 'vendor'));
   }
   if (p.download) { const { installDownloads } = await import('./lib/download.mjs'); await installDownloads(p); }
+  if (p.sfxlib) { const r = (await import('./lib/sfxlib.mjs')).installSfxLib(); console.log(`local sound library: ${r.sounds} sounds in ${r.root}`); }
   for (const m of p.manual || []) console.log(`  manual: ${m}`);
   console.log('Done. Check with: node studio.mjs caps');
 }
@@ -332,6 +335,41 @@ async function remotionCmd([comp = 'Proof', outFile], opt) {
   await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
 }
 
+// Render hook for libraries that drive Remotion (factory, fx): sets REMOTION_* env for one guarded render, then restores it.
+async function remotionWith(comp, out, env) {
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  try { await remotionCmd([comp, out]); } finally { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  if (process.exitCode) throw new Error(`render failed (see takes/remotion-${comp}/build-full.log)`);
+}
+// THE FX library (FX.md): fx edit | map | catalog | list
+async function fxCmd([sub, target], opt) {
+  if (sub === 'list') { const { PRESETS } = await import('./lib/fxedit.mjs'); for (const k of ['transitions', 'layers', 'typography', 'filters', 'rhythm', 'looks']) { console.log(`\n${k}:`); for (const [n, v] of Object.entries(PRESETS[k])) console.log(`  ${n.padEnd(16)} ${typeof v === 'string' ? v : v.purpose}`); } return; }
+  if (sub === 'catalog') { const out = target || join('..', '..', 'out', 'fx-catalog.mp4'); await remotionWith('FxCatalog', out, opt.scale ? { REMOTION_SCALE: String(opt.scale) } : {}); return; }
+  if (sub === 'map') { if (!target) throw usage('node studio.mjs fx map <audio|video>'); const { buildFxMap } = await import('./lib/fxmap.mjs'); const m = await buildFxMap(target, { out: target + '.fxmap.json' });
+    console.log(JSON.stringify({ file: target + '.fxmap.json', bpm: m.bpm, kicks: m.kicks.length, drops: m.drops.map(f => +(f / m.fps).toFixed(2)), cuts: m.cuts.map(f => +(f / m.fps).toFixed(2)), sections: m.sections.map(s => `${s.kind} ${(s.from / m.fps).toFixed(1)}–${(s.to / m.fps).toFixed(1)}`) }, null, 2)); return; }
+  if (sub === 'edit') {
+    if (!target) throw usage('node studio.mjs fx edit <video> [--name= --look= --cuts=2,4.5 --energy=1 --plan]');
+    const { runFxEdit } = await import('./lib/fxedit.mjs');
+    const r = await runFxEdit(target, { name: opt.name, look: opt.look || 'midnight_trance', energy: opt.energy ? +opt.energy : 1, extraCuts: opt.cuts ? String(opt.cuts).split(',').map(Number) : [], render: opt.plan ? null : remotionWith });
+    console.log(r.file ? `done: ${r.file}` : 'plan written (no render): takes/fx/<name>/edit.json — edit it, touch edit.locked to keep your changes, run again without --plan'); return;
+  }
+  throw usage('node studio.mjs fx edit|map|catalog|list …');
+}
+// THE production line (FACTORY.md): one stage per call, or `all` (check → voice → stills → draft; final and pack stay explicit).
+async function factoryCmd([stage, name], opt) {
+  const { STAGES, runStage } = await import('./lib/factory.mjs');
+  if (!name || !(STAGES.includes(stage) || stage === 'all')) throw usage(`node studio.mjs factory ${STAGES.join('|')}|all <episode>`);
+  const render = remotionWith;
+  const stages = stage === 'all' ? ['check', 'voice', 'stills', 'draft'] : [stage];
+  for (const st of stages) {
+    console.log(`\n== factory ${st} ${name}`);
+    const r = await runStage(st, name, { render, mode: opt['draft-voice'] ? 'draft' : 'final' });
+    console.log(JSON.stringify(r, null, 2));
+    if (!r.ok) { process.exitCode = 1; console.log(`gate failed at ${st}: fix it and run  node studio.mjs factory ${st} ${name}  again`); return; }
+  }
+}
+
 async function reviewCmd(target, opt) {
   const { readdirSync } = await import('node:fs');
   const { dirname, basename, resolve } = await import('node:path');
@@ -353,7 +391,19 @@ async function reviewCmd(target, opt) {
 
 // Openverse first (owner rule 2026-10-16): search free licensed audio, optionally download one with its credit record.
 async function sfxCmd(q, opt) {
-  if (!String(q || '').trim()) throw usage('node studio.mjs sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1]');
+  if (!String(q || '').trim()) throw usage('node studio.mjs sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1] | --local [--loop] [--download=<film> --pick=1 --take=1]');
+  if (opt.local) {   // the local licensed library (setup sfxlib): offline, CC BY 4.0, credit written automatically
+    const L = await import('./lib/sfxlib.mjs');
+    const hits = L.searchLocal(q, { n: +opt.n || 8, loop: opt.loop ? true : undefined });
+    console.log(`local library (Oculus Audio Pack 01, ${L.LICENSE}): ${hits.length} result(s) for "${q}"`);
+    hits.forEach((h, i) => console.log(`${pad(i + 1, 3)}${pad(h.id.slice(0, 44), 46)}${pad(h.takes.length + ' take' + (h.takes.length > 1 ? 's' : ''), 9)}${pad((h.takes[0]?.duration ?? 0).toFixed(1) + ' s', 8)}${h.loop ? 'LOOP ' : ''}${h.summary.slice(0, 90)}`));
+    if (opt.download) {
+      const pick = hits[(+opt.pick || 1) - 1]; if (!pick) throw new Error(`no result #${opt.pick || 1}`);
+      const d = L.takeLocal(pick, String(opt.download), { take: +opt.take || 1 });
+      console.log(`saved ${d.path} (${d.record.license}); credit added to ${join(d.dir, 'CREDITS.md')}`);
+    }
+    return;
+  }
   const ov = await import('./lib/openverse.mjs');
   const category = opt.music ? 'music' : opt.effects ? 'sound_effect' : undefined;
   const { total, results } = await ov.searchAudio(q, { n: opt.n, anyLicense: !!opt['any-license'], category });
@@ -777,6 +827,8 @@ export const COMMANDS = {
   triage: (a) => triageCmd(pos(a), flags(a)),
   youtube: (a) => youtubeCmd(pos(a), flags(a)),
   remotion: (a) => remotionCmd(pos(a), flags(a)),
+  factory: (a) => factoryCmd(pos(a), flags(a)),
+  fx: (a) => fxCmd(pos(a), flags(a)),
   fetch: async (a) => {
     const [url] = pos(a), opt = flags(a);
     if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');

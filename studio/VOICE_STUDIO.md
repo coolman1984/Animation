@@ -124,8 +124,9 @@ Meaning beats literal wording.
 
 ## Sound post
 - **Dialogue:** `polish()` applies a high-pass, denoise (afftdn/RNNoise), de-ess and compression, then level. `stitch()` gives click-free jump cuts. Use room tone (`sounds/library.json` → room-tone) so gaps never drop to digital silence.
+- **Dead air (2026-12-05):** `tightenSilence(file, {threshold: -45, keepEdge: 0.08, maxPause: 0.6})` in `lib/voice.mjs` (one ffmpeg `silenceremove` pass, reversed for the tail): lead-in and tail cut to 0.08 s, any pause longer than 0.6 s squeezed to 0.6 s, shorter breaths kept as performed. `generate(lines, { tighten })`; episode builds do it by default (`script.json` → `voice.tighten`, `false` to keep the raw takes). Scene gaps come from `pauseBefore`, never from the WAV.
 - **Music:** phrase-aware edits come from the music map (`lib/musicmap.mjs`, `lib/rhythm.mjs`). Ducking under speech: `mixScript` / `dialogue.duck()`.
-- **SFX:** placed with cues (`placeCues`). Layer for weight; keep frequency space for the voice (avoid 1–4 kHz clutter under speech).
+- **SFX:** Openverse first (`node studio.mjs sfx "…"`); when it is blocked or has nothing, the local licensed library: `node studio.mjs setup sfxlib` once (Oculus Audio Pack 01, CC BY 4.0, 289 sounds: whooshes, UI, stings, ambiences, impacts; `lib/sfxlib.mjs`), then `node studio.mjs sfx "whoosh" --local [--loop] --download=<film> --pick=N [--take=N]` (credit appended to the film's CREDITS). Placed with cues (`placeCues`). Layer for weight; keep frequency space for the voice (avoid 1–4 kHz clutter under speech).
 - **Final:**
   - `masterAudio` hits −14 LUFS / −1.5 dBTP for social.
   - `mixcheck` checks clipping, mono fold-down (> 4.5 LU loss = phase trouble), phone speaker (300 Hz–3.4 kHz) and phase.

@@ -1,6 +1,10 @@
 # Studio status and session handoff
 
+**Factory effects:** Added reusable shot FX and a Remotion catalogue, alongside offline beat, depth, matte, velocity and mix preparation. The Trance Plus revision uses the shared optical and timing utilities on its original supplied imagery. Optional depth-model inference and video matting are outside the completed verification.
+
 Updated: 2026-12-05.
+
+**Current scope: DONE — THE FACTORY (owner 2026-12-05: "one production line we agree on and keep improving" → "موافق, merge automatically").** `studio/FACTORY.md` is agreed and `AGENTS.md` sends every new film through it; `node studio.mjs factory check|voice|stills|draft|final|pack <episode>` (`lib/factory.mjs`) drives one Remotion composition (`engines/remotion/src/factory/`). Acceptance: "Sugar and your heart" rebuilt from `episodes/sugar-heart/script.json` alone. Lessons start in `studio/FACTORY_LESSONS.md`. Next (not active): live 3D shot kind, `style_bible.json`, Arabic episodes, forced alignment.
 
 **Current scope: DONE — Guide gaps (owner 2026-12-05: "add them", 4K not now).** Kokoro local English voices (`setup kokoro`, Apache-2.0) with provider fallback and word times; Rhubarb lip-sync (`setup lipsync`, MIT) with `lib/mouth.js` for characters; episode contract `script.json` + retention checks + skill `retention-writer`; 3D 1280×720 thumbnail per episode. Verified on Linux: Kokoro lines, a full English episode build (voice, words, timeline, 187 mouth cues, thumbnail). Not verified: Windows downloads, Arabic example voice, listening review. Details: `studio/CHANGELOG.md` 2026-12-05, `studio/EPISODES.md`.
 
@@ -8,7 +12,7 @@ Updated: 2026-12-05.
 
 **Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.
 
-**Current scope: DONE — "Sugar and your heart" 30 s English Short, final with real media (owner 2026-12-05).** `engines/remotion/src/videos/sugar-heart/` (LEDGER there): Kokoro voice, 3D heart/artery/vessel, real photos + SFX + licensed music from the AI mailbox (`public/sugar-heart/CREDITS.md`); render via `node studio.mjs remotion SugarHeart`, pack via `youtube --fix`.
+**Current scope: DONE — Shorts kit (owner 2026-12-05: "keep going with Shorts and add what is missing").** Dead-air trim in every episode voice line (`lib/voice.mjs` tightenSilence), hand-drawn kit for Remotion (`engines/remotion/src/lib/Sketch.tsx`, Rough.js), local CC BY sound library (`setup sfxlib`, `sfx --local`); quick suite 215/0.
 
 **Previous scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.
 
@@ -326,6 +330,10 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 - `npm test`: 90 tests, 76 passed, 14 optional skipped, 0 failed; real-browser examples test 4/4.
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
+
+**Scope DONE — FX library (owner 2026-12-05: "CapCut-level transitions, type, light, smoke, filters, beat animation in code, in the production line").** `studio/FX.md`; engine `factory/fx/`, `lib/fxmap.mjs`, `lib/fxedit.mjs`, `lib/luts.mjs`, `node studio.mjs fx …`; applied to the owner's Trance Plus promo (`takes/fx/trance/trance-fx.mp4`); tests `test/fx.test.mjs` 5/5.
+
+**Scope DONE — "Sugar and your heart" V2 (owner 2026-12-05): recut on billy's visual kit after Grok's review.** `engines/remotion/src/videos/sugar-heart/` (LEDGER there); 25.6 s, YouTube pack PASS; our Blender pipeline kept in `sugar-heart/blender/` as a tool.
 
 **Scope DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
 

@@ -1,0 +1,54 @@
+{
+  "whip_pan": {
+    "frames": 10,
+    "sound": "whoosh"
+  },
+  "whip_zoom_in": {
+    "frames": 9,
+    "sound": "whoosh"
+  },
+  "whip_zoom_out": {
+    "frames": 9,
+    "sound": "whoosh"
+  },
+  "exposure_flash": {
+    "frames": 7,
+    "sound": "flash_hit"
+  },
+  "light_leak_wipe": {
+    "frames": 10,
+    "sound": "whoosh"
+  },
+  "rgb_glitch_tear": {
+    "frames": 6,
+    "sound": "glitch_zap"
+  },
+  "spin_blur_360": {
+    "frames": 10,
+    "sound": "whoosh"
+  },
+  "luma_fade_dissolve": {
+    "frames": 12,
+    "sound": null
+  },
+  "ink_matte_wipe": {
+    "frames": 14,
+    "sound": null
+  },
+  "camera_shake_cut": {
+    "frames": 6,
+    "sound": "sub_drop"
+  },
+  "iris_portal_zoom": {
+    "frames": 12,
+    "sound": "whoosh"
+  },
+  "split_shutter": {
+    "frames": 9,
+    "sound": "whoosh"
+  },
+  "match_scale_morph": {
+    "frames": 10,
+    "sound": null
+  }
+}

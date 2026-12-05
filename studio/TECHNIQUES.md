@@ -1,5 +1,7 @@
 # TECHNIQUES — reusable recipes with numbers
 
+For soundtrack-led effects and prepare-once depth/retiming utilities, see [Factory effects](FACTORY_FX.md).
+
 Field-tested in `showreel/` and `showreel2/`. Each: what it is → how → watch out. Code references are real files/functions.
 Your film may use none of them; they are tools, not a house style.
 
@@ -559,6 +561,38 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Local English voice: `setup kokoro` (Kokoro-82M via sherpa-onnx). Arabic still uses Piper/Windows/cloud providers; fallback walks every ready one.
 - Mouths: `setup lipsync`, then in scene code `mouthPose(cues, t)` / `drawMouth(ctx, pose, …)` from `lib/mouth.js` (browser and Node).
 - Thumbnail: `node studio.mjs thumbnail --words "…" --angle hero|low|dutch --element jar|model:<glb>`; models are scaled to the slot, grounded and centred.
+
+## Shorts kit — 2026-12-05
+- **Dead air:** trim every TTS line before it sets the clock (lead/tail 0.08 s, pauses > 0.6 s → 0.6 s). With ffmpeg `silenceremove`, a long pause keeps
+  `stop_duration + stop_silence`: set both to half the pause you want. Trim the tail by reversing (`areverse,silenceremove=start…,areverse`).
+- **Hand-drawn charts in Remotion:** Rough.js generator → `toPaths()` → SVG paths with `pathLength=1` and `strokeDashoffset = 1 − progress`: draw-on
+  with no measuring; a fixed `seed` keeps strokes still across frames, `seed + floor(frame / 4)` gives a deliberate boil.
+- **Sounds when the web is blocked:** git still works, so a sparse clone of a CC-licensed sound repo is the reliable route (`setup sfxlib`).
+
+## THE FACTORY line — 2026-12-05 (`FACTORY.md`, `lib/factory.mjs`)
+- Words place everything: scene = first word − 0.25 s; a cut `on` a word = word − 2 frames; a number `land`s on its word; a sound cue = word − 5 frames.
+- Captions: break on punctuation, then balanced chunks (≤ 5 words, no weak last word); `caption: "a / b"` overrides; a number's `sub` lines replace the caption.
+- Mix in one ffmpeg graph: voice · beds (loop, fade, stop on a scene) · file cues · synth hits · music (end-aligned) — music and beds ducked under
+  every voice span by a volume expression (−8 to −12 dB, 0.2 s down, 0.3 s up) → loudnorm −14 LUFS / −1.5 dBTP.
+- Stills gate: one frame per shot at 60 % of its length → sheet; a frame whose 10th–90th percentile luma spread is under 12 is "flat" (fails).
+
+## FX on the beat — CapCut-grade effects in code (2026-12-05, `FX.md`)
+- Analyse once (`lib/fxmap.mjs`), render many: bands per frame + kick onsets + sections + drop + beat-weighted cuts in `fxmap.json`.
+- Transition speed peaks at the cut (`bell`, expo); the incoming shot of a zoom settles from 1.45 → 1 so no border shows; sound 2 frames early, ±6 %.
+- Light and atmosphere = fragment shaders over the picture with `screen`; subtle defaults (haze .22, leak .16) — check a still per section first.
+- Velocity ramp `u + c·sin(2πu)/2π` keeps both ends on the clock: a slow-mo drop that never drifts from the music.
+- LUT looks are generated `.cube` files (`lib/luts.mjs`), applied in ffmpeg with `lut3d=interp=tetrahedral` before the BT.709 encode.
+
+## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
+- **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
+  (no baked text); labels, captions and sound go on top in the edit.
+- **Picture must not teach a wrong mechanism:** no sugar cubes or grains inside the body, no "sandpaper", no artery that heals on screen after a
+  meal or a walk. Tag every 3D shot "Medical illustration"; give the comparison group for every risk number (vs. people without diabetes) and the
+  source link in the description.
+- **Endings:** finish on the takeaway picture; no separate 3-second logo/end-card tail. Hard cuts, no white flashes; heartbeat/music under the voice;
+  no alarm-style monitor beeps.
+- **Blender in the cloud box:** `bpy` 4.5 wheel needs Python 3.11 (`uv python install 3.11`); EEVEE needs a GPU/EGL, so Cycles CPU: 16 spp + OIDN at
+  540×960 ≈ 7 s/frame on 4 cores (a full 30 s Short ≈ 1.5 h). Render only the frames the edit uses; prefer short plates.
 
 ## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
 - **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.

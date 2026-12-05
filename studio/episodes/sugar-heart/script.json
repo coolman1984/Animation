@@ -1,0 +1,284 @@
+{
+  "schema": "studio.episode/1",
+  "id": "sugar-heart",
+  "title": "What high blood sugar does to your heart",
+  "format": "short",
+  "placement": "reels",
+  "language": "en",
+  "fps": 30,
+  "research": "research.md",
+  "voice": {
+    "voice": "kokoro-michael-en-us",
+    "provider": "kokoro",
+    "performance": {
+      "style": "documentary",
+      "pace": 1.1
+    },
+    "lead": 0.2,
+    "gap": 0.4
+  },
+  "facts": [
+    {
+      "id": "cdc-x2",
+      "claim": "People with diabetes are about twice as likely to have heart disease (vs. people without diabetes)",
+      "source": "https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-heart.html"
+    },
+    {
+      "id": "cdc-vessels",
+      "claim": "Over time high blood sugar can damage blood vessels and the nerves that control the heart",
+      "source": "https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-heart.html"
+    },
+    {
+      "id": "cdc-manage",
+      "claim": "Managing blood sugar and being active lowers heart risk",
+      "source": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/heart-disease-stroke"
+    }
+  ],
+  "loops": [
+    {
+      "id": "what",
+      "main": true,
+      "question": "What does sugar do to the heart?",
+      "opens": "hook",
+      "closes": "risk"
+    },
+    {
+      "id": "help",
+      "question": "What can I do?",
+      "opens": "risk",
+      "closes": "hope"
+    }
+  ],
+  "factory": {
+    "assets": "../../engines/remotion/public/sugar-heart",
+    "look": {
+      "bg": "#12040c",
+      "accent": "#ff8a7a",
+      "font": "Inter",
+      "label": "Geist",
+      "floor": "#120a14"
+    },
+    "cuts": "hard",
+    "disclaimer": "Not medical advice. Work with your care team on targets that are right for you.",
+    "sound": {
+      "duckDb": 8,
+      "music": {
+        "src": "audio/comfortable-mystery-2.mp3",
+        "gain": -17,
+        "align": "end"
+      },
+      "beds": [
+        {
+          "src": "audio/gentle-water.mp3",
+          "gain": -30,
+          "until": "risk"
+        },
+        {
+          "src": "audio/heartbeat-stethoscope.mp3",
+          "gain": -20,
+          "until": "hope",
+          "fadeOut": 1.2
+        }
+      ],
+      "cues": [
+        {
+          "synth": "whoosh",
+          "scene": "damage",
+          "opts": {
+            "vel": 0.16,
+            "dur": 0.5
+          }
+        },
+        {
+          "synth": "whoosh",
+          "scene": "damage",
+          "shot": 1,
+          "opts": {
+            "vel": 0.14,
+            "dur": 0.45
+          }
+        },
+        {
+          "synth": "riser",
+          "scene": "risk",
+          "on": "twice",
+          "opts": {
+            "dur": 1.2,
+            "vel": 0.18
+          }
+        },
+        {
+          "synth": "impact",
+          "scene": "risk",
+          "on": "twice",
+          "opts": {
+            "vel": 0.55,
+            "weight": 0.95
+          }
+        },
+        {
+          "synth": "whoosh",
+          "scene": "hope",
+          "opts": {
+            "vel": 0.15,
+            "dur": 0.5
+          }
+        },
+        {
+          "synth": "softHit",
+          "scene": "hope",
+          "on": "good",
+          "opts": {
+            "vel": 0.3,
+            "tone": 520
+          }
+        },
+        {
+          "synth": "whoosh",
+          "scene": "hope",
+          "shot": 1,
+          "opts": {
+            "vel": 0.14,
+            "dur": 0.45
+          }
+        }
+      ]
+    },
+    "tail": 0.3,
+    "wps": [
+      2.8,
+      3.6
+    ]
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "beat": "hook",
+      "text": "High blood sugar doesn't just affect your energy.",
+      "emotion": "curious, a little uneasy",
+      "camera": {
+        "shot": "close",
+        "move": "push-in"
+      },
+      "lighting": {
+        "key": "low-key",
+        "color": "#d7263d"
+      },
+      "shots": [
+        {
+          "kind": "still",
+          "src": "v2/hero.jpg",
+          "move": "push-in",
+          "origin": "AI illustration",
+          "headline": "What high blood sugar does to your *heart*",
+          "tag": "Illustration"
+        }
+      ]
+    },
+    {
+      "id": "damage",
+      "beat": "escalation",
+      "text": "Over time, it can damage the blood vessels and nerves that help your heart work.",
+      "emotion": "concern",
+      "camera": {
+        "shot": "insert",
+        "move": "dolly"
+      },
+      "lighting": {
+        "key": "rim",
+        "color": "#7a0f22"
+      },
+      "facts": [
+        "cdc-vessels"
+      ],
+      "shots": [
+        {
+          "kind": "plate",
+          "src": "v2/cutaway.mp4",
+          "origin": "Blender render",
+          "tag": "Medical illustration · artery"
+        },
+        {
+          "kind": "plate",
+          "src": "v2/flow.mp4",
+          "on": "nerves",
+          "origin": "Blender render",
+          "tag": "Medical illustration · blood flow"
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "beat": "pivot",
+      "text": "People with diabetes have about twice the risk of heart disease.",
+      "emotion": "the weight of the number",
+      "camera": {
+        "shot": "medium",
+        "move": "push-in"
+      },
+      "lighting": {
+        "key": "low-key",
+        "color": "#d7263d"
+      },
+      "facts": [
+        "cdc-x2"
+      ],
+      "shots": [
+        {
+          "kind": "number",
+          "value": "×2",
+          "land": "twice",
+          "bg": "v2/hero.jpg",
+          "sub": [
+            "the risk of heart disease",
+            "vs. people without diabetes · Source: CDC"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "sfx",
+          "name": "impact",
+          "on": "twice"
+        },
+        {
+          "type": "graphic",
+          "name": "sub lines under ×2",
+          "on": "disease"
+        }
+      ]
+    },
+    {
+      "id": "hope",
+      "beat": "twist",
+      "text": "The good news? Managing blood sugar and staying active can help protect your heart over time.",
+      "emotion": "relief, agency",
+      "caption": "The good news? / Managing blood sugar / and staying active / can help protect / your heart over time.",
+      "camera": {
+        "shot": "medium",
+        "move": "truck"
+      },
+      "lighting": {
+        "key": "natural",
+        "color": "#ffc56b"
+      },
+      "facts": [
+        "cdc-manage"
+      ],
+      "shots": [
+        {
+          "kind": "plate",
+          "src": "v2/meal.mp4",
+          "card": "A balanced plate"
+        },
+        {
+          "kind": "plate",
+          "src": "v2/move.mp4",
+          "on": "active",
+          "card": "Move in ways that suit you",
+          "note": "Not medical advice · Work with your care team on targets that are right for you · Source: CDC, “Diabetes and Your Heart”"
+        }
+      ]
+    }
+  ]
+}

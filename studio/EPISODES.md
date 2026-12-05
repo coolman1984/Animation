@@ -38,6 +38,7 @@ node studio.mjs setup gpu                            # three.js for the thumbnai
 - **Scene:** `id`, `beat` (hook, promise, escalation, pivot, twist, body, reveal, payoff, cta), `text` (narration), `emotion`,
   `camera` {`shot`, `move`, `angle`}, `lighting` {`key`, `color`}, `effects[]` ({`type`, `on`: a spoken word | `at`: seconds into the scene, `name`}),
   `interrupt`, `pauseBefore` (seconds of silence before the first word), `facts[]`, optional per-scene `voice` / `language`.
+- **Dead air:** every generated line is trimmed (`voice.tighten`, default on: lead/tail to 0.08 s, pauses over 0.6 s squeezed to 0.6 s; `false` keeps raw takes; or `{threshold, keepEdge, maxPause}`).
 - Cross-checks the JSON Schema cannot express: loop and fact ids exist, a loop closes after it opens, an effect's `on` word is in the text.
 - Editors get completion from `"$schema": "../../templates/script.schema.json"`; `test/guide-gaps.test.mjs` keeps the schema and the validator in step.
 
@@ -80,6 +81,15 @@ box, cylinder, cone, torus, pillar, coin, jar, crystal, arrow, or a CC0/own `mod
 text/stroke contrast ≥ 7 : 1. Hard warm key, coloured rim, vignette backdrop, real shadows; the words fill their half (Lalezar for Arabic,
 Archivo for Latin, both OFL). After rendering it measures the 3D layer's luminance spread and mean and prints a note when it is flat or washed out.
 `make.mjs` renders it on a final build when the film's config has `thumbnail` (the same spec) → `thumbnail-1280x720.png` in the take folder.
+
+## Into THE FACTORY (`FACTORY.md`, `lib/factory.mjs`) — 2026-12-05
+The same `script.json` is the factory's input. Added fields (schema `templates/script.schema.json`):
+- `voice.lead` (s before the first word) and `voice.gap` (a breath between lines; `timeline()` adds them).
+- scene `shots[]`: `{ kind: still|plate|number|sketch|title, src, on (a word of the line) | at (s), move, land, headline, tag, card, sub, note, value, bars }`
+  and an optional `caption` with `/` breaks. Shots after the first cut on a word; they also count as pattern interrupts in `retention()`.
+- top-level `factory`: `assets` (folder, relative to the episode, with CREDITS.md/json), `look` {bg, accent}, `disclaimer`, `sound` {music, beds, cues, duckDb}.
+`node studio.mjs factory check <name>` runs `validateEpisode` + `retention` + the factory gates; `factory voice <name>` runs `buildEpisode` and writes the
+frame plan and mix. Example: `episodes/sugar-heart/`.
 
 ## Downloads (`lib/download.mjs`)
 `setup kokoro` and `setup lipsync` read a `download` list from `capabilities.json` (URL per OS, destination, a check file, licence) and

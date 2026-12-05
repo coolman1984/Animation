@@ -5,6 +5,7 @@ description: Write an episode's script.json for retention — research and fact 
 # retention-writer
 Contract and commands: `studio/EPISODES.md` (schema `studio/templates/script.schema.json`, example `studio/episodes/example-honey/`).
 Source of the rules: `docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md` §2. The code measures them (`lib/episode.mjs` `retention()`); you write them.
+For production, the same `script.json` feeds THE FACTORY (`studio/FACTORY.md`): give each scene `shots[]` (kind still|plate|number|sketch|title; later shots cut `on` a word of the line) and the episode a `factory` block (assets, look, sound); `node studio/studio.mjs factory check <name>` adds the factory gates. `voice.gap` (~0.6 s) gives calm explainers a breath between lines.
 
 ## 0. Research before a single line
 - Write `studio/episodes/<name>/research.md` first: facts, numbers, strange specific details, each with a source.
