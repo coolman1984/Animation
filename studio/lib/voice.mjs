@@ -203,8 +203,9 @@ export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex 
     const out = resolve(l.out); mkdirSync(dirname(out), { recursive: true });
     return { ...l, lang, v, out, spoken: applyLexicon(l.text, lang, lex), d: direct(l.performance), notes: v.fallbackNote ? [v.fallbackNote] : [], failed: [] };
   });
+  // Each failure excludes its provider from that line's next pick, so this ends once every ready candidate was tried.
   let pending = jobs;
-  for (let round = 0; pending.length && round < 4; round++) {
+  for (let round = 0; pending.length && round <= Object.keys(providers).length; round++) {
     const retry = [];
     for (const p of [...new Set(pending.map(j => j.v.provider))]) {
       const batch = pending.filter(j => j.v.provider === p);
@@ -220,6 +221,8 @@ export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex 
     }
     pending = retry;
   }
+  // Never probe (or report) a line whose last provider was never run: a stale WAV from an earlier build would pass as new audio.
+  if (pending.length) throw new Error(`${pending.map(j => j.id || j.out).join(', ')}: fallback stopped before a provider ran (${pending[0].failed.join(' → ')})`);
   for (const j of jobs) {
     j.duration = await probe(j.out);
     if (words) {

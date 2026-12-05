@@ -16,6 +16,13 @@ Owner order: add what the Arabic guide has and the studio lacked (4K upscaling n
 - **Downloads:** `lib/download.mjs` (per-OS URL, check file, licence record; bz2 without bzip2 via Python).
 Verified on Linux: Kokoro two lines (4.06 s, 1.14 s); full `episode build --voice --lipsync --thumbnail` on an English copy of the example (7 lines, 28.8 s voiceover, 104 words, 187 mouth cues, 1280×720 thumbnail, contrast 0.79); `test/guide-gaps.test.mjs` 13 tests. Not verified: Windows setup downloads, the Arabic example's voice (needs Windows Hoda or Azure), a film that draws mouths, a listening review.
 
+## 2026-12-05 — Merge everything, always (owner order)
+
+Owner order: "merge automatically, always, everything from any branch that needs merging". `AGENTS.md` now says agents open AND merge their pull requests
+(main brought in, conflicts resolved keeping both intents, quick suite green, CI waited for). Merged today: Animation #51, #38, #43, #47, #53 (Rave Studio,
+had no request), #54 (the 2026-11-09 engine audit, had no request; its fixes carried onto main's newer code: build lock, review token, "//host" links
+refused, doctor rows by name, collection alias, real image sizes, Meta reel band, taste judges the newest final), and Video-Creation #1.
+Evidence: quick suite 202 pass / 0 fail on the audit merge; CI on each request.
 ## 2026-12-05 — First Arabic cartoon Short: "the bridge" (bridge-ar)
 
 Owner order: "make the first cartoon Short about the bridge story, in Arabic, with a man's voice (Edge TTS?)".

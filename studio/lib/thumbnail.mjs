@@ -89,7 +89,9 @@ function primitive(e) {
 async function element(e) {
   if (e.kind === 'model') { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const g = (await new GLTFLoader().loadAsync('/' + e.src)).scene;
     const box = new THREE.Box3().setFromObject(g), s = 2 / Math.max(...box.getSize(new THREE.Vector3()).toArray()); g.scale.setScalar(s);
-    const b2 = new THREE.Box3().setFromObject(g); g.position.y -= b2.min.y; const wrap = new THREE.Group(); wrap.add(g); return wrap; }
+    // Centre X/Z and ground Y after scaling: a model authored away from its origin still lands on its slot, under the key light.
+    const b2 = new THREE.Box3().setFromObject(g), c2 = b2.getCenter(new THREE.Vector3()); g.position.x -= c2.x; g.position.z -= c2.z; g.position.y -= b2.min.y;
+    const wrap = new THREE.Group(); wrap.add(g); return wrap; }
   if (e.kind === 'image') { const tex = await new THREE.TextureLoader().loadAsync('/' + e.src); tex.colorSpace = THREE.SRGBColorSpace;
     const a = tex.image.width / tex.image.height, p = new THREE.Mesh(new THREE.PlaneGeometry(2.2 * a, 2.2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })); return p; }
   return primitive(e);
@@ -130,7 +132,7 @@ const c2 = document.createElement('canvas'); c2.width = 160; c2.height = 90; con
 const px = g2.getImageData(0, 0, 160, 90).data, L = [];
 for (let i = 0; i < px.length; i += 4) L.push((0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255);
 L.sort((a, b) => a - b);
-window.ready = { contrast: +(L[Math.floor(L.length * 0.95)] - L[Math.floor(L.length * 0.05)]).toFixed(3), mean: +(L.reduce((a, b) => a + b, 0) / L.length).toFixed(3), fontSize: size };
+window.ready = { heroOffset: [+(hc.x - heroX).toFixed(3), +hc.z.toFixed(3)], contrast: +(L[Math.floor(L.length * 0.95)] - L[Math.floor(L.length * 0.05)]).toFixed(3), mean: +(L.reduce((a, b) => a + b, 0) / L.length).toFixed(3), fontSize: size };
 </script></body></html>`;
 }
 

@@ -80,6 +80,17 @@ test('voice fallback: a named provider that is not ready, or a batch that fails,
     assert.equal(words.words.length, 3); assert.ok(Math.abs(words.words[0].start - 0.3) < 0.02, 'word times start at the real speech');
     await assert.rejects(generate([{ id: 'b', text: 'x', language: 'en', voice: 'kokoro-heart-en-us', out: join(dir, 'b.wav') }],
       { reg, providers: fakeProviders(['kokoro', 'windows']), runners, probe: async () => 1, lex: { entries: [] } }), /no other ready voice/, 'an explicit voice id never changes silently');
+    // Review finding: every ready candidate is tried before success is reported, and a line is never reported for a provider that did not run.
+    const ran = [], ok = new Set(['elevenlabs']);
+    const all = Object.fromEntries(['windows', 'local', 'kokoro', 'openai', 'elevenlabs', 'azure'].map(p => [p, async (jobs) => { ran.push(p); if (!ok.has(p)) throw new Error(`${p} down`); write(jobs); }]));
+    writeFileSync(join(dir, 'c.wav'), Buffer.alloc(10));
+    const [c] = await generate([{ id: 'c', text: 'مرحبا', language: 'ar', out: join(dir, 'c.wav') }],
+      { reg, providers: fakeProviders(['windows', 'local', 'openai', 'azure', 'elevenlabs']), runners: all, probe: async () => 1.7, lex: { entries: [] } });
+    assert.equal(c.provider, 'elevenlabs'); assert.equal(ran.at(-1), 'elevenlabs'); assert.equal(ran.length, 5, ran.join(' → ')); assert.equal(c.notes.length, 4);
+    ok.clear(); ran.length = 0;
+    await assert.rejects(generate([{ id: 'd', text: 'مرحبا', language: 'ar', out: join(dir, 'c.wav') }],
+      { reg, providers: fakeProviders(['windows', 'local', 'openai', 'azure', 'elevenlabs']), runners: all, probe: async () => 1.7, lex: { entries: [] } }), /no other ready voice/);
+    assert.equal(ran.length, 5, 'all five tried, then a clear failure (the old WAV is never reported)');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -202,5 +213,12 @@ test('thumbnail real render: 1280x720 PNG with measured contrast', { skip: canRe
     const png = readFileSync(r.file);
     assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 720);
     assert.ok(r.metrics.contrast > 0.45, `contrast ${r.metrics.contrast}`); assert.equal(r.metrics.words, 2); assert.deepEqual(r.notes, []);
+    // Review finding: a model authored away from its origin is centred on the hero slot like a primitive.
+    const tri = new Float32Array([5, 0, 5, 7, 0, 5, 6, 2, 5]), uri = 'data:application/octet-stream;base64,' + Buffer.from(tri.buffer).toString('base64');
+    writeFileSync(join(STUDIO, 'takes', 'zz-thumbnail-test', 'offset.gltf'), JSON.stringify({ asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], buffers: [{ byteLength: 36, uri }], bufferViews: [{ buffer: 0, byteLength: 36 }],
+      accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [5, 0, 5], max: [7, 2, 5] }] }));
+    const m = await renderThumbnail({ words: 'Off centre', angle: 'hero', elements: [{ kind: 'model', src: 'takes/zz-thumbnail-test/offset.gltf' }] }, { out: join(STUDIO, 'takes', 'zz-thumbnail-test', 'model.png') });
+    assert.ok(Math.abs(m.metrics.heroOffset[0]) < 0.05 && Math.abs(m.metrics.heroOffset[1]) < 0.05, `hero offset ${m.metrics.heroOffset}`);
   } finally { rmSync(join(STUDIO, 'takes', 'zz-thumbnail-test'), { recursive: true, force: true }); }
 });
