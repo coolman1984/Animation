@@ -1,6 +1,8 @@
 # Studio status and session handoff
 
-Updated: 2026-12-04.
+Updated: 2026-12-05.
+
+**Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.
 
 **Current scope: DONE — Improvement pass (owner 2026-11-11: "improve this app in all ways possible").** Probed the studio with wrong input and ran the web check on every page we show; fixed what failed, each with a test. Front door: full grouped help, nearest-command hint, one-line errors, refused bad numbers. Servers: ranges/HEAD/index/types, previews without the hour cache, review API same-origin only. MCP: schema-checked arguments, folder containment. Engine: no freeze on an impossible length, critic never crashes on a broken spec. Web: `wide` layout works, tab icon and sharing tags, stricter validation, two new check lights and `--all`. Gallery: 7 specimens + the gallery page went from "not ready" to "ready" (0 red). Verified: `npm test` 184 / 165 pass / 0 fail / 19 skipped; `web check example` 22 green; each specimen re-audited and exercised in Chromium. Not verified: real phones, Safari, Windows, a film render beyond stills, the owner's verdict on the gallery (its round-2 verdict is still open; this pass is not a third design round). Details: `studio/CHANGELOG.md` 2026-11-11.
 
