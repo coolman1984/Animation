@@ -52,16 +52,16 @@
   "factory": {
     "assets": "../../engines/remotion/public/sugar-heart",
     "look": {
-      "bg": "#12040c",
-      "accent": "#ff8a7a",
+      "bg": "#03050c",
+      "accent": "#ffc46b",
       "font": "Inter",
       "label": "Geist",
-      "floor": "#120a14"
+      "floor": "#05070e"
     },
     "cuts": "hard",
     "disclaimer": "Not medical advice. Work with your care team on targets that are right for you.",
     "sound": {
-      "duckDb": 8,
+      "duckDb": 9,
       "music": {
         "src": "audio/comfortable-mystery-2.mp3",
         "gain": -17,
@@ -70,58 +70,31 @@
       "beds": [
         {
           "src": "audio/gentle-water.mp3",
-          "gain": -30,
-          "until": "risk"
-        },
-        {
-          "src": "audio/heartbeat-stethoscope.mp3",
-          "gain": -20,
-          "until": "hope",
-          "fadeOut": 1.2
+          "gain": -28,
+          "until": "damage"
         }
       ],
       "cues": [
         {
-          "synth": "whoosh",
-          "scene": "damage",
+          "synth": "splash",
+          "scene": "hook",
           "opts": {
-            "vel": 0.16,
-            "dur": 0.5
+            "vel": 0.55
           }
         },
         {
-          "synth": "whoosh",
-          "scene": "damage",
-          "shot": 1,
-          "opts": {
-            "vel": 0.14,
-            "dur": 0.45
-          }
+          "src": "audio/rough-scrape.mp3",
+          "scene": "sand",
+          "on": "sandpaper",
+          "gain": -16
         },
         {
           "synth": "riser",
           "scene": "risk",
           "on": "twice",
           "opts": {
-            "dur": 1.2,
-            "vel": 0.18
-          }
-        },
-        {
-          "synth": "impact",
-          "scene": "risk",
-          "on": "twice",
-          "opts": {
-            "vel": 0.55,
-            "weight": 0.95
-          }
-        },
-        {
-          "synth": "whoosh",
-          "scene": "hope",
-          "opts": {
-            "vel": 0.15,
-            "dur": 0.5
+            "dur": 1.0,
+            "vel": 0.15
           }
         },
         {
@@ -134,59 +107,183 @@
           }
         },
         {
-          "synth": "whoosh",
-          "scene": "hope",
-          "shot": 1,
+          "synth": "splash",
+          "scene": "cta",
+          "shot": 2,
+          "plus": 2.0,
           "opts": {
-            "vel": 0.14,
-            "dur": 0.45
+            "vel": 0.5
           }
         }
       ]
     },
-    "tail": 0.3,
+    "tail": 2.9,
     "wps": [
-      2.8,
+      2.6,
       3.6
-    ]
+    ],
+    "captions": {
+      "style": "karaoke"
+    }
   },
   "scenes": [
     {
       "id": "hook",
       "beat": "hook",
-      "text": "High blood sugar doesn't just affect your energy.",
-      "emotion": "curious, a little uneasy",
+      "text": "High blood sugar can quietly hurt your heart.",
+      "emotion": "intrigue",
       "camera": {
-        "shot": "close",
+        "shot": "extreme-close",
         "move": "push-in"
       },
       "lighting": {
-        "key": "low-key",
-        "color": "#d7263d"
+        "key": "rim",
+        "color": "#b3122e"
       },
       "shots": [
         {
-          "kind": "still",
-          "src": "v2/hero.jpg",
-          "move": "push-in",
+          "kind": "plate",
+          "src": "hq/S01_hook_sugar_splash.mp4",
           "origin": "AI illustration",
-          "headline": "What high blood sugar does to your *heart*",
+          "headline": "What sugar does to your *heart*",
+          "filters": [
+            {
+              "fx": "glow",
+              "threshold": 0.75,
+              "radius": 14,
+              "intensity": 0.7
+            }
+          ],
+          "grade": {
+            "temp": -0.25,
+            "gain": [
+              1.02,
+              0.98,
+              1.04
+            ],
+            "contrast": 0.08
+          },
           "tag": "Illustration"
+        },
+        {
+          "kind": "plate",
+          "src": "hq/S12_heart_beat_loop_60bpm.mp4",
+          "on": "quietly",
+          "loop": 4,
+          "pulse": {
+            "bpm": 60,
+            "lub": 2,
+            "dub": 8
+          },
+          "origin": "AI illustration",
+          "tag": "Illustration",
+          "filters": [
+            {
+              "fx": "halation",
+              "intensity": 0.6
+            }
+          ],
+          "fx": [
+            {
+              "fx": "power_window",
+              "y": 42,
+              "rx": 36,
+              "ry": 22,
+              "outside": 0.3,
+              "inside": 0.12,
+              "tint": "#ff5a6e",
+              "drive": "bass"
+            }
+          ],
+          "grade": {
+            "temp": -0.25,
+            "gain": [
+              1.02,
+              0.98,
+              1.04
+            ],
+            "contrast": 0.08
+          }
         }
-      ]
+      ],
+      "caption": "High blood sugar / can quietly hurt your heart."
+    },
+    {
+      "id": "sand",
+      "beat": "promise",
+      "text": "When it stays high, it acts like sandpaper inside your vessels.",
+      "emotion": "unease",
+      "camera": {
+        "shot": "extreme-close",
+        "move": "push-in"
+      },
+      "lighting": {
+        "key": "rim",
+        "color": "#9fe8ff"
+      },
+      "shots": [
+        {
+          "kind": "plate",
+          "src": "hq/S02_sugar_dissolve_underwater.mp4",
+          "origin": "AI illustration",
+          "filters": [
+            {
+              "fx": "wave_warp",
+              "amount": 7
+            }
+          ],
+          "grade": {
+            "temp": -0.25,
+            "gain": [
+              1.02,
+              0.98,
+              1.04
+            ],
+            "contrast": 0.08
+          },
+          "tag": "Illustration"
+        },
+        {
+          "kind": "plate",
+          "src": "hq/S04_artery_flythrough_glucose.mp4",
+          "on": "sandpaper",
+          "origin": "AI illustration",
+          "tag": "Illustration · a comparison",
+          "filters": [
+            {
+              "fx": "glow",
+              "threshold": 0.72,
+              "radius": 12,
+              "intensity": 0.6,
+              "tint": "#9fe8ff"
+            }
+          ],
+          "grade": {
+            "temp": -0.1,
+            "contrast": 0.12,
+            "sat": 1.08,
+            "gain": [
+              1.05,
+              0.98,
+              1.02
+            ]
+          }
+        }
+      ],
+      "caption": "When it stays high, / it acts like sandpaper / inside your vessels."
     },
     {
       "id": "damage",
       "beat": "escalation",
-      "text": "Over time, it can damage the blood vessels and nerves that help your heart work.",
+      "text": "Over time, it can damage blood vessels and the nerves that control your heart.",
       "emotion": "concern",
       "camera": {
-        "shot": "insert",
-        "move": "dolly"
+        "shot": "extreme-close",
+        "move": "push-in"
       },
       "lighting": {
-        "key": "rim",
-        "color": "#7a0f22"
+        "key": "low-key",
+        "color": "#b3122e"
       },
       "facts": [
         "cdc-vessels"
@@ -194,73 +291,141 @@
       "shots": [
         {
           "kind": "plate",
-          "src": "v2/cutaway.mp4",
-          "origin": "Blender render",
-          "tag": "Medical illustration · artery"
+          "src": "hq/S05_vessel_wall_damage.mp4",
+          "transition": {
+            "type": "zoom_through",
+            "frames": 12
+          },
+          "origin": "AI illustration",
+          "tag": "Illustration",
+          "grade": {
+            "temp": -0.1,
+            "contrast": 0.12,
+            "sat": 1.08,
+            "gain": [
+              1.05,
+              0.98,
+              1.02
+            ]
+          }
         },
         {
           "kind": "plate",
-          "src": "v2/flow.mp4",
+          "src": "hq/S06_nerves_signal_faltering.mp4",
           "on": "nerves",
-          "origin": "Blender render",
-          "tag": "Medical illustration · blood flow"
+          "origin": "AI illustration",
+          "tag": "Illustration",
+          "filters": [
+            {
+              "fx": "glow",
+              "threshold": 0.6,
+              "radius": 20,
+              "intensity": 0.9,
+              "tint": "#ffb35c"
+            }
+          ],
+          "grade": {
+            "temp": -0.1,
+            "contrast": 0.12,
+            "sat": 1.08,
+            "gain": [
+              1.05,
+              0.98,
+              1.02
+            ]
+          }
         }
-      ]
+      ],
+      "caption": "Over time, it can damage / blood vessels and the nerves / that control your heart."
     },
     {
       "id": "risk",
       "beat": "pivot",
-      "text": "People with diabetes have about twice the risk of heart disease.",
-      "emotion": "the weight of the number",
+      "text": "With diabetes, heart disease is about twice as likely.",
+      "emotion": "weight",
       "camera": {
         "shot": "medium",
         "move": "push-in"
       },
       "lighting": {
-        "key": "low-key",
-        "color": "#d7263d"
+        "key": "rim",
+        "color": "#e0233f"
       },
       "facts": [
         "cdc-x2"
       ],
       "shots": [
         {
-          "kind": "number",
-          "value": "×2",
-          "land": "twice",
-          "bg": "v2/hero.jpg",
-          "sub": [
-            "the risk of heart disease",
-            "vs. people without diabetes · Source: CDC"
-          ]
-        }
-      ],
-      "effects": [
-        {
-          "type": "sfx",
-          "name": "impact",
-          "on": "twice"
+          "kind": "plate",
+          "src": "hq/S03_heart_hero_pushin.mp4",
+          "origin": "AI illustration",
+          "fx": [
+            {
+              "fx": "power_window",
+              "y": 45,
+              "rx": 38,
+              "ry": 24,
+              "outside": 0.35,
+              "inside": 0.1
+            }
+          ],
+          "grade": {
+            "temp": -0.25,
+            "gain": [
+              1.02,
+              0.98,
+              1.04
+            ],
+            "contrast": 0.08
+          },
+          "tag": "Illustration"
         },
         {
-          "type": "graphic",
-          "name": "sub lines under ×2",
-          "on": "disease"
+          "kind": "plate",
+          "src": "hq/S07_x2_glass_stat.mp4",
+          "on": "heart",
+          "land": "twice",
+          "transition": {
+            "type": "exposure_flash",
+            "frames": 6
+          },
+          "pulse": {
+            "bpm": 60,
+            "lub": 1,
+            "dub": 8,
+            "vel": 0.35
+          },
+          "origin": "Blender render",
+          "sub": [
+            "heart disease",
+            "vs. people without diabetes · Source: CDC"
+          ],
+          "filters": [
+            {
+              "fx": "glow",
+              "threshold": 0.55,
+              "radius": 22,
+              "intensity": 0.8,
+              "tint": "#ff3a55"
+            }
+          ],
+          "tag": "Illustration"
         }
-      ]
+      ],
+      "caption": "With diabetes, / heart disease is / about twice as likely."
     },
     {
       "id": "hope",
       "beat": "twist",
-      "text": "The good news? Managing blood sugar and staying active can help protect your heart over time.",
-      "emotion": "relief, agency",
-      "caption": "The good news? / Managing blood sugar / and staying active / can help protect / your heart over time.",
+      "text": "The good news? Keeping blood sugar in range and staying active helps protect your heart.",
+      "emotion": "relief",
       "camera": {
-        "shot": "medium",
-        "move": "truck"
+        "shot": "wide",
+        "move": "dolly"
       },
       "lighting": {
         "key": "natural",
-        "color": "#ffc56b"
+        "color": "#ffb35c"
       },
       "facts": [
         "cdc-manage"
@@ -268,17 +433,169 @@
       "shots": [
         {
           "kind": "plate",
-          "src": "v2/meal.mp4",
-          "card": "A balanced plate"
+          "src": "hq/S08_vessel_healing_warm.mp4",
+          "transition": {
+            "type": "light_leak",
+            "frames": 16
+          },
+          "origin": "AI illustration",
+          "tag": "Illustration",
+          "filters": [
+            {
+              "fx": "halation",
+              "intensity": 0.5
+            }
+          ],
+          "grade": {
+            "temp": 0.35,
+            "gain": [
+              1.04,
+              1.0,
+              0.94
+            ],
+            "lift": [
+              0.01,
+              0.005,
+              -0.005
+            ],
+            "sat": 1.06
+          }
         },
         {
           "kind": "plate",
-          "src": "v2/move.mp4",
+          "src": "hq/S10_lifestyle_healthy_plate.mp4",
+          "on": "sugar",
+          "origin": "AI illustration",
+          "filters": [
+            {
+              "fx": "rack_focus",
+              "frames": 16,
+              "from": 12
+            }
+          ],
+          "grade": {
+            "temp": 0.35,
+            "gain": [
+              1.04,
+              1.0,
+              0.94
+            ],
+            "lift": [
+              0.01,
+              0.005,
+              -0.005
+            ],
+            "sat": 1.06
+          },
+          "tag": "Illustration"
+        },
+        {
+          "kind": "plate",
+          "src": "hq/S09_lifestyle_walk_sunrise.mp4",
           "on": "active",
-          "card": "Move in ways that suit you",
-          "note": "Not medical advice · Work with your care team on targets that are right for you · Source: CDC, “Diabetes and Your Heart”"
+          "origin": "AI illustration",
+          "filters": [
+            {
+              "fx": "rack_focus",
+              "frames": 16,
+              "from": 12
+            },
+            {
+              "fx": "halation",
+              "intensity": 0.45
+            }
+          ],
+          "grade": {
+            "temp": 0.35,
+            "gain": [
+              1.04,
+              1.0,
+              0.94
+            ],
+            "lift": [
+              0.01,
+              0.005,
+              -0.005
+            ],
+            "sat": 1.06
+          },
+          "tag": "Illustration"
         }
-      ]
+      ],
+      "caption": "The good news? / Keeping blood sugar in range / and staying active / helps protect your heart."
+    },
+    {
+      "id": "cta",
+      "beat": "cta",
+      "text": "Know your numbers. Your heart is counting on it.",
+      "emotion": "resolve",
+      "camera": {
+        "shot": "close",
+        "move": "push-in"
+      },
+      "lighting": {
+        "key": "rim",
+        "color": "#e0233f"
+      },
+      "shots": [
+        {
+          "kind": "plate",
+          "src": "hq/S11_lifestyle_meter_check.mp4",
+          "origin": "AI illustration",
+          "grade": {
+            "temp": 0.35,
+            "gain": [
+              1.04,
+              1.0,
+              0.94
+            ],
+            "lift": [
+              0.01,
+              0.005,
+              -0.005
+            ],
+            "sat": 1.06
+          },
+          "note": "Educational only · not medical advice · Source: CDC",
+          "tag": "Illustration"
+        },
+        {
+          "kind": "plate",
+          "src": "hq/S14_endcard_heart_ekg_loop.mp4",
+          "loop": 4,
+          "pulse": {
+            "bpm": 60,
+            "lub": 2,
+            "dub": 8
+          },
+          "origin": "AI illustration",
+          "filters": [
+            {
+              "fx": "halation",
+              "intensity": 0.55
+            }
+          ],
+          "note": "Educational only · not medical advice · Source: CDC",
+          "tag": "Illustration",
+          "at": 1.05
+        },
+        {
+          "kind": "plate",
+          "src": "hq/S15_loop_bridge_heart_to_sugar.mp4",
+          "at": -2.95,
+          "origin": "AI illustration",
+          "filters": [
+            {
+              "fx": "glow",
+              "threshold": 0.75,
+              "radius": 14,
+              "intensity": 0.6
+            }
+          ],
+          "tag": "Illustration"
+        }
+      ],
+      "caption": "Know your numbers. / Your heart is counting on it."
     }
   ]
 }

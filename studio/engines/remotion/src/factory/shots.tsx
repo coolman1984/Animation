@@ -1,7 +1,7 @@
 // One component per shot kind (FACTORY.md §2). Every value is f(frame); noise is seeded. New kinds are added here, never inside an episode.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, Loop, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { SketchBars } from "../lib/Sketch";
@@ -28,11 +28,16 @@ export const Still: React.FC<P & { filter?: string; extra?: number }> = ({ shot,
   );
 };
 
-export const Plate: React.FC<P> = ({ shot, plan }) => (
-  <AbsoluteFill style={{ background: "#000" }}>
-    <OffthreadVideo src={src(plan, shot.src!)} playbackRate={shot.rate || 1} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-  </AbsoluteFill>
-);
+// start = seconds into the clip to begin at (trim); loop = the clip's cycle in seconds (a seamless loop like a 60 bpm heartbeat repeats).
+export const Plate: React.FC<P> = ({ shot, plan }) => {
+  const v = <OffthreadVideo src={src(plan, shot.src!)} playbackRate={shot.rate || 1} muted trimBefore={shot.start ? Math.round(shot.start * plan.fps) : undefined}
+    style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {shot.loop ? <Loop durationInFrames={Math.max(1, Math.round(shot.loop * plan.fps))} layout="none">{v}</Loop> : v}
+    </AbsoluteFill>
+  );
+};
 
 // ---- number: a figure assembled from particles (the sugar-heart ×2), with a soft 66 bpm pulse
 const textPoints = (txt: string, n: number) => {

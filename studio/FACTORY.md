@@ -54,6 +54,8 @@ Sound cues sit on words too (`on`), as a file (`src`) or a house synth (`synth`:
 ink_wipe, zoom_through, spin, dissolve; its sound is added 2 frames early) and `fx` (layers: smoke, steam, haze, leak, bokeh, dust, sparks, rain,
 lasers, godrays, flare, sweep, strobe, driven by the mix's beat map). Episode-wide: `factory.captions.style` (plain, pop, karaoke, slide_up, slam,
 neon) and `factory.look.lut` (a code-made LUT look). `factory check` refuses names not in `fx/presets.json`.
+**Resolve + After Effects tools (FX.md §2b–c):** `grade` (colour wheels per shot), `filters` (glow, halation, rack_focus, turbulent_displace, wave_warp, echo, gate_weave, lens_blur),
+layers `power_window`, `trim_path`, `shape_burst`, `film_damage`; plate `start`/`loop`; `pulse` (heartbeat synth on a beating clip's lub frames); cue `plus`; `at` < 0.
 An episode may add ONE custom component in its folder when no kind fits; if it works, it graduates into `shots.tsx` for the next episode.
 
 ## 3. House rules baked into the engine (from what our own films proved)

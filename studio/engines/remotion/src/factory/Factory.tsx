@@ -3,6 +3,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, CalculateMetadataFunction, Freeze, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Transition, TRANSITIONS } from "./fx/transitions";
+import { PictureFx } from "./fx/picture";
 import { FxLayer } from "./fx/layers";
 import { FxMap, bassAt, highAt, kickAt, midAt } from "./fx/rhythm";
 import { loadFonts } from "./fonts";
@@ -85,8 +86,8 @@ const ShotPicture: React.FC<{shot: Shot; plan: Plan; map: FxMap | null}> = ({sho
 const ShotNode: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null; hold?: number }> = ({ shot, plan, map, hold }) => {
   const body = (
     <Sequence from={shot.from} durationInFrames={shot.dur} layout="none">
-      <ShotPicture shot={shot} plan={plan} map={map} />
-      <ShotFx shot={shot} map={map} />
+      <ShotLook shot={shot} plan={plan} map={map}><ShotPicture shot={shot} plan={plan} map={map} /></ShotLook>
+      <ShotFx shot={shot} plan={plan} map={map} />
       {/* top and bottom shade so white text reads on any picture */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)" }} />
       <Overlays shot={shot} plan={plan} map={map} />
@@ -94,12 +95,21 @@ const ShotNode: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null; hold?: num
   );
   return <AbsoluteFill>{hold === undefined ? body : <Freeze frame={hold}>{body}</Freeze>}</AbsoluteFill>;
 };
+// Picture effects (FX.md §2b–c): shot.filters (glow, halation, rack focus, turbulent displace, echo…) then shot.grade (a Resolve primary node).
+const ShotLook: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null; children: React.ReactNode }> = ({ shot, plan, map, children }) => {
+  const lf = useCurrentFrame();
+  if (!shot.filters?.length && !shot.grade) return <>{children}</>;
+  return <PictureFx filters={shot.filters} grade={shot.grade} frame={lf} dur={shot.dur} drive={bassAt(map, shot.from + lf)}>{children}</PictureFx>;
+};
 // FX layers on a shot (presets.json "layers"): smoke, haze, lasers, sparks…, each optionally driven by the episode's beat (fxmap of the mix).
-const ShotFx: React.FC<{ shot: Shot; map: FxMap | null }> = ({ shot, map }) => {
+const ShotFx: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null }> = ({ shot, plan, map }) => {
   const lf = useCurrentFrame(), af = lf + shot.from;
   return <>{(shot.fx || []).map((l, i) => {
+    // optional span inside the shot: `at` / `dur` in seconds (a trim path drawn on a word, a burst on a hit)
+    const a = l.at !== undefined ? Math.round(Number(l.at) * plan.fps) : 0, e = l.dur !== undefined ? a + Math.round(Number(l.dur) * plan.fps) : shot.dur;
+    if (lf < a || lf >= e) return null;
     const d = l.drive === "kick" ? kickAt(map, af) : l.drive === "bass" ? bassAt(map, af) : l.drive === "mid" ? midAt(map, af) : l.drive === "high" ? highAt(map, af) : 0;
-    return <FxLayer key={i} spec={l} p={lf / Math.max(1, shot.dur)} d={d} />;
+    return <FxLayer key={i} spec={l} p={(lf - a) / Math.max(1, e - a)} d={d} />;
   })}</>;
 };
 

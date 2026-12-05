@@ -94,3 +94,45 @@ test('presets.json is the one registry: every transition sound is a house synth 
   for (const k of Object.keys(PRESETS.typography).filter(k => k !== 'plain')) assert.ok(cap.includes(`"${k}"`), `caption style ${k} is not wired`);
   for (const pal of Object.values(PALETTE)) for (const t of pal) assert.ok(PRESETS.transitions[t]);
 });
+
+// Resolve + After Effects tools (FX.md §2b–c)
+import { createRequire } from 'node:module';
+import { gradeFn } from '../lib/luts.mjs';
+import { validateFactory } from '../lib/factory.mjs';
+import { heartbeat, splash, Bus } from '../lib/sfx.mjs';
+const FX_DIR = join(STUDIO, 'engines', 'remotion', 'src', 'factory', 'fx');
+async function tsModule(file) {   // bundle one engine module with the engine's own esbuild (no TS loader in Node 22)
+  let esbuild; try { esbuild = createRequire(join(STUDIO, 'engines', 'remotion', 'package.json'))('esbuild'); } catch { return null; }
+  const r = await esbuild.build({ entryPoints: [join(FX_DIR, file)], bundle: true, format: 'esm', write: false, logLevel: 'silent' });
+  return import(`data:text/javascript;base64,${Buffer.from(r.outputFiles[0].text).toString('base64')}`);
+}
+
+test('keys.ts: AE keyframes hold outside, ease inside, bezier solves, wiggle is seeded, loopOut cycles', async (t) => {
+  const k = await tsModule('keys.ts'); if (!k) return t.skip('engine node_modules not installed');
+  assert.equal(k.kf(-5, [[0, 2], [10, 4]]), 2); assert.equal(k.kf(99, [[0, 2], [10, 4]]), 4);
+  assert.equal(k.kf(5, [[0, 0], [10, 1, 'linear']]), 0.5);
+  assert.ok(Math.abs(k.kf(5, [[0, 0], [10, 1]]) - 0.5) < 1e-3, 'easyEase is symmetric');
+  assert.ok(k.kf(2, [[0, 0], [10, 1, 'expoOut']]) > 0.5, 'expoOut front-loads the move');
+  assert.deepEqual(k.kf(5, [[0, [0, 10]], [10, [10, 20], 'linear']]), [5, 15]);
+  assert.ok(Math.abs(k.bezier([0.42, 0, 0.58, 1], 0.5) - 0.5) < 1e-3);
+  assert.equal(k.wiggle(17, 30, 2, 10, 3), k.wiggle(17, 30, 2, 10, 3)); assert.ok(Math.abs(k.wiggle(17, 30, 2, 10, 3)) <= 10);
+  assert.equal(k.loopOut(35, 0, 30), 5); assert.equal(k.loopOut(35, 0, 30, 'pingpong'), 24);
+});
+
+test('picture effects: every registry entry has a renderer, the film grade LUT matches the node maths (identity, warm)', () => {
+  const pic = readFileSync(join(FX_DIR, 'picture.tsx'), 'utf8');
+  for (const k of Object.keys(PRESETS.picture).filter(k => !k.startsWith('_') && k !== 'grade')) assert.ok(pic.includes(`case "${k}"`), `picture effect ${k} has no renderer`);
+  assert.deepEqual(gradeFn({})(0.2, 0.5, 0.8), [0.2, 0.5, 0.8], 'neutral grade is identity');
+  const [r, , b] = gradeFn({ temp: 1 })(0.5, 0.5, 0.5); assert.ok(r > 0.5 && b < 0.5, 'temp warms');
+  assert.equal(gradeFn({ lift: 0.05 })(0, 0, 0)[0], 0.05);
+});
+
+test('factory gates: unknown filters / grade wheels / pulse without bpm are refused; heartbeat and splash synths make sound', () => {
+  const ep = { scenes: [{ id: 'a', text: 'Hi there.', shots: [{ kind: 'plate', src: 'a.mp4', filters: [{ fx: 'nope' }], grade: { hue: 1 }, pulse: {} }, { kind: 'still', src: 'b.jpg', at: 1, start: 2 }] }],
+    factory: { assets: 'x', sound: {} } };
+  const e = validateFactory(ep).errors.join('\n');
+  for (const m of ['is not a picture effect', 'grade.hue is not a wheel', 'pulse needs "bpm"', 'start/loop only apply to a plate']) assert.ok(e.includes(m), `${m}\n${e}`);
+  const bus = new Bus(1.5); heartbeat(bus, 0.1); splash(bus, 0.8);
+  let peak = 0; for (const ch of [bus.L, bus.R].filter(Boolean)) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+  assert.ok(peak > 0.05, 'synths write into the bus');
+});

@@ -27,8 +27,31 @@ factory engine (`engines/remotion/src/factory/fx/`), so every factory episode an
 | Atmosphere | `atmosphere-layers.tsx` | smoke, steam, haze, leak (light leak), bokeh, dust, sparks, rain |
 | Rhythm | `rhythm.ts` + `lib/fxmap.mjs` | beat map, kick pump (scale), shake, velocity ramp, auto flash on the drop |
 Each entry in `presets.json` has its defaults, its sound (transitions) and its purpose ("when to use it"). See them all: `node studio.mjs fx list`;
-watch them all: `node studio.mjs fx catalog` (Remotion `FxCatalog`, 33 items × 2 s on the sugar-heart stills, labelled — the quality gate:
+watch them all: `node studio.mjs fx catalog` (Remotion `FxCatalog`, 52 items × 2 s on the sugar-heart stills, labelled — the quality gate:
 a new effect is not used in a film before it looks right in the catalogue).
+
+### 2b. DaVinci Resolve tools (owner order 2026-12-05: "Resolve and After Effects have great tools — build them in code and use them")
+| Resolve tool | In code | Use |
+|---|---|---|
+| Primary node: lift / gamma / gain / offset wheels, contrast + pivot, saturation, temperature / tint | `resolve.tsx GradeNode` (one SVG filter) · `shot.grade` · film-wide `factory.look.grade` baked to a .cube (`lib/luts.mjs gradeFn`) | grade per act: cold threat → warm hope |
+| Glow · film halation | `Glow`, `Halation` · `shot.filters: [{ fx: "glow" \| "halation" }]` | highlights bloom; red fringe makes AI/3D renders feel filmed |
+| Lens blur · focus pull | `LensBlur`, `RackFocus` · `lens_blur`, `rack_focus` | a shot arrives soft and pulls sharp |
+| Film gate weave + flicker | `GateWeave` · `gate_weave` | subtle "shot on film" |
+| Power window (with tracking by keyframes) | `PowerWindow` · layer `power_window` | relight the subject, darken the rest (draw the eye) |
+| Film damage | `FilmDamage` · layer `film_damage` | archive / retro only |
+
+### 2c. After Effects tools
+| AE tool | In code | Use |
+|---|---|---|
+| Keyframes + graph editor easing, expressions `wiggle`, `loopOut` | `keys.ts`: `kf(frame, [[f, v, ease]…])`, `bezier`, `wiggle`, `loopOut` | every authored move; seeded wobble |
+| Shape layer + Trim Paths | `aftereffects.tsx TrimPath` · layer `trim_path` (underline, circle, ring, ekg, arrow, bracket, check) | point at a word or object; draw an EKG |
+| Shape + Repeater burst | `ShapeBurst` · layer `shape_burst` | a hit in ads (not on medical facts) |
+| Turbulent Displace · Wave Warp | `TurbulentDisplace`, `WaveWarp` · `turbulent_displace`, `wave_warp` | heat haze, liquid, underwater |
+| Echo | `Echo` · `echo` | trails on fast action |
+| Text animators: Typewriter, per-character range selector | `typography.tsx Typewriter`, `Cascade` · caption styles `typewriter`, `cascade` | titles, captions |
+Any layer can live on part of a shot: `{ fx, at, dur }` (seconds inside the shot). Picture effects stack in the order written, then the grade.
+Also new in the factory: plate `start` (trim) and `loop` (cycle seconds), shot `pulse: { bpm, lub, dub }` (a heartbeat synth on every lub frame of a beating
+clip), cue `plus` (seconds after its anchor), shot `at` < 0 (seconds before the scene ends: a loop bridge), house synths `heartbeat` and `splash`.
 
 ## 3. Using it
 **On an existing video (`fx edit`)** — `node studio.mjs fx edit <video.mp4> --name=<n> [--look=midnight_trance] [--cuts=4,9.5] [--energy=0.8] [--plan]`

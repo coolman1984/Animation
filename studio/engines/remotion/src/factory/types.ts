@@ -5,7 +5,7 @@ export type Shot = {
   scene: string; beat: string | null; kind: "still" | "plate" | "number" | "sketch" | "title"; from: number; dur: number;
   pictureFx?: ShotFx; src?: string; bg?: string; move?: "push-in" | "pull-out" | "drift" | "static"; origin?: string; rate?: number;
   value?: string; sub?: string | string[]; bars?: { label: string; value: number; color?: string }[]; max?: number;
-  headline?: string; tag?: string; transition?: import("./fx/transitions").TransitionSpec; fx?: import("./fx/layers").LayerSpec[]; landFrame?: number; subFrom?: number; card?: string; cardLabel?: string; note?: string;
+  headline?: string; tag?: string; transition?: import("./fx/transitions").TransitionSpec; fx?: import("./fx/layers").LayerSpec[]; start?: number; loop?: number; pulse?: { bpm?: number; lub?: number; dub?: number; vel?: number; sfx?: boolean }; filters?: import("./fx/picture").PictureSpec[]; grade?: import("./fx/resolve").GradeSpec; landFrame?: number; subFrom?: number; card?: string; cardLabel?: string; note?: string;
 };
 export type Plan = {
   words?: {scene:string; text:string; from:number; to:number}[];

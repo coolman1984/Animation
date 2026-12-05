@@ -9,6 +9,12 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — Resolve + After Effects tools in code; sugar-heart v3 on Grok's HQ pack
+- **Resolve:** colour wheels node (`shot.grade`, `look.grade` LUT), glow, halation, lens blur / rack focus, gate weave, power window, film damage.
+- **After Effects:** keyframes + bezier easing + wiggle/loopOut (`keys.ts`), trim paths, shape burst, turbulent displace, wave warp, echo, typewriter and cascade text.
+- **Factory:** picture filters + grade per shot, plate trim/loop, heartbeat `pulse`, cue `plus`, negative `at`, synths `heartbeat` and `splash`; karaoke colours only the spoken word.
+- **sugar-heart v3:** Grok's 15-clip HQ pack, hook on the splash, loop bridge back to the splash, flash cut into ×2 (2.5 s), amber light leak into hope, heartbeat on lub frames. Tests `test/fx.test.mjs` 8.
+
 ## 2026-12-05 — FX library: CapCut / After Effects grade effects in code (`FX.md`)
 - **Library** `engines/remotion/src/factory/fx/`: 10 transitions, 5 kinetic type styles, 6 light effects, 4 filters + 6 LUT looks, 8 atmospheres,
   rhythm helpers (pump, shake, velocity ramp); one registry `presets.json`; WebGL shaders blended with screen; everything seeded.

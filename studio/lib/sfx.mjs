@@ -96,6 +96,42 @@ export function texture(bus, start, end, { level = 0.02, kind = 'room', seed = 1
 }
 
 // Registry: purpose and timing semantics for each designed sound (used by cue validation).
+
+// Heartbeat "lub-dub" with its transient ON t (the lub): two felt thumps, sub sine with a pitch fall, dub 0.2 s later and softer.
+// Used for picture that beats on screen (FACTORY.md shot `pulse`): put t on the clip's lub frame.
+export function heartbeat(bus, t, { vel = 0.5, gap = 0.2, tone = 52, p = 0 } = {}) {
+  const [gl, gr] = pan(p);
+  for (const [at, v, f0] of [[t, 1, tone], [t + gap, 0.6, tone * 1.15]]) {
+    const i0 = Math.round(at * SR); let ph = 0;
+    for (let k = 0; k < SR * 0.22; k++) {
+      const tt = k / SR, f = f0 + 30 * Math.exp(-tt / 0.02);
+      ph += 2 * Math.PI * f / SR;
+      const s = Math.sin(ph) * Math.exp(-tt / 0.06) * Math.min(1, tt / 0.003) * vel * v * 0.7;
+      bus.add(i0 + k, s * gl, s * gr);
+    }
+  }
+}
+
+// Something dropping into water, impact ON t: a low plop, a bright splash burst and a short tail of droplets (seeded).
+export function splash(bus, t, { vel = 0.5, p = 0, seed = 21 } = {}) {
+  const i0 = Math.round(t * SR), [gl, gr] = pan(p), r = rng(seed + Math.round(t * 1000));
+  const bp = biquad('bp', 2400, 0.6), lp = biquad('lp', 5000, 0.7);
+  let ph = 0;
+  for (let k = 0; k < SR * 0.9; k++) {
+    const tt = k / SR, f = 70 + 260 * Math.exp(-tt / 0.025);
+    ph += 2 * Math.PI * f / SR;
+    const plop = Math.sin(ph) * Math.exp(-tt / 0.09) * 0.8;
+    const burst = bp(r() * 2 - 1) * Math.exp(-tt / 0.16) * (1 - Math.exp(-tt / 0.004)) * 1.4;
+    const hiss = lp(r() * 2 - 1) * Math.exp(-tt / 0.35) * 0.18;
+    const s = (plop + burst + hiss) * vel * 0.5;
+    bus.add(i0 + k, s * gl, s * gr);
+  }
+  for (let d = 0; d < 7; d++) {   // droplets
+    const at = t + 0.12 + d * 0.07 + r() * 0.05, tone = 900 + r() * 1400;
+    softHit(bus, at, { vel: vel * (0.25 - d * 0.025), tone, p: p + (r() - 0.5) * 0.6, seed: seed + d });
+  }
+}
+
 export const SFX = Object.freeze({
   impact: { fn: impact, at: 'transient', purpose: 'a decisive arrival: hero lands, title slams, drop' },
   softHit: { fn: softHit, at: 'transient', purpose: 'a gentle confirmation: product settles, copy lands' },
@@ -105,6 +141,8 @@ export const SFX = Object.freeze({
   ui: { fn: uiConfirm, at: 'transient', purpose: 'a real interface action succeeding' },
   click: { fn: click, at: 'transient', purpose: 'mechanical contact: cap, switch, tap' },
   mechanical: { fn: mechanical, at: 'start', purpose: 'a device moving for a duration' },
+  heartbeat: { fn: heartbeat, at: 'transient', purpose: 'a heart beating on screen: lub on t, dub 0.2 s later' },
+  splash: { fn: splash, at: 'transient', purpose: 'something hits water: plop + splash burst + droplets' },
   texture: { fn: (bus, t, o = {}) => texture(bus, t, t + (o.dur ?? 2), o), at: 'start', purpose: 'room tone / air bed under a scene' },
 });
 
