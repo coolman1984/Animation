@@ -243,7 +243,7 @@ export async function buildEpisode(name, { voice = true, lipsync = false, thumbn
   if (voice || lipsync) {
     const { generate } = await import('./voice.mjs');
     log('voice: generating one line per scene');
-    const res = await generate(toVoiceLines(ep, join(audio, 'lines')), { mode });
+    const res = await generate(toVoiceLines(ep, join(audio, 'lines')), { mode, tighten: ep.voice?.tighten ?? true });
     durations = res.map(r => r.duration);
     const tl = timeline(ep, durations);
     const lines = res.map((r, i) => ({ ...r, t: tl[i].voiceStart, end: tl[i].end }));

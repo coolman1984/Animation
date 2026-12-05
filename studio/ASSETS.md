@@ -168,6 +168,10 @@ reused); copyright and licence records stay inside the file. Ship the font's OFL
   every drawing is original inline SVG or Three.js primitives. Fonts load from Google Fonts at view time like the other examples
   (IBM Plex Sans Arabic, Rubik, Noto Naskh Arabic, Vazirmatn, Almarai — all SIL OFL 1.1). `bunn-coldbrew` imports the repository's
   Three.js 0.186.1 subset (MIT) from `web/explainers/anatomy/engine/three/` (no new copy).
+## Local sound library — 2026-12-05
+`node studio.mjs setup sfxlib` → `studio/models/sfxlib/meta-open-sound/corpora/oculus-audio-pack/` (git-ignored, ~45 MB): "Oculus Audio Pack 01" by Oculus VR, LLC,
+CC BY 4.0 (commercial use allowed; credit required — `sfx --local --download` writes it into the film's CREDITS.json/CREDITS.md). Source: github.com/facebookincubator/Meta-open-sound.
+Rough.js 4.6.6 (MIT, Preet Shihn) is an npm dependency of `engines/remotion` (no asset files).
 ## Sugar-and-heart Short media — 2026-12-05
 `engines/remotion/public/sugar-heart/`: 4 photos (Unsplash License: Daniel Kraus, Haewon Oh, Mike Kenneally, Sweet Life), heartbeat / water / scrape
 (CC0: modusmogulus, Daen23, Rvgerxini), monitor beep (CC BY 4.0, Benboncan), music "Comfortable Mystery 2" (CC BY 4.0, Kevin MacLeod). Full table and the

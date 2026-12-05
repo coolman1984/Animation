@@ -16,6 +16,17 @@ Owner order: add what the Arabic guide has and the studio lacked (4K upscaling n
 - **Downloads:** `lib/download.mjs` (per-OS URL, check file, licence record; bz2 without bzip2 via Python).
 Verified on Linux: Kokoro two lines (4.06 s, 1.14 s); full `episode build --voice --lipsync --thumbnail` on an English copy of the example (7 lines, 28.8 s voiceover, 104 words, 187 mouth cues, 1280×720 thumbnail, contrast 0.79); `test/guide-gaps.test.mjs` 13 tests. Not verified: Windows setup downloads, the Arabic example's voice (needs Windows Hoda or Azure), a film that draws mouths, a listening review.
 
+## 2026-12-05 — Shorts kit: dead-air trim, hand-drawn look, local sound library (owner's guide gaps)
+
+Owner: "keep going with Shorts and add what is missing" (from the code-driven studio guide; the rest already existed: voice-first timeline,
+script.json, retention-writer, Kokoro, Rhubarb, ducking, loudness, stills QA, thumbnail).
+- **Dead air:** `tightenSilence()` / `silenceFilter()` in `lib/voice.mjs` (ffmpeg `silenceremove`, tail via `areverse`); episode builds trim every
+  line by default (`voice.tighten`). Note: ffmpeg keeps stop_duration + stop_silence of a long pause, so each is half of `maxPause`.
+- **Hand-drawn look:** `engines/remotion/src/lib/Sketch.tsx` on Rough.js 4.6.6 (MIT): seeded, draw-on shapes, arrows and a bar chart; `SketchProof`.
+- **Local sound library:** `node studio.mjs setup sfxlib` (sparse git clone; GitHub's zip/API are blocked here) of Meta-open-sound's
+  Oculus Audio Pack 01 (CC BY 4.0, 289 sounds / 508 takes); `sfx "…" --local [--loop] --download=<film>` writes the credit. Openverse stays first.
+Evidence: quick suite 215 pass / 0 fail (new: `test/sfxlib.test.mjs`, a real ffmpeg trim check in `test/voice-sound.test.mjs`); SketchProof stills; library search for whoosh / rain / sting.
+
 ## 2026-12-05 — "Sugar and your heart" V2: recut on billy's visual kit after Grok's review
 
 Grok scored the first final 7/10 and advised against publishing (the "sandpaper" picture sold a wrong mechanism, the ending over-promised).

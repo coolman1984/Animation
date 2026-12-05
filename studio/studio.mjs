@@ -30,7 +30,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, kokoro, lipsync, webperf, stems, cad, youtube) or show links (core, pro, upscale)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, kokoro, lipsync, sfxlib, webperf, stems, cad, youtube) or show links (core, pro, upscale)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -152,6 +152,7 @@ async function setup(profile) {
     run('npm', ['install', '--no-audit', '--no-fund', ...p.npm], join(STUDIO, 'vendor'));
   }
   if (p.download) { const { installDownloads } = await import('./lib/download.mjs'); await installDownloads(p); }
+  if (p.sfxlib) { const r = (await import('./lib/sfxlib.mjs')).installSfxLib(); console.log(`local sound library: ${r.sounds} sounds in ${r.root}`); }
   for (const m of p.manual || []) console.log(`  manual: ${m}`);
   console.log('Done. Check with: node studio.mjs caps');
 }
@@ -353,7 +354,19 @@ async function reviewCmd(target, opt) {
 
 // Openverse first (owner rule 2026-10-16): search free licensed audio, optionally download one with its credit record.
 async function sfxCmd(q, opt) {
-  if (!String(q || '').trim()) throw usage('node studio.mjs sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1]');
+  if (!String(q || '').trim()) throw usage('node studio.mjs sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1] | --local [--loop] [--download=<film> --pick=1 --take=1]');
+  if (opt.local) {   // the local licensed library (setup sfxlib): offline, CC BY 4.0, credit written automatically
+    const L = await import('./lib/sfxlib.mjs');
+    const hits = L.searchLocal(q, { n: +opt.n || 8, loop: opt.loop ? true : undefined });
+    console.log(`local library (Oculus Audio Pack 01, ${L.LICENSE}): ${hits.length} result(s) for "${q}"`);
+    hits.forEach((h, i) => console.log(`${pad(i + 1, 3)}${pad(h.id.slice(0, 44), 46)}${pad(h.takes.length + ' take' + (h.takes.length > 1 ? 's' : ''), 9)}${pad((h.takes[0]?.duration ?? 0).toFixed(1) + ' s', 8)}${h.loop ? 'LOOP ' : ''}${h.summary.slice(0, 90)}`));
+    if (opt.download) {
+      const pick = hits[(+opt.pick || 1) - 1]; if (!pick) throw new Error(`no result #${opt.pick || 1}`);
+      const d = L.takeLocal(pick, String(opt.download), { take: +opt.take || 1 });
+      console.log(`saved ${d.path} (${d.record.license}); credit added to ${join(d.dir, 'CREDITS.md')}`);
+    }
+    return;
+  }
   const ov = await import('./lib/openverse.mjs');
   const category = opt.music ? 'music' : opt.effects ? 'sound_effect' : undefined;
   const { total, results } = await ov.searchAudio(q, { n: opt.n, anyLicense: !!opt['any-license'], category });

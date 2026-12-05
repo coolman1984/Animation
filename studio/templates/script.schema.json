@@ -143,6 +143,29 @@
         "performance": {
           "type": "object",
           "description": "style, pace 0.8-1.25, energy low|mid|high, emphasis [words], pauseAfter, ending"
+        },
+        "tighten": {
+          "description": "dead-air trim per line (default true): false, true, or {threshold (dB, -45), keepEdge (s, 0.08), maxPause (s, 0.6)}",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "threshold": {
+                  "type": "number"
+                },
+                "keepEdge": {
+                  "type": "number"
+                },
+                "maxPause": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
         }
       }
     },
