@@ -1,5 +1,9 @@
 # CHANGELOG — how the studio evolved
 
+## 2026-12-05 — Factory effects
+
+- Added shot-level transitions, atmosphere, title motion, optional depth plates and beat-map motion. Transition sound cues feed the existing Factory audio bus. See [Factory effects](FACTORY_FX.md).
+
 Newest first. One entry per closed scope: what changed, what it proved, what stayed unverified.
 Operating rule: **a scope is not closed until this file, `../STATUS.md` and every doc/skill the scope touched are updated**
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;

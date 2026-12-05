@@ -1,5 +1,7 @@
 # Studio status and session handoff
 
+**Factory effects:** Added reusable shot FX and a Remotion catalogue, alongside offline beat, depth, matte, velocity and mix preparation. The Trance Plus revision uses the shared optical and timing utilities on its original supplied imagery. Optional depth-model inference and video matting are outside the completed verification.
+
 Updated: 2026-12-05.
 
 **Current scope: DONE — THE FACTORY (owner 2026-12-05: "one production line we agree on and keep improving" → "موافق, merge automatically").** `studio/FACTORY.md` is agreed and `AGENTS.md` sends every new film through it; `node studio.mjs factory check|voice|stills|draft|final|pack <episode>` (`lib/factory.mjs`) drives one Remotion composition (`engines/remotion/src/factory/`). Acceptance: "Sugar and your heart" rebuilt from `episodes/sugar-heart/script.json` alone. Lessons start in `studio/FACTORY_LESSONS.md`. Next (not active): live 3D shot kind, `style_bible.json`, Arabic episodes, forced alignment.

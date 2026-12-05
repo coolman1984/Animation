@@ -4,6 +4,8 @@ Owner order (2026-12-05): "the transitions, moving and bouncing type, lights, fi
 that CapCut and the pro programs have — made in code in our repo and used in the production line". This is that library. It lives inside the
 factory engine (`engines/remotion/src/factory/fx/`), so every factory episode and every `fx edit` uses the same code.
 
+**Two libraries, one engine (merged 2026-12-05):** Codex built `FACTORY_FX.md` in parallel (WebGL two-still transitions, ten type presets incl. text behind a matte, depth parallax, licensed sound bank, Python beat/depth prep). Both live in `factory/fx/`: here `shot.fx` is an array of layers and `shot.transition` an object; there `shot.fx` is an options object (it may also carry `layers` from this library). `factory check` accepts both.
+
 ## 1. The four mechanisms (why it looks "pro" and not like CSS tweens)
 1. **Light is added, not painted:** atmosphere and light are WebGL fragment shaders (fbm noise, beams, rays) drawn per frame and laid over the
    picture with `mix-blend-mode: screen`, never opaque PNGs (`gl.tsx` `ShaderLayer`, synchronous draw in `useLayoutEffect`, half resolution).
@@ -22,7 +24,7 @@ factory engine (`engines/remotion/src/factory/fx/`), so every factory episode an
 | Kinetic type | `typography.tsx` | pop (bounce per word), karaoke (colour sweep), slide_up (masked rise), slam (3D drop + shake), neon (glow on the bass) |
 | Lighting | `lighting.tsx` | lasers, godrays, flare (anamorphic), sweep (specular), strobe, bloom |
 | Filters | `filters.tsx` + `lib/luts.mjs` | RGB split, motion blur, zoom blur, glitch slices; LUT looks midnight_trance, teal_orange, warm_clinical, cyber_neon, golden_hour, bleach_bypass (33³ .cube made by code, `lut3d` tetrahedral) |
-| Atmosphere | `atmosphere.tsx` | smoke, steam, haze, leak (light leak), bokeh, dust, sparks, rain |
+| Atmosphere | `atmosphere-layers.tsx` | smoke, steam, haze, leak (light leak), bokeh, dust, sparks, rain |
 | Rhythm | `rhythm.ts` + `lib/fxmap.mjs` | beat map, kick pump (scale), shake, velocity ramp, auto flash on the drop |
 Each entry in `presets.json` has its defaults, its sound (transitions) and its purpose ("when to use it"). See them all: `node studio.mjs fx list`;
 watch them all: `node studio.mjs fx catalog` (Remotion `FxCatalog`, 33 items × 2 s on the sugar-heart stills, labelled — the quality gate:

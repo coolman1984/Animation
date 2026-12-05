@@ -4,7 +4,7 @@
 import React from "react";
 import { AbsoluteFill, useVideoConfig } from "remotion";
 import { GlitchSlices, MotionBlur, RGBSplit, ZoomBlur } from "./filters";
-import { LightLeak } from "./atmosphere";
+import { LightLeak } from "./atmosphere-layers";
 import { Strobe } from "./lighting";
 import { bell, clamp01, expoInOut, hash } from "./noise";
 

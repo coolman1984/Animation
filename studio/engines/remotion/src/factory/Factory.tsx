@@ -3,7 +3,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, CalculateMetadataFunction, Freeze, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Transition, TRANSITIONS } from "./fx/transitions";
-import { FxLayer } from "./fx/layers";
+import { FxLayer, LayerSpec } from "./fx/layers";
 import { FxMap, bassAt, highAt, kickAt, midAt } from "./fx/rhythm";
 import { loadFonts } from "./fonts";
 import { SHOTS } from "./shots";
@@ -11,22 +11,40 @@ import { Card, Headline, Note, Sub, Tag } from "./overlays";
 import { Captions } from "./captions";
 import { Grade } from "./grade";
 import { SLOT } from "./safe";
+import { Atmosphere } from "./fx/Atmosphere";
+import { TypeFx } from "./fx/TypeFx";
+import { TransitionCanvas } from "./fx/TransitionCanvas";
+import { transitions } from "./fx/presets";
+import { enterTransition } from "./fx/transition";
+import { DepthParallax } from "./fx/DepthParallax";
+import { sampleBeat, clamp, shake } from "./fx/core";
 import type { Plan, Shot } from "./types";
 
 type Props = { episode: string; plan?: Plan; map?: FxMap | null };
 
 export const calculateFactoryMetadata: CalculateMetadataFunction<Props> = async ({ props }) => {
   const plan: Plan = props.plan || (await (await fetch(staticFile(`factory/${props.episode}/plan.json`))).json());
+  if (plan.beatTrack && !plan.beatMap) {
+    const response = await fetch(staticFile(plan.base + plan.beatTrack));
+    if (!response.ok) throw new Error("Missing factory beat map");
+    plan.beatMap = await response.json();
+  }
   const map: FxMap | null = props.map ?? (plan.fxmap ? await (await fetch(staticFile(plan.base + plan.fxmap))).json() : null);
   return { durationInFrames: plan.total, fps: plan.fps, width: plan.width, height: plan.height, props: { ...props, plan, map } };
 };
 
 const Overlays: React.FC<{ shot: Shot; plan: Plan }> = ({ shot, plan }) => {
-  const t = useCurrentFrame() / plan.fps, accent = plan.look.accent || "#ff8a7a";
+  const frame = useCurrentFrame(), t = frame / plan.fps, accent = plan.look.accent || "#ff8a7a";
+  const fx = Array.isArray(shot.fx) ? undefined : shot.fx;
   const sub = shot.sub === undefined ? [] : Array.isArray(shot.sub) ? shot.sub : [shot.sub];
   return (
     <>
-      {shot.headline ? <Headline text={shot.headline} accent={accent} t={t} /> : null}
+      {shot.headline ? fx?.typography ?
+        <TypeFx name={fx.typography} text={shot.headline} color={accent}
+          bass={sampleBeat(plan.beatMap, shot.from + frame, plan.fps).bass}
+          words={fx.typography === 'karaoke_word_sweep' ? plan.words?.filter(w => w.scene === shot.scene && w.from >= shot.from && w.to <= shot.from + shot.dur).map(w => ({text:w.text,from:w.from-shot.from,to:w.to-shot.from})) : undefined}
+          matte={fx.matte ? staticFile(plan.base + fx.matte) : undefined} /> :
+        <Headline text={shot.headline} accent={accent} t={t} /> : null}
       {shot.tag ? <Tag text={shot.tag} top={shot.headline ? SLOT.tagUnderHeadline.top : SLOT.tag.top} dim={!!shot.headline} /> : null}
       {shot.card ? <Card text={shot.card} label={shot.cardLabel} accent={accent} t={t} /> : null}
       {sub.length ? <Sub lines={sub} t={t} delay={(shot.subFrom ?? 30) / plan.fps} /> : null}
@@ -36,12 +54,37 @@ const Overlays: React.FC<{ shot: Shot; plan: Plan }> = ({ shot, plan }) => {
   );
 };
 
+const ShotPicture: React.FC<{shot: Shot; plan: Plan}> = ({shot, plan}) => {
+  const frame = useCurrentFrame(), Kind = SHOTS[shot.kind], opts = Array.isArray(shot.fx) ? undefined : shot.fx;
+  const beat = sampleBeat(plan.beatMap, shot.from + frame, plan.fps);
+  const id = opts?.transition;
+  const gpu = id && opts?.fromStill && opts.toStill && Object.hasOwn(transitions, id) && frame < transitions[id].frames;
+  const effects = opts && !gpu ? enterTransition(opts, frame) : null;
+  const [x, y] = shake(frame, Math.min(12, Math.max(0, opts?.shakePx || 0)));
+  const pump = 1 + Math.min(.07, Math.max(0, opts?.kickPump || 0)) * clamp(beat.bass) +
+    Math.min(.025, Math.max(Math.abs(x), Math.abs(y)) * .003);
+  const activeMotion = pump > 1 || x !== 0 || y !== 0;
+  return <AbsoluteFill style={{ overflow: 'hidden' }}>
+    <AbsoluteFill style={{ transform: activeMotion ? `scale(${pump}) translate(${x}px,${y}px)` : undefined }}>
+      <AbsoluteFill style={effects?.plate}>
+        {opts?.depth && shot.kind === 'still' && shot.src ? <DepthParallax frame={frame} amount={opts.depthAmount}
+          image={staticFile(plan.base + shot.src)} depth={staticFile(plan.base + opts.depth)}/> : <Kind shot={shot} plan={plan}/>}
+      </AbsoluteFill>
+    </AbsoluteFill>
+    {effects ? <AbsoluteFill style={effects.overlay}/> : null}
+    {gpu && id && opts?.fromStill && opts.toStill ? <TransitionCanvas id={id}
+      direction={opts.direction} progress={frame / (transitions[id].frames - 1)}
+      sources={[staticFile(plan.base + opts.fromStill), staticFile(plan.base + opts.toStill)]}/> : null}
+    {opts ? <Atmosphere opts={opts} frame={frame} fps={plan.fps} bass={beat.bass}
+      overlay={opts.overlay ? staticFile(plan.base + opts.overlay) : undefined} /> : null}
+  </AbsoluteFill>;
+};
+
 // One shot as a node: its own Sequence (local time), its overlays and FX layers; `hold` freezes it on one absolute frame (a transition's held edge).
 const ShotNode: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null; hold?: number }> = ({ shot, plan, map, hold }) => {
-  const Kind = SHOTS[shot.kind];
   const body = (
     <Sequence from={shot.from} durationInFrames={shot.dur} layout="none">
-      <AbsoluteFill><Kind shot={shot} plan={plan} /></AbsoluteFill>
+      <ShotPicture shot={shot} plan={plan} />
       <ShotFx shot={shot} map={map} />
       {/* top and bottom shade so white text reads on any picture */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)" }} />
@@ -50,10 +93,12 @@ const ShotNode: React.FC<{ shot: Shot; plan: Plan; map: FxMap | null; hold?: num
   );
   return <AbsoluteFill>{hold === undefined ? body : <Freeze frame={hold}>{body}</Freeze>}</AbsoluteFill>;
 };
-// FX layers on a shot (presets.json "layers"): smoke, haze, lasers, sparks…, each optionally driven by the episode's beat (fxmap of the mix).
+// FX layers on a shot (presets.json "layers"; `fx` as an array, or `fx.layers` in the FACTORY_FX.md options object)
+const fxLayers = (shot: Shot): LayerSpec[] => (Array.isArray(shot.fx) ? shot.fx : shot.fx?.layers ?? []);
+// smoke, haze, lasers, sparks…, each optionally driven by the episode's beat (fxmap of the mix).
 const ShotFx: React.FC<{ shot: Shot; map: FxMap | null }> = ({ shot, map }) => {
   const lf = useCurrentFrame(), af = lf + shot.from;
-  return <>{(shot.fx || []).map((l, i) => {
+  return <>{fxLayers(shot).map((l, i) => {
     const d = l.drive === "kick" ? kickAt(map, af) : l.drive === "bass" ? bassAt(map, af) : l.drive === "mid" ? midAt(map, af) : l.drive === "high" ? highAt(map, af) : 0;
     return <FxLayer key={i} spec={l} p={lf / Math.max(1, shot.dur)} d={d} />;
   })}</>;

@@ -1,5 +1,7 @@
 # FACTORY — the one production line (AGREED by the owner 2026-12-05: "موافق")
 
+Optional shot presets, soundtrack beats and the two-second-per-preset catalogue are documented in [Factory effects](FACTORY_FX.md).
+
 Owner (2026-12-05): "We need ONE factory, ONE production line we agree on and keep improving, so everything else is built on it or around it."
 Today the studio has six ways to make a film (composer `film.js` + `make.mjs`, Studio Engine `spec.json`, `story.mjs`, episodes `script.json`,
 Remotion, Motion Canvas). Each film improved a different one, so nothing compounds. This file is the single line: `AGENTS.md` points here

@@ -105,3 +105,23 @@ test('the acceptance episode (episodes/sugar-heart) is valid with no hand-writte
   const timed = [...s.scenes.flatMap(x => x.shots), ...s.factory.sound.cues].filter(x => ['from', 'dur', 'frame', 'start', 'end', 't'].some(k => k in x));
   assert.deepEqual(timed, [], 'no frame or second timings on shots or cues: words place everything');
 });
+
+test('factory preserves FX beat maps and attaches only configured transition sounds', () => {
+  const e = ep();
+  e.factory.beatTrack = 'beat.json';
+  e.factory.sound.fxBank = { whoosh: { src: 'swish.wav', gain: -20 } };
+  e.scenes[0].shots[1].fx = {
+    transition: 'whip_pan', fromStill: 'prev.jpg', toStill: 'next.jpg', typography: 'karaoke_word_sweep',
+  };
+  const checked = validateFactory(e);
+  assert.deepEqual(checked.errors, []);
+  assert.ok(['beat.json', 'prev.jpg', 'next.jpg', 'swish.wav'].every(file => checked.assets.includes(file)));
+  const tl = timeline(e, [1.2, 1.2]), p = plan(e, tl, words);
+  assert.equal(p.beatTrack, 'beat.json');
+  assert.deepEqual(p.words[0], { scene: 'a', text: 'Sugar', from: 9, to: 18 });
+  const [cue] = cueTimes(e, tl, words, p).filter(c => c.src === 'swish.wav');
+  assert.equal(cue.t, +((p.shots[1].from - 3) / p.fps).toFixed(3));
+  assert.equal(cue.gain, -20);
+  e.scenes[0].shots[1].fx.fromStill = '../elsewhere.jpg';
+  assert.match(validateFactory(e).errors.join('\n'), /relative path within assets/);
+});

@@ -1,5 +1,7 @@
 # FACTORY_LESSONS — what each episode taught the line (numbered, dated)
 
+Keep optical overlays behind a protected face matte. Use a spotlight or a background sweep to keep the original mark whole. Check a transition strip at the actual drop in addition to checking the edit-plan frame.
+
 Rule (FACTORY.md §4): every mistake an episode catches becomes an engine fix with a test, or one line here. Newest last; never renumber.
 
 1. **2026-12-05 · sugar-heart (acceptance).** The voice can place a whole Short: from words alone the plan put the scenes at 0/112/274/416/620 of

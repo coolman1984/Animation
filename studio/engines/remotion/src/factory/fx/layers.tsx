@@ -2,7 +2,7 @@
 // FxEdit timelines and the FxCatalog.
 import React from "react";
 import PRESETS from "./presets.json";
-import { Bokeh, Dust, Haze, LightLeak, Rain, Smoke, Sparks, Steam } from "./atmosphere";
+import { Bokeh, Dust, Haze, LightLeak, Rain, Smoke, Sparks, Steam } from "./atmosphere-layers";
 import { AnamorphicFlare, GodRays, Lasers, LightSweep, Strobe } from "./lighting";
 
 export type LayerSpec = { fx: string; opacity?: number; tint?: string; color?: string; amount?: number; drive?: "kick" | "bass" | "mid" | "high" | null; seed?: number; [k: string]: unknown };
