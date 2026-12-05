@@ -46,7 +46,7 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
-    ['fx edit <video> [--name= --look=midnight_trance|teal_orange|warm_clinical|cyber_neon|golden_hour|bleach_bypass --cuts=2,4.5 --energy=1 --plan]  ·  fx map <audio|video>  ·  fx catalog  ·  fx list', 'THE FX library (FX.md): CapCut-style transitions, light, smoke, beat pump, speed ramps and looks applied to a video from its own beat and cuts (lib/fxedit.mjs)'],
+    ['fx edit <video> [--name= --look=midnight_trance|teal_orange|warm_clinical|cyber_neon|golden_hour|bleach_bypass --cuts=2,4.5 --energy=1 --plan]  ·  fx montage <video> --music=<track> [--drop= --plan]  ·  fx map <audio|video>  ·  fx catalog  ·  fx list', 'THE FX library (FX.md): CapCut-style transitions, light, smoke, beat pump, speed ramps and looks applied to a video from its own beat and cuts (lib/fxedit.mjs)'],
     ['factory check|voice|stills|draft|final|pack|all <episode> [--draft-voice]', 'THE production line (FACTORY.md): script.json → voice clock → plan → stills sheet + gates → 540×960 draft → final + gates → pack (lib/factory.mjs)'],
     ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
     ['thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]', '1280×720 3D thumbnail scene: dramatic angle, high contrast, ≤ 3 elements, ≤ 3 words (lib/thumbnail.mjs)'],
@@ -354,7 +354,13 @@ async function fxCmd([sub, target], opt) {
     const r = await runFxEdit(target, { name: opt.name, look: opt.look || 'midnight_trance', energy: opt.energy ? +opt.energy : 1, extraCuts: opt.cuts ? String(opt.cuts).split(',').map(Number) : [], render: opt.plan ? null : remotionWith });
     console.log(r.file ? `done: ${r.file}` : 'plan written (no render): takes/fx/<name>/edit.json — edit it, touch edit.locked to keep your changes, run again without --plan'); return;
   }
-  throw usage('node studio.mjs fx edit|map|catalog|list …');
+  if (sub === 'montage') {
+    if (!target || !opt.music) throw usage('node studio.mjs fx montage <video> --music=<track> [--drop=<s in track> --bpm=<if the map misreads it> --name= --look=teal_orange --hook="…" --end="…" --burst=<png on black> --sparks=<png on black> --plan]');
+    const { runMontage } = await import('./lib/montage.mjs');
+    const r = await runMontage(target, opt.music, { name: opt.name, look: opt.look || 'teal_orange', musicDrop: opt.drop ? +opt.drop : null, bpm: opt.bpm ? +opt.bpm : null, hookText: opt.hook, endText: opt.end, burst: opt.burst, sparks: opt.sparks, render: opt.plan ? null : remotionWith });
+    console.log(r.file ? `done: ${r.file}` : 'plan written (no render): takes/fx/<name>/montage.json — edit it, touch montage.locked to keep your changes, run again without --plan'); return;
+  }
+  throw usage('node studio.mjs fx edit|montage|map|catalog|list …');
 }
 // THE production line (FACTORY.md): one stage per call, or `all` (check → voice → stills → draft; final and pack stay explicit).
 async function factoryCmd([stage, name], opt) {

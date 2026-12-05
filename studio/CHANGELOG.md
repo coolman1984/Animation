@@ -9,6 +9,10 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — Hype montage (`fx montage`) + first real 3D test shot in Blender
+- **Montage** (`lib/montage.mjs`, Remotion `Montage`, FX.md §3b): hook → build → action on the music's drop, speed ramps on the biggest hits, kick punch-ins, hit shake/flash/RGB split, square band over the blurred footage, Lalezar titles, game sound kept in sync, −14 LUFS. First use: the owner's 21 s gameplay clip → 13.2 s vertical Short on "Skill Test" (HoliznaCC0, CC0, 140 BPM, drop 6.85 s) with Grok's CC0 lightning/spark overlays. Test in `test/fx.test.mjs`.
+- **Blender (study of an outside method, own words):** a headless Cycles shot built from one Python script, inside a vessel with true-shape red cells and glucose rings on a roughened wall (`episodes/sugar-heart/blender/vessel_s04.py`). The Ubuntu Blender package has no denoiser; the `bpy` 4.2 wheel does. Half-res test frame: 4 m 41 s on 4 CPU cores, so a 150-frame 4K render needs the owner's GPU.
+
 ## 2026-12-05 — Resolve + After Effects tools in code; sugar-heart v3 on Grok's HQ pack
 - **Resolve:** colour wheels node (`shot.grade`, `look.grade` LUT), glow, halation, lens blur / rack focus, gate weave, power window, film damage.
 - **After Effects:** keyframes + bezier easing + wiggle/loopOut (`keys.ts`), trim paths, shape burst, turbulent displace, wave warp, echo, typewriter and cascade text.

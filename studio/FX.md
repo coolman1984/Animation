@@ -65,6 +65,20 @@ clip), cue `plus` (seconds after its anchor), shot `at` < 0 (seconds before the 
 3. Remotion `FxEdit` renders the picture (source frames re-timed, transitions, layers, grade), then ffmpeg adds the LUT look, the original sound +
    transition sounds (house synths, −10 dB), loudnorm −14 LUFS, BT.709 → `takes/fx/<n>/<n>-fx.mp4`.
 
+**Hype montage of action / gameplay footage (`fx montage`, 2026-12-05)** — `node studio.mjs fx montage <video> --music=<track> [--drop=<s in track>] [--hook="…" --end="…"] [--plan]`
+The footage's own hits (gunshots, impacts: low-band onsets; a lone sound more than 1.5 s from any other is ignored) give the action span.
+`lib/montage.mjs planMontage` writes `takes/fx/<n>/montage.json`:
+1. **Hook** (≈1.3 s, whole beats): the densest action window first.
+2. **Build** (≈2.2 s, even beats): the footage just before the action at ×1.5, with god rays and the hook title.
+3. **Drop:** the first hit lands on the music's drop (`--drop`, else the map's first drop). Exposure flash, flare, sparks.
+4. **Ramps:** up to 3 speed ramps on the strongest hits, ≥ 1.6 s apart (`velocity`: slow at the hit, both ends on the clock, so the game sound stays in sync outside the ramps).
+5. **Motion:** punch-in on every music kick (stronger after the drop); shake, white flash and RGB split on the footage's hits.
+6. **End:** a freeze with the comment-bait title.
+`srcOf[]` (the source frame of every output frame) is the one source of truth. Remotion `Montage` draws it: blurred footage behind, a square band in the middle (2.3× upscale instead of 4× for full-bleed), beat-lit accent edges and titles in Lalezar.
+Options: `--bpm` when the map misreads half/double time, `--burst=<png>` (energy burst on the drop) and `--sparks=<png>` (a spark pop on each ramp): licensed PNGs on black, screen-blended.
+Sound: the music from `music_start`, the game's sound per segment at its real speed (muted inside ramps, −9 dB), house hits, then −14 LUFS. Put an empty `montage.locked` beside the JSON to keep hand edits.
+Titles are questions or instructions, never claims ("ركّز في الحركة", "تعرف تعمل كده؟"). A training-range clip is not a "clutch".
+
 **In a factory episode (script.json)**
 ```json
 { "kind": "still", "src": "x.jpg", "transition": { "type": "whip_zoom", "frames": 10 },
