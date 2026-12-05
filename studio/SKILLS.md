@@ -1,5 +1,8 @@
 # Load the department you need
 
+> **Hallmark is mandatory and loads first (owner order, 2026-11-09):** any app, website, page or UI work from this repo MUST load skill `hallmark` (`.claude/skills/hallmark/` → `studio/toolkit/hallmark/`) and follow it before any other design skill. Other design skills only supplement it; where they conflict, Hallmark wins. Never invent metrics/testimonials/logos; no secrets in the repo; company name must not appear in public-facing content.
+
+
 Current operating policy: WORKFLOW.md. Do not load every skill or the historical master prompt.
 Start a film with film-director + its brief/production.json. Read CRAFT_GUIDE.md only for the current craft decision.
 
@@ -7,6 +10,7 @@ Architecture and engine choice: PLATFORM.md. Before choosing an engine run `node
 
 | Stage / problem | Skill | Reusable tool / evidence |
 |---|---|---|
+| **PRIMARY — any app / website / page / UI** | **hallmark (mandatory, loads first)** | `studio/toolkit/hallmark/`, wrapper `.claude/skills/hallmark/`; sloplint `node studio/toolkit/hallmark/scripts/sloplint.mjs <out> --render`. Other design skills only supplement it |
 | Which engine for a layer? What is installed? | — | `node studio.mjs caps` / `route`; capabilities.json; PLATFORM.md |
 | Browser 3D (Three.js) / 20k+ particles (PixiJS) | motion-composer, camera-director | examples/three-study, examples/pixi-study (EXPERIMENTAL; config.gpu: true) |
 | Rigid-body motion that must stay correct when frames render out of order | motion-composer | lib/physics.mjs (Rapier bake at 1/120 or 1/240, then sample(t); `node studio.mjs setup physics`), examples/physics-study. A live sim inside render(t) is forbidden |
@@ -15,6 +19,7 @@ Architecture and engine choice: PLATFORM.md. Before choosing an engine run `node
 | Motion lab: easing curve, frame ruler, export commands | web-director | web/lab/README.md, `node studio.mjs lab` |
 | Web stage B: design system (palette, type pair, pattern, UX rules) from a brief | ui-ux-pro-max | `studio.mjs web system "<brief>" --site=<site>`, toolkit/ui-ux-pro-max (vendored, offline) |
 | Web stage D: independent critique and polish; a page that looks generic or AI-made | impeccable | toolkit/impeccable (vendored, launcher removed), `web check` / `web audit` taste lights |
+| Several elements moving together (hero/list entrance, stagger, view swap, steps), any web/UI motion review or audit, motion that "feels slow / robotic / too much" | emil-skills | toolkit/emil-skills (Emil Kowalski, MIT): choreograph, animate, review/improve/remove/find animations, performance, vocabulary, apple-design, mobile-native, break-ui. RTL: forward enters from the left |
 | GSAP on a site: tweens, timelines, ScrollTrigger, plugins, React/Vue, performance (web stage C, only when CSS is not enough) | gsap-skills | toolkit/gsap-skills (official skills, MIT). The GSAP library is GreenSock's standard no-charge licence, not MIT — pin the version, credit it, check the licence per client |
 | Interface motion and polish on a site or app: should it animate, easing/duration numbers, choreography, gestures and sheets, motion review/audit/removal, frame drops, phone-native fixes, worst-case data (web stages C and D) | emil-skills | toolkit/emil-skills (Emil Kowalski, 18 skills, MIT). Static sites translate its React/library advice into CSS/WAAPI; the world and signature moment still come from web/FOUNDATION.md |
 | Disney's 12 principles while judging one of our films | animation-principles | toolkit/animation-principles (12 skills). Critic rules `principle-*` for what a spec can show; the rest is a manual checklist on `film_review` / `principle_read` |

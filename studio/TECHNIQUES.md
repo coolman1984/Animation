@@ -464,6 +464,52 @@ Removed automatic decorative patterns and effect quotas in the first-party web p
 ## Reference-led composition upgrade — 2026-11-03
 The owner's supplied visual references now guide composition, imagery, type and mobile art direction (`studio/web/ART_DIRECTION.md`). Presets remain fallbacks: per-site theme tokens/fonts and hero/features/width composition controls are validated, contrast checked, and browser-tested. Preserve intentional gradients, shadows and depth when justified; the earlier cleanup only removes automatic decorative defaults. Controls alone do not certify artistic quality. Uses existing font assets; no new third-party imagery.
 
+## Industrial kit, web delivery and media tools — 2026-11-06
+- **Exact parts without CAD** (`lib/mechparts.js`): `gear({ teeth, module, width, bore })` draws real involute teeth (pressure 20°,
+  addendum m, dedendum 1.25 m). Two gears mesh when the centres are `centreDistance(m, zA, zB)` apart and B turns
+  `θ · meshRatio(zA, zB) + meshPhase(zB)` (an even tooth count needs a half-pitch offset). `pumpBody` / `boltCircle` / `hexBolt` /
+  `tube` / `flange` share one unit. Client STEP files go through profile `cad` (build123d) or Blender instead.
+- **Cutaway that reads solid** (`lib/xray.js` `cutaway`): subtract a box with three-bvh-csg once in `init()`; the cut faces take the
+  hatched `sectionMaterial`. Cut every shell the box passes through (body *and* plates), or the open quarter shows a wall behind it.
+- **Ghosted shell**: `xrayMaterial` (fresnel rim, FrontSide, depthWrite off, base opacity ≈ 0.025). DoubleSide doubled the haze.
+- **Exploded view**: `explodeAt(parts, k)` — orders leave in turn (bolts → cover → gears → back plate the other way) with overlapping
+  windows, ease-out; reassembly is the same function run backwards, so render(t) stays pure.
+- **One finish pass**: postprocessing `EffectComposer` (multisampling ≤ maxSamples) → RenderPass → EffectPass(OutlineEffect on the
+  hero part with pulseSpeed 0, ACES ToneMappingEffect, Vignette); renderer tone mapping off, `composer.render(0)` for determinism.
+  Study: `examples/industrial-study` (6 s gear pump), identical md5 across two runs on software WebGL.
+- **Web delivery**: `web optimize` then `web speed` (see `web/WEB.md` "Delivery weight and speed").
+- **Upscale / stems**: `node studio.mjs upscale in out --scale=2` and `node studio.mjs stems <file>`; both pick the AI route when
+  installed (Real-ESRGAN ncnn / audio-separator) and otherwise a labelled classic FFmpeg route; both write a sidecar JSON for the LEDGER.
+
+## Build swarm — a page built in front of the visitor — 2026-11-07
+- Grammar from the owner's recording: coloured cursors select a part (box from the reading-start corner, live `W × H`, red vertical and
+  blue horizontal guides), then the part resolves — words uncovered in reading order with `clip-path` + `steps()`, digits rolling
+  then snapping to the real number already in the HTML, photos as a grey placeholder with handles that uncovers top-down.
+- Keep the content real from the start (text is DOM text, numbers are final in the markup); the effect only hides it while it is built.
+- Never make a visitor wait: parts that leave the screen finish instantly, long queues speed up, reduced motion gets the still page.
+- Overlay in page coordinates (absolute layer as tall as the document) so boxes and cursors scroll with the content.
+- Recipe in `web/WEB.md` "Build swarm"; first use `web/gallery/specimens/masar-coach.html`.
+- Human-like pointer motion (round 2): cubic path with a random perpendicular bend (mostly arcs, sometimes an S), minimum-jerk
+  timing `k³(10 − 15k + 6k²)` with duration ≈ 110 + 70·log2(1 + d/36) ms, a small sine wave across the path that fades at both ends,
+  a 4–9 px overshoot that springs back in ~90 ms, and a 3-ghost trail. Idle cursors loop (circle / figure-eight) and drift; never
+  keyframe a fixed path, so no two moves repeat.
+## Scroll-drawn hero line, 3D product with a still twin, RTL split panels, site reel — 2026-11-06
+- **Hero line (site engine `story`, gallery pipe/pen):** an inline SVG path in a column beside the stations, `preserveAspectRatio="none"` and
+  `vector-effect: non-scaling-stroke` so the stroke keeps its width. Such a stroke dashes in **screen** units: sample the path 200 times,
+  map each point to the SVG's screen box, sum the distances, set `stroke-dasharray: L L` and `stroke-dashoffset: L·(1−p)`; place any tip
+  or nib at the same screen distance. `p = clamp((0.6·innerHeight − sectionTop) / sectionHeight)`. Re-measure on resize. No JS or reduced
+  motion → no dash, the line is whole.
+- **3D product from primitives with a still twin:** cylinders for body, shoulder, neck, cap and label band in a nested `Scene` (the vendored
+  subset has no `Group`), hemisphere + key + rim light, rotation = one turn across the sticky scene's scroll. Decide the still SVG up front:
+  reduced motion, `saveData`, ≤ 2 cores, ≤ 2 GB, no WebGL or `?still=1`. On phones give the canvas an explicit height and width
+  (`calc(46vh − 24px)` × 0.75): a canvas with `width:auto` falls back to its pixel attributes and covers the page.
+- **Split panels in RTL:** a two-column grid in DOM order reading → picture; with `dir="rtl"` the reading panel lands on the right by itself.
+  Borders and paddings in logical properties (`border-inline-end`, `inset-inline-*`) only. The picture panel is `position: sticky; height: 100vh`
+  and swaps to the offer whose top crossed half the screen. Phone: picture strip sticky under a fixed bar, menu in a bottom tab bar (≥ 60 px).
+- **Edit timeline in Arabic:** the playhead moves in the reading direction of its labels (`right: p%` in RTL), the timecode stays LTR monospace.
+- **Site promo reel:** CDP phone viewport 360 × 640 at device scale 3 → JPEG frames piped into `ffmpeg -f image2pipe` → H.264 1080 × 1920;
+  scroll position = hold 12 % → ease-in-out cubic → hold 14 % of the frames, set with `scrollTo` + two `requestAnimationFrame`s before each shot.
+
 ## Front door, servers and checks hardened — 2026-11-11
 - **One command table.** `studio.mjs` exports `COMMANDS` (the dispatcher), `HELP` (grouped usage) and `main(argv)`; `test/frontdoor.test.mjs` fails when a command has no help row. Throw `usage('…')` for a mistyped call (exit 2, one line) and a plain `Error` for a failure (exit 1, one line, `--debug` or `STUDIO_DEBUG=1` adds the stack). Validate numbers from flags yourself: a flag without a value is `true` and `Number(true)` is 1.
 - **Static server (`lib/serve.mjs`):** byte ranges (`parseRange`, shared with the review server), HEAD, a folder URL serves its `index.html` (and redirects to the trailing slash), 40 media types, `cache` option. Renders keep `max-age=3600`; `web serve`, `lab` and `gallery` pass `cache: 'no-cache'` so an edit shows on reload.
@@ -472,3 +518,50 @@ The owner's supplied visual references now guide composition, imagery, type and 
 - **Shared clock:** `timeline()` refuses a film longer than `MAX_SECONDS` (3600) and names `beats`/`bpm`; `critique()` returns the verdict "broken spec" with lint's messages instead of throwing on an unlinted spec.
 - **Web check:** lights carry `items` (every finding); `missing-files` reads `PerformanceResourceTiming.responseStatus`; `names` computes an accessible name (aria-label, labelledby, text, labelled image, title) for links, buttons and fields; overflow inside an `overflow-x: auto|scroll` box is not page overflow.
 - **Contrast helper (scratch, not in the repo):** to move a token the smallest step that passes, scale its RGB toward black (light page) or white (dark page) in 1 % steps until every ground it sits on reaches the target ratio.
+
+## YouTube upload pack — 2026-12-04
+`node studio.mjs youtube <share.mp4> --spec=studio-engine/films/<film>/spec.json --title="…" --fix` → `<video>.youtube/`. Chapters come from
+`"chapter": "<title>"` on the scenes that open one (first at 0:00, ≥ 3, each ≥ 10 s). `--fix` re-masters audio only (`masterAudio`, −14 LUFS,
+ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--format=shorts` (text band [48, 288, 888, 1248]). Guide: `YOUTUBE.md`.
+
+## Cartoon story Short numbers (from `toolkit/claude-animated-shorts`, measured on 20 reference shorts) — 2026-12-04
+- **Script:** voice from frame 1, 3.5–4.1 words/s, no intro/logo/outro; hook = a paradox stated as fact (10–16 words); 3–6 escalation beats;
+  one mystery beat; pivot "You see," + an everyday analogy; ironic payoff in the last 1–2 sentences; the video ends on the last word.
+- **Camera:** ~80 % of frames hold, but no hold is static — push in 0.15–0.35 %/frame, 0.6 %/frame on punch words; moves are smootherstep
+  glides of 18–40 frames peaking ≤ 25 px/frame at 720p; hard cuts only on big jumps; place changes = 6–8 frame dissolve or a followed object;
+  impacts = a shake that flips sign every frame and decays over 7 frames; rolls 4–5°; a foreground prop in ~1/3 of shots.
+- **Depth:** lens blur on ~1/3 of screen time (close-ups 12–14 px, mediums 10–12 at 1080 wide), focus on the eyes; wides sharp; fog colour = horizon colour.
+- **Light/colour:** two-tone shade (cool tint only in shadow), golden hour = low backlight with violet-blue shadows, never brown; day median luma ~.57,
+  no crushed blacks (non-ink p5 ~.23); bloom only on true highlights (threshold 1.0); no film grain (it bloats the file and YouTube smears it).
+- **Ink:** a separate outline pass (depth jumps + normal creases) BEFORE the blur; ~3 px at 1080, near-black; characters keep their own plum
+  outline and are excluded from the world ink.
+- **Sound:** voice unchanged, music +3 dB, SFX −6 dB relative; −14 LUFS, LRA ~2.4 LU (Shorts are heavily compressed).
+- **Look-match loop:** one measurer per topic writes numbers (not adjectives) → one owner per file in sandboxes → merge → a verifier scores 8 areas /10 with frame numbers.
+
+## Arabic narration on a finished picture: section remap — 2026-12-05 (bridge-ar)
+- Write one voice line per picture section; generate the voice; stretch each section to `lead 0.18 s + line + tail 0.32 s` (floor 0.72× the source).
+  The picture reads a fractional source frame (`srcFrame()` in `remap.ts`), so 1.5× is smooth slow motion, not stutter.
+- Remap music and SFX stems with the same map (ffmpeg `atrim` + `atempo` per section, `concat`): beats stay on footfalls and impacts.
+- Offline Arabic male voice: Piper `ar_JO-kareem` (sherpa-onnx < 2), **fully voweled** text, speed 1.1. Arabic runs ~35 % longer than the English line:
+  cut words before you speed the voice up.
+- Captions from the script: strip harakat for display, ≤ 4 words a chunk, break on punctuation, time by letter count inside the line.
+- `@react-three/postprocessing` under Remotion: use 3.0.4 (composer built synchronously); 3.2.x renders blank stills.
+
+## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
+- **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
+- **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.
+- **Lighting follows the story:** warm and bright through hook and escalation; a shift to deep night blue at the pivot ("You see…").
+- **No pure black anywhere** in the picture; day shadows long and blue, sunset shadows purple, never brown.
+- **Idea check:** before writing, make sure the reference channel has not already told the story; check every fact (date, count, depth) first — the "two feet deep" fact became the best joke.
+- **Stills before any render** caught a camera inside a house (3 shots), teal trees and a chain across faces.
+- **Render small, then upscale** cut a 7.5 h render to about 1 h (the author's figure; check the upscaler's look on text and ink first).
+- **Agents:** 7 measurers (colour, ink, light/shadow, textures, characters, depth/framing, motion), 1 audio, 4 rebuilders (camera, world, characters, final look), each on an isolated copy owning its own files, merged file by file.
+## Live show web apps — 2026-11-19 (`web/rave-studio`)
+- **Frame the 3D stage inside the uncovered band.** With a console over the bottom half, set `camera.aspect = w / band` and `camera.setViewOffset(w, band, 0, 0, w, h)`: the designed field of view spans the visible band and the strip under the console just shows more floor. Clear it for recordings and screenshots so files get the centred composition.
+- **Web Audio scheduling under load.** A fixed 0.1 s lookahead drops notes when frames take 200 ms+ (software GL, busy phones). Grow it with frame time — `lookahead = clamp(max(prev·0.995, dt·3), 0.15, 0.6)` — call the scheduler from both `setInterval(25 ms)` and the frame loop, and still play steps up to 0.12 s late at `currentTime`.
+- **Know the drops before they play.** Bar-averaged low-band energy (one-pole 180 Hz) under 0.5 × the 60th percentile for ≥ 4 bars = break; its last min(8, len/2) bars = build; the first loud bars after it = drop. Tempo: autocorrelation of a log-energy onset envelope at 100 fps, then a comb fit ±1.5 BPM in 0.02 steps that also returns the beat phase.
+- **AudioWorklet on `file://`.** Opaque origins refuse `blob:` worklet modules; `data:application/javascript;base64,…` loads, and keep a ScriptProcessor fallback.
+- **Transitions as a freeze.** A pass armed for one frame copies the tone-mapped picture into a target; the final shader blends that frozen frame with the live new one (dissolve, flash, whip, glitch, iris, zoom, slices, luma, pixel). One extra copy per cut, no second scene render.
+- **Crowd silhouettes.** Thousands of people in one `InstancedMesh`; arms rotate about shoulder pivots for vertices with |x| > 0.215 and y < 1.47 (no skeleton); rim light from the stage colours; multiply by `smoothstep(3.5, 14, distance)` so heads near the lens read as black silhouettes, like real concert footage.
+- **Titles inside the recording.** Draw logo, lower third and the drop word with Canvas 2D (correct Arabic shaping) into textures the final pass composites; size the word box by its own aspect (`vec2(h·texAspect/screenAspect, h)`), never stretched to the screen.
+- **Colours for coloured light:** keep palette colours in display values for emissive beams under ACES; converting orange to linear turns it red.

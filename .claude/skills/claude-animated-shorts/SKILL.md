@@ -13,9 +13,13 @@ Studio adaptations:
   text points at them; ignore those paths, and never download or republish them in this repo. Story, script, characters and voice are always our own.
 - **Remotion is the catch.** The upstream pipeline renders with Remotion + `@remotion/three`. Remotion is not MIT and needs a company licence above 3 people
   (`studio/PLATFORM.md`). Use the reports and the three.js code as numbers and recipes inside our own engine (skills `motion-composer`, `camera-director`,
-  `studio/studio-engine/STUDIO.md`); run the Remotion route only after the owner approves the licence. Nothing here installs or runs anything by itself.
+  `studio/studio-engine/STUDIO.md`); Remotion 4.0.548 is installed in isolation at `studio/engines/remotion/` (owner order 2026-12-04; proof render done); the licence still applies above 3 people.
+  Numbers distilled for our engine: `studio/TECHNIQUES.md` "Cartoon story Short numbers"; YouTube delivery: `studio/YOUTUBE.md` (format `shorts`, `node studio/studio.mjs youtube`).
 - **Needs a GPU PC** (three.js in a browser, ffmpeg, Python 3). Machine changes: ask once. Never run the slow suites (`AGENTS.md` testing policy).
 - **House method wins on taste:** music, logos, honesty and the owner's rules (`QUALITY_PLAYBOOK.md` §0). Upstream's "no captions", "English only" and "one steady voice"
   were that author's rules, not ours; our owner's request decides.
 - **Hand-painted look instead?** Use `story.mjs` (SKILLS.md). This skill is for the 3D-cartoon look only.
+- The author's video, as the owner summarised it (Arabic, word for word): `docs/studio/ANIMATED-SHORTS-VIDEO.md`; its extra rules in `studio/TECHNIQUES.md` (2026-12-05).
 - Record the pieces you used in the film's LEDGER (file names from `templates/`).
+- Arabic narration and a worked example: `studio/engines/remotion/src/videos/bridge-ar/` (voice → section remap → captions → mix; `TECHNIQUES.md` 2026-12-05).
+  Pin `@react-three/postprocessing@3.0.4` (3.2.x renders blank under Remotion) and `sherpa-onnx<2` for the offline Arabic voice.

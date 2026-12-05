@@ -24,7 +24,9 @@ bevel = cube.modifiers.new("Soft edges", "BEVEL")
 bevel.width = 0.12
 bevel.segments = 4
 material = bpy.data.materials.new("Teal ceramic")
-material.diffuse_color = (0.025, 0.43, 0.38, 1)
+material.diffuse_color = (0.025, 0.43, 0.38, 1)  # viewport colour only; Cycles renders the node below
+material.use_nodes = True
+material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.025, 0.43, 0.38, 1)
 cube.data.materials.clear()
 cube.data.materials.append(material)
 

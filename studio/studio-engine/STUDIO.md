@@ -1,7 +1,7 @@
 # STUDIO ENGINE — read first, read last
 
 **What:** every film = one spec file (`films/<film>/spec.json`) + one command. The creative/technical effort lives in `lib/` (done once); a new film writes **no code**.
-Default: **30 fps** (60 only when the owner says so: `--fps=60`). Two shapes: **youtube** 1920×1080, **reel** (Facebook Reels) 1080×1920; `--format=both` renders both from the same spec.
+Default: **30 fps** (60 only when the owner says so: `--fps=60`). Shapes: **youtube** 1920×1080, **reel** (Facebook Reels) 1080×1920, **shorts** (YouTube Shorts, 1080×1920, text clear of the right-side buttons; inherits `reel: {}` overrides; see `../YOUTUBE.md`); `--format=both` renders both from the same spec.
 
 ## Commands (run from `studio/`)
 | step | command |
