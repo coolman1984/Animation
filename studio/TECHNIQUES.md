@@ -547,6 +547,12 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Captions from the script: strip harakat for display, ≤ 4 words a chunk, break on punctuation, time by letter count inside the line.
 - `@react-three/postprocessing` under Remotion: use 3.0.4 (composer built synchronously); 3.2.x renders blank stills.
 
+## One recorded hit re-placed on the score's beats — 2026-12-05 (sugar-heart)
+- A recorded heartbeat or monitor loop never matches a picture whose tempo changes. Cut ONE event around its loudest sample (`cut_peak`: 0.12 s before,
+  0.55 s after, 10 ms fades), then place it on each beat of the beat list the picture already pulses to. Real texture, exact sync.
+- Licensed music shorter or longer than the film: end-align it (`m[-N:]`) so the track's own closing phrase lands on the end card; duck −5 dB under speech.
+- Real photo into 3D: show the photo full-frame with a slow push for ~1.5 s, then blur + fade it over the matching 3D object (sugar cubes → 3D sugar).
+
 ## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
 - **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
 - **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.

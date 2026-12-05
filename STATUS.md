@@ -6,7 +6,7 @@ Updated: 2026-12-05.
 
 **Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.
 
-**Current scope: DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
+**Current scope: DONE — "Sugar and your heart" 30 s English Short, final with real media (owner 2026-12-05).** `engines/remotion/src/videos/sugar-heart/` (LEDGER there): Kokoro voice, 3D heart/artery/vessel, real photos + SFX + licensed music from the AI mailbox (`public/sugar-heart/CREDITS.md`); render via `node studio.mjs remotion SugarHeart`, pack via `youtube --fix`.
 
 **Previous scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.
 
@@ -324,6 +324,8 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 - `npm test`: 90 tests, 76 passed, 14 optional skipped, 0 failed; real-browser examples test 4/4.
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
+
+**Scope DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
 
 **Audit report scope: DONE (2026-10-03).** Root report: `STUDIO_AUDIT_AND_TECHNOLOGY_REPORT_2026-10-03.md`.
 Reviewed a 225-file code snapshot, reproduced server/validator/OTIO defects, researched studio technologies through October 3, and documented priorities, licenses and hardware limits. Snapshot tests: 112 total, 91 passed, 4 failed, 1 cancelled, 16 skipped; one failure was snapshot font setup, corrected by a 5/5 documentation check. Later current platform/documentation checks passed 7/7 and the corrected audio analyzer passed 1/1. The isolated snapshot reference test still timed out at 120 seconds. Browser rendering and advanced model workflows remain unverified. Report local links and formatting were checked. Concurrent implementation edits are outside this completed report scope.

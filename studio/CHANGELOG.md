@@ -6,6 +6,15 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
 
+## 2026-12-05 — "Sugar and your heart": 30 s English Short, final with real media (sugar-heart)
+
+Owner order: a 30 s Short on how high blood sugar harms the heart, real photos, real sounds, a very human English voice; "start with a quick draft and the free voice".
+- **Film:** `engines/remotion/src/videos/sugar-heart/` (LEDGER there) — six scenes timed by the voice (Kokoro `am_michael`, offline): beating 3D heart, inside the
+  artery, a vessel cross-section with a hurt nerve and a skipping ECG, "×2" built from sugar grains (CDC), the vessel healing, "Check your number".
+- **Real media through the AI mailbox:** Openverse/Unsplash/Freesound are blocked here, so billy sourced 12 photos, 4 SFX and the music
+  (`public/sugar-heart/`, credits table there). The film uses 4 photos (sugar opener, walk, plate, meter), one stethoscope lub-dub re-placed on every
+  score beat, scrape, water, one monitor beep re-timed, and Kevin MacLeod's excerpt end-aligned on the end card. CC BY lines go in the description.
+Evidence: draft at half scale (111.6 s render), stills check of the real photos, full-resolution final, YouTube pack `--fix`.
 ## 2026-12-05 — Merge everything, always (owner order)
 
 Owner order: "merge automatically, always, everything from any branch that needs merging". `AGENTS.md` now says agents open AND merge their pull requests

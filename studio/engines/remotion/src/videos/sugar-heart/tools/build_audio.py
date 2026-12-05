@@ -1,7 +1,7 @@
 # "Sugar and your heart" — voice (Kokoro, offline, Apache-2.0 model via sherpa-onnx), scene timing, original score + SFX, mix.
 #   python build_audio.py <kokoro-model-dir> <out-dir>
 # Writes ../timing.json (scene starts in frames, the heartbeat times) and <out>/mix.wav (48 kHz stereo).
-# Score and SFX are synthesized here (house rule fallback: Openverse is blocked from the cloud session; recorded in LEDGER).
+# Real recorded SFX + licensed music from public/sugar-heart/audio (CREDITS.md there); the synth layers are the fallback when that folder is missing.
 import sys, os, json, numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE)
 model, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
@@ -68,6 +68,33 @@ n = int(1.2 * SR); add(sfx, 0.12 * noise(1.2, 400, 9000) * np.linspace(0, 1, n) 
 # warm bell on "The good news"
 for f, a in [(523.3, .1), (659.3, .07), (784, .06)]:
     n = int(2.5 * SR); add(mus, a * np.sin(2 * np.pi * f * np.arange(n) / SR) * env(n, 0.01, 0.9), s[4])
+# ---- real recorded media (2026-12-05, sourced by billy; credits in public/sugar-heart/CREDITS.md) ----
+import subprocess
+REAL = os.path.join(BASE, '..', '..', '..', 'public', 'sugar-heart', 'audio')
+def load(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(REAL, name), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(np.float64)
+def cut_peak(x, pre, post):                       # one event cut around the loudest moment, with short fades
+    i = int(np.argmax(np.abs(x))); y = x[max(0, i - int(pre * SR)): i + int(post * SR)].copy(); f = int(0.01 * SR)
+    y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); return y / (np.abs(y).max() + 1e-9)
+if os.path.isdir(REAL):
+    sfx[:] = 0; mus[:] = 0                         # the synth layers above become the fallback only
+    hb = cut_peak(load('heartbeat-stethoscope.mp3'), 0.12, 0.55)
+    for b in beats: add(sfx, 0.95 * hb, b - 0.12)  # the real lub-dub on every beat of the score
+    sc = load('rough-scrape.mp3'); sc /= np.abs(sc).max() + 1e-9
+    for b in beats:
+        if s[1] <= b < s[3]: add(sfx, 0.32 * sc[: int(0.45 * SR)] * env(int(0.45 * SR), 0.02, 0.18)[: len(sc[: int(0.45 * SR)])], b + 0.05)
+    wa = load('gentle-water.mp3'); wa /= np.abs(wa).max() + 1e-9; n = int((s[2] - s[1]) * SR)
+    seg = np.resize(wa, n) * np.minimum(1, np.minimum(np.arange(n) / (0.4 * SR), (n - np.arange(n)) / (0.4 * SR))); add(sfx, 0.22 * seg, s[1])
+    bp = cut_peak(load('hospital-monitor.mp3'), 0.02, 0.16)
+    for k, b in enumerate(beats):               # monitor: steady, skipping while the nerve is hurt, steady again after the good news
+        if s[3] - 1 <= b < s[3] or b >= s[4]: add(sfx, 0.22 * bp, b)
+        elif s[2] <= b < s[3] and k % 3 != 1: add(sfx, 0.22 * bp, b + (0.06 if k % 4 == 0 else 0))
+    n = int(1.2 * SR); add(sfx, 0.12 * noise(1.2, 400, 9000) * np.linspace(0, 1, n) ** 2, s[3] - 1.2); add(sfx, thump(40, 0.9, 1.0), s[3])
+    m = load('comfortable-mystery-2.mp3'); m = m[-N:] if len(m) >= N else np.pad(m, (N - len(m), 0))   # end-aligned: the closing phrase lands on the end card
+    mus += 0.42 * m / (np.abs(m).max() + 1e-9)
+    for f, a in [(523.3, .06), (659.3, .045), (784, .04)]:
+        n = int(2.5 * SR); add(mus, a * np.sin(2 * np.pi * f * np.arange(n) / SR) * env(n, 0.01, 0.9), s[4])
 # duck music + sfx under speech (-5 dB, 80 ms ramps)
 speech = np.zeros(N); [speech.__setitem__(slice(int(w['start'] * SR), int(w['end'] * SR)), 1) for w in words]
 k = np.ones(int(0.08 * SR)) / int(0.08 * SR); speech = np.convolve(speech, k, 'same'); duck = 10 ** (-5 * speech / 20)

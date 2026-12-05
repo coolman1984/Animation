@@ -4,18 +4,18 @@
  "scenes": [
   0,
   102,
-  246,
-  413,
-  587,
-  726
+  247,
+  414,
+  588,
+  727
  ],
  "lineEnds": [
   100,
-  244,
-  410,
-  585,
-  724,
-  806
+  245,
+  412,
+  586,
+  725,
+  807
  ],
  "beats": [
   0.12,
@@ -28,68 +28,68 @@
   6.434,
   7.303,
   8.162,
-  9.01,
+  9.011,
   9.849,
-  10.678,
-  11.497,
-  12.308,
-  13.11,
-  13.904,
-  14.689,
-  15.467,
-  16.236,
-  16.999,
-  17.754,
-  18.502,
-  19.243,
-  19.978,
-  20.915,
-  21.853,
-  22.79,
-  23.728,
-  24.665,
-  25.603,
-  26.54,
-  27.478,
-  28.415,
-  29.353
+  10.679,
+  11.498,
+  12.309,
+  13.111,
+  13.905,
+  14.691,
+  15.468,
+  16.238,
+  17.001,
+  17.756,
+  18.505,
+  19.246,
+  19.981,
+  20.918,
+  21.856,
+  22.793,
+  23.731,
+  24.668,
+  25.606,
+  26.543,
+  27.481,
+  28.418,
+  29.356
  ],
  "lines": [
   {
    "line": 0,
    "text": "Your heart beats about a hundred thousand times a day.",
    "start": 0.35,
-   "end": 3.324
+   "end": 3.325
   },
   {
    "line": 1,
    "text": "But when your blood sugar stays high, every beat pushes something like sandpaper.",
-   "start": 3.644,
-   "end": 8.135
+   "start": 3.645,
+   "end": 8.172
   },
   {
    "line": 2,
    "text": "Over the years, it damages your blood vessels, and the nerves that keep your heart in rhythm.",
-   "start": 8.455,
-   "end": 13.681
+   "start": 8.492,
+   "end": 13.72
   },
   {
    "line": 3,
    "text": "That's why people with diabetes are twice as likely to have heart disease or a stroke.",
-   "start": 14.001,
-   "end": 19.507
+   "start": 14.04,
+   "end": 19.545
   },
   {
    "line": 4,
    "text": "The good news? Keeping your sugar in range protects every single beat.",
-   "start": 19.827,
-   "end": 24.14
+   "start": 19.865,
+   "end": 24.176
   },
   {
    "line": 5,
    "text": "Check your number. Your heart is counting.",
-   "start": 24.46,
-   "end": 26.87
+   "start": 24.496,
+   "end": 26.908
   }
  ]
 }

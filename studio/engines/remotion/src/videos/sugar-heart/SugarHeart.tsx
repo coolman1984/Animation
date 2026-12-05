@@ -2,10 +2,10 @@
 // 1 the heart counts · 2 inside the artery, sugar like sandpaper · 3 cross-section: the wall stiffens, the nerve rhythm breaks ·
 // 4 ×2 built from sugar grains (CDC) · 5 the good news: the vessel heals · 6 "Check your number" (loops to scene 1).
 // Timing comes from timing.json (tools/build_audio.py): scene starts follow the voice; every pulse sits on a heartbeat of the score.
-// Every value is a function of the frame. DRAFT: the three real-photo slots in scene 5 are marked placeholders.
+// Every value is a function of the frame. Real licensed photos (public/sugar-heart, CREDITS.md there): the opening sugar and the three habits in scene 5.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Img, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import timing from "./timing.json";
 
@@ -194,17 +194,25 @@ const Tag: React.FC<{ text: string; top?: number; color?: string }> = ({ text, t
   <div style={{ position: "absolute", top, left: 70, fontFamily: "Geist", fontSize: 30, letterSpacing: 4, textTransform: "uppercase", color }}>{text}</div>
 );
 
-// ---------- scene 5 placeholders for the real photos (draft only)
+// ---------- scene 5: three real photos (walk, plate, meter), each with a slow push
+const PHOTOS = ["sugar-heart/walk.jpg", "sugar-heart/plate.jpg", "sugar-heart/meter.jpg"];
 const PhotoSlot: React.FC<{ i: number; label: string; t: number }> = ({ i, label, t }) => {
   const k = ss((t - i * 0.35) / 0.6);
   return (
-    <div style={{ position: "absolute", left: 70 + i * 270, top: 1300, width: 250, height: 330, borderRadius: 28, overflow: "hidden", opacity: k, transform: `translateY(${(1 - k) * 60}px)`,
-      background: ["linear-gradient(160deg,#f7c873,#e86a4b)", "linear-gradient(160deg,#9be38b,#2f9e6b)", "linear-gradient(160deg,#8fc6ff,#4157d8)"][i], boxShadow: "0 18px 40px rgba(0,0,0,.45)" }}>
+    <div style={{ position: "absolute", left: 70 + i * 270, top: 1300, width: 250, height: 330, borderRadius: 28, overflow: "hidden", opacity: k, transform: `translateY(${(1 - k) * 60}px)`, boxShadow: "0 18px 40px rgba(0,0,0,.45)", background: "#222" }}>
+      <Img src={staticFile(PHOTOS[i])} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.12 - 0.08 * clamp(t / 4)})` }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.7) 100%)" }} />
       <div style={{ position: "absolute", bottom: 18, left: 18, right: 18, fontFamily: "Inter", fontWeight: 800, fontSize: 34, color: "#fff" }}>{label}</div>
-      <div style={{ position: "absolute", top: 14, left: 18, fontFamily: "Geist", fontSize: 18, letterSpacing: 2, color: "rgba(255,255,255,.85)" }}>PHOTO · DRAFT</div>
     </div>
   );
 };
+// ---------- scene 1 opener: a real photo of sugar cubes, pushing in, then dissolving into the 3D sugar
+const SugarPhoto: React.FC<{ t: number }> = ({ t }) => (
+  <AbsoluteFill style={{ opacity: 1 - ss((t - 1.0) / 0.5), overflow: "hidden" }}>
+    <Img src={staticFile("sugar-heart/sugar.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.0 + 0.1 * t})`, filter: `blur(${4 * ss((t - 1.0) / 0.5)}px)` }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,4,12,.15) 0%, rgba(10,4,12,.55) 100%)" }} />
+  </AbsoluteFill>
+);
 
 const Stage: React.FC<{ children: React.ReactNode; cam: [number, number, number]; fov?: number; look?: [number, number, number] }> = ({ children, cam, fov = 35, look = [0, 0, 0] }) => (
   <ThreeCanvas width={1080} height={1920} camera={{ fov, position: cam, near: 0.05, far: 200 }} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
@@ -256,6 +264,7 @@ export const SugarHeart: React.FC = () => {
     <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 42%, ${sc === 4 || sc === 5 ? "#3a1430" : C.bg2} 0%, ${C.bg} 62%)` }}>
       <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 42%, rgba(215,38,61,${(bgGlow * 0.35).toFixed(3)}) 0%, rgba(0,0,0,0) 45%)` }} />
       <AbsoluteFill style={{ opacity: fadeIn }}>{scene}</AbsoluteFill>
+      {sc === 0 && ts < 1.6 ? <SugarPhoto t={ts} /> : null}
       {overlay}
       <Caption f={f} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)", pointerEvents: "none" }} />
