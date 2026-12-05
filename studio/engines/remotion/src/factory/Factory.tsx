@@ -6,6 +6,8 @@ import { loadFonts } from "./fonts";
 import { SHOTS } from "./shots";
 import { Card, Headline, Note, Sub, Tag } from "./overlays";
 import { Captions } from "./captions";
+import { Grade } from "./grade";
+import { SLOT } from "./safe";
 import type { Plan, Shot } from "./types";
 
 type Props = { episode: string; plan?: Plan };
@@ -20,11 +22,12 @@ const Overlays: React.FC<{ shot: Shot; plan: Plan }> = ({ shot, plan }) => {
   const sub = shot.sub === undefined ? [] : Array.isArray(shot.sub) ? shot.sub : [shot.sub];
   return (
     <>
-      {shot.headline ? <Headline text={shot.headline} accent={accent} t={t} /> : shot.tag ? <Tag text={shot.tag} /> : null}
+      {shot.headline ? <Headline text={shot.headline} accent={accent} t={t} /> : null}
+      {shot.tag ? <Tag text={shot.tag} top={shot.headline ? SLOT.tagUnderHeadline.top : SLOT.tag.top} dim={!!shot.headline} /> : null}
       {shot.card ? <Card text={shot.card} label={shot.cardLabel} accent={accent} t={t} /> : null}
       {sub.length ? <Sub lines={sub} t={t} delay={(shot.subFrom ?? 30) / plan.fps} /> : null}
       {shot.note ? <Note text={shot.note} t={t} delay={shot.headline ? 0 : Math.min(2.6, (shot.dur / plan.fps) * 0.5)} /> : null}
-      {shot.headline && shot.tag ? <Tag text={shot.tag} top={1450} dim /> : null}
+      
     </>
   );
 };
@@ -45,6 +48,7 @@ export const Factory: React.FC<Props> = ({ plan }) => {
           </Sequence>
         );
       })}
+      <Grade plan={plan} />
       <Captions plan={plan} />
       {plan.audio ? <Audio src={staticFile(plan.base + plan.audio)} /> : null}
     </AbsoluteFill>

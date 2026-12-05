@@ -28,7 +28,7 @@ export const MOVES = ['push-in', 'pull-out', 'drift', 'static'];
 export const CANVAS = Object.freeze({ width: 1080, height: 1920 });
 export const SAFE = Object.freeze({ x: [105, 875], y: [220, 1500] });
 // Timing rules (FACTORY.md §3 "voice drives the edit").
-export const RULES = Object.freeze({ lead: 0.25, hitFrames: 2, soundFrames: 3, tail: 1.6, captionWords: 5, wps: [2.3, 3.0], hookMax: 3, freezeMax: 1.5, duckDb: 10 });
+export const RULES = Object.freeze({ lead: 0.25, hitFrames: 2, soundFrames: 3, tail: 0.3, captionWords: 5, wps: [2.8, 3.6], hookMax: 3, freezeMax: 1.5, duckDb: 10 });
 // Words that promise more than a health/explainer film may: an error in `check` (honesty rule).
 export const OVERPROMISE = ['cure', 'cures', 'guarantee', 'guaranteed', 'miracle', 'reverse diabetes', 'instantly', '100%', 'never get', 'يعالج', 'علاج نهائي', 'مضمون', 'معجزة', 'فورا', 'نهائيا'];
 
@@ -150,7 +150,7 @@ export function chunkCaptions(ws, { maxWords = RULES.captionWords, fps = 30, hol
 // plan(ep, tl, words) → everything the engine needs, in frames. tl = timeline() (seconds), words = words.json words (film time, with .scene).
 export function plan(ep, tl, words = [], { fps = ep.fps || 30, rules = RULES, base = '' } = {}) {
   const F = (s) => Math.round(s * fps);
-  const voiceEnd = tl.at(-1).end, total = F(voiceEnd + rules.tail);
+  const voiceEnd = tl.at(-1).end, total = F(voiceEnd + (ep.factory?.tail ?? rules.tail));
   // scene starts: the first at 0, the others `lead` before their first word, never before the previous scene's start.
   const starts = tl.map((x, i) => (i === 0 ? 0 : F(Math.max(x.start, x.voiceStart - rules.lead))));
   for (let i = 1; i < starts.length; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 1);

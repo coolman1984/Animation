@@ -7,7 +7,7 @@ export type Shot = {
 };
 export type Plan = {
   schema: string; episode: string | null; fps: number; width: number; height: number; total: number; base: string;
-  look: { bg?: string; accent?: string; font?: string; label?: string; paper?: string; ink?: string };
+  look: { bg?: string; accent?: string; font?: string; label?: string; paper?: string; ink?: string; floor?: string };
   scenes: { id: string; beat: string | null; from: number; voiceFrom: number; voiceTo: number; light: string | null; color: string | null }[];
   shots: Shot[]; captions: { from: number; to: number; text: string }[]; audio: string | null;
 };
