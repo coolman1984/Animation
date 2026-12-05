@@ -5,6 +5,22 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — First Arabic cartoon Short: "the bridge" (bridge-ar)
+
+Owner order: "make the first cartoon Short about the bridge story, in Arabic, with a man's voice (Edge TTS?)".
+- **Film:** `engines/remotion/src/videos/bridge-ar/` — the upstream bridge picture (MIT) retold with our own Arabic script, an offline Arabic male voice,
+  burned-in Arabic captions (Cairo, inside the Shorts band) and the upstream march/SFX synths; 1080×1920, 30 fps, ~77 s. LEDGER beside it.
+- **Voice:** Edge TTS is blocked here (speech.platform.bing.com; the network change was declined), so Piper `ar_JO-kareem` via sherpa-onnx; **pin `sherpa-onnx<2`**
+  (2.x fails with "phoneme_codepoints is empty"). Fully voweled MSA reads correctly; unvoweled text guesses vowels.
+- **Timing by remap:** `tools/build_audio.py` stretches each picture section to its spoken line (`remap.json`, fractional source frames = smooth slow motion)
+  and remaps the music/SFX stems with `atempo` by the same map, so footfalls stay on the picture.
+- **Fixes to run the template on our pins:** `@react-three/postprocessing` 3.2.x creates its composer in an effect, so Remotion's single `advance()` per frame
+  draws nothing (blank frames); pinned 3.0.4 (+ `postprocessing` 6.39.6 for three 0.186). `render.mjs` gained `REMOTION_STILLS`, `REMOTION_SCALE`,
+  `REMOTION_FRAMES`, `REMOTION_PROPS` and browser error logging.
+- Openverse first: blocked here (api.openverse.org 403) — recorded; the synth fallback applies.
+Evidence: 13 QA stills (one per section), a 60-frame full-size test (2.2 s/frame on the cloud CPU), the final render + YouTube pack (see LEDGER).
+Not verified: the voice by ear (no speakers in the cloud); the Kenney props (kenney.nl blocked) are missing.
+
 ## 2026-12-05 — The animated-shorts video: documented, learned, one tool fixed
 
 Owner order: "get every word, document it and learn from it" for the author's video (YouTube OtbLL6OBNE4). YouTube is blocked in the cloud session and the network change was declined twice, so the owner supplied an Arabic summary; a request also waits for Grok in the Inbox.

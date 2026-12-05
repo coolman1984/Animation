@@ -2,7 +2,9 @@
 
 Updated: 2026-12-05.
 
-**Current scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.
+**Current scope: DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
+
+**Previous scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.
 
 **Previous scope: DONE — YouTube upload + study fetch (owner 2026-12-04: "do both").** `node studio.mjs youtube login | upload <video>` (private by default, limits checked, thumbnail + captions) and `node studio.mjs fetch <url>` (yt-dlp, study only, licence recorded). Verified with fakes and a dry run; not verified: a real upload (needs the owner's Google Cloud client, YOUTUBE.md §6) and a real fetch (YouTube is blocked in the cloud session). Details: `studio/CHANGELOG.md` 2026-12-04.
 

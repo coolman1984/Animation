@@ -27,6 +27,7 @@ the two shapes, the retention craft and the upload pack. Craft rules here are st
 ## 2b. Cartoon story Shorts
 For a story Short with characters (history, science, "how did this happen"), use skill `claude-animated-shorts` (`toolkit/claude-animated-shorts/`):
 its script formula, camera numbers and look reports are summarised in `TECHNIQUES.md` (2026-12-04).
+First one made: `engines/remotion/src/videos/bridge-ar/` (Arabic narration on a finished picture, 2026-12-05; LEDGER there).
 
 ## 3. Production path
 1. Plan: `node studio.mjs director plan` (or `story.mjs` for a narrated painted short) → `films/<film>/spec.json`.

@@ -1,8 +1,13 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { Proof } from './Proof';
+import { BridgeAr } from './videos/bridge-ar/BridgeAr';
+import { OUT_TOTAL } from './videos/bridge-ar/remap';
 
-// Proof composition: a lit, ink-dark cube in a three.js scene, vertical Short geometry (1080×1920, 30 fps, 3 s).
+// Proof: a lit, ink-dark cube (1080×1920, 30 fps, 3 s). BridgeAr: the Arabic bridge short (upstream picture + our voice/captions).
 export const Root: React.FC = () => (
-  <Composition id="Proof" component={Proof} durationInFrames={90} fps={30} width={1080} height={1920} />
+  <>
+    <Composition id="Proof" component={Proof} durationInFrames={90} fps={30} width={1080} height={1920} />
+    <Composition id="BridgeAr" component={BridgeAr} durationInFrames={OUT_TOTAL} fps={30} width={1080} height={1920} />
+  </>
 );

@@ -22,3 +22,5 @@ Studio adaptations:
 - **Hand-painted look instead?** Use `story.mjs` (SKILLS.md). This skill is for the 3D-cartoon look only.
 - The author's video, as the owner summarised it (Arabic, word for word): `docs/studio/ANIMATED-SHORTS-VIDEO.md`; its extra rules in `studio/TECHNIQUES.md` (2026-12-05).
 - Record the pieces you used in the film's LEDGER (file names from `templates/`).
+- Arabic narration and a worked example: `studio/engines/remotion/src/videos/bridge-ar/` (voice → section remap → captions → mix; `TECHNIQUES.md` 2026-12-05).
+  Pin `@react-three/postprocessing@3.0.4` (3.2.x renders blank under Remotion) and `sherpa-onnx<2` for the offline Arabic voice.

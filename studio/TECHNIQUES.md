@@ -492,6 +492,15 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - **Sound:** voice unchanged, music +3 dB, SFX −6 dB relative; −14 LUFS, LRA ~2.4 LU (Shorts are heavily compressed).
 - **Look-match loop:** one measurer per topic writes numbers (not adjectives) → one owner per file in sandboxes → merge → a verifier scores 8 areas /10 with frame numbers.
 
+## Arabic narration on a finished picture: section remap — 2026-12-05 (bridge-ar)
+- Write one voice line per picture section; generate the voice; stretch each section to `lead 0.18 s + line + tail 0.32 s` (floor 0.72× the source).
+  The picture reads a fractional source frame (`srcFrame()` in `remap.ts`), so 1.5× is smooth slow motion, not stutter.
+- Remap music and SFX stems with the same map (ffmpeg `atrim` + `atempo` per section, `concat`): beats stay on footfalls and impacts.
+- Offline Arabic male voice: Piper `ar_JO-kareem` (sherpa-onnx < 2), **fully voweled** text, speed 1.1. Arabic runs ~35 % longer than the English line:
+  cut words before you speed the voice up.
+- Captions from the script: strip harakat for display, ≤ 4 words a chunk, break on punctuation, time by letter count inside the line.
+- `@react-three/postprocessing` under Remotion: use 3.0.4 (composer built synchronously); 3.2.x renders blank stills.
+
 ## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
 - **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
 - **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.
