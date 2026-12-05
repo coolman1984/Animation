@@ -24,6 +24,9 @@ the two shapes, the retention craft and the upload pack. Craft rules here are st
 7. **Read hold.** Keep each line ≥ 1.8 s; for Shorts a viewer reads on a phone at arm's length: Arabic ≥ 34 px at 1080 wide (critic `type-size`).
 8. **Series, not singles.** One look per channel (`styles/` cards, one brand.json), one recurring opening grammar, one end grammar — channels are recognised by consistency.
 
+## 2a. Trend Shorts from footage + music
+Gameplay, sport or action clips with real music: THE SHORTS LINE (`SHORTS.md`, `node studio.mjs shorts …`), with its own gate (hook, pacing, drop, loop, safe text, loudness, licence).
+
 ## 2b. Cartoon story Shorts
 For a story Short with characters (history, science, "how did this happen"), use skill `claude-animated-shorts` (`toolkit/claude-animated-shorts/`):
 its script formula, camera numbers and look reports are summarised in `TECHNIQUES.md` (2026-12-04).

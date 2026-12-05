@@ -633,3 +633,14 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - **Ramps keep the clock:** `velocity` keeps both ends of every ramp on the original timeline, so the game's own sound stays in sync outside the ramps. Mute it inside them and lay a whoosh + impact.
 - **Vertical from 16:9:** blurred footage behind, a square band in the middle (2.3× upscale), beat-lit accent edges, titles above the band.
 
+## Trend Shorts line (2026-12-05, SHORTS.md)
+- **Optical-flow slow motion in ffmpeg:**
+  - Filter: `minterpolate=fps=90:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=3*PTS`, output `-r 30`.
+  - Cost: ~10 s of compute per source second on 4 cores.
+  - Clip frame 3j matches source frame j (mean difference 0.0014). Only the ramp windows are rebuilt, never the whole clip.
+- **Titles and transitions:** a title must be fully in or out before a transition touches it (± half the transition + 3 frames).
+- **Hook on frame 0:** a hook title starting at frame 0 is mounted 8 frames early, so frame 0 already shows it landing.
+- **Pacing:** fill any gap over 2 s with a punch-in on the strongest music kick inside it (zoom 1.11×, 3.5-frame decay, a faint white lift).
+- **Loop bridge:** the last 8 frames whip-zoom into the first frame, with a whoosh; measure last↔first on the 96×54 proxy (≤ 0.12).
+- **Repeated overlays:** rotate and mirror each repeat (0°, 38°, −27°…) so the same PNG never reads as copied.
+
