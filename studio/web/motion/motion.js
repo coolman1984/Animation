@@ -7,6 +7,8 @@
 //   data-ring                readable collection; native horizontal scroll
 //   data-count="1200"        counts up once when visible (only for real, sourced numbers)
 //   data-story               the hero motion: a line drawn by the scroll through its section, stations light as it passes
+// data-split, data-parallax and data-count are opt-in for hand-written pages only: site.mjs never emits them (owner update 2026-11-03).
+// Without IntersectionObserver the script stops before adding .js, so every element stays visible.
 // Buttons stay in place so their targets remain predictable.
 //   .progress                reading progress bar
 (() => {

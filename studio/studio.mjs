@@ -218,7 +218,7 @@ writeWav(join(OUT, 'music.wav'), music); writeWav(join(OUT, 'sfx.wav'), sfx); wr
 `);
   writeFileSync(join(dir, 'BRIEF.md'), `# ${name} — brief\n\nPlacement: ${place.note}, ${place.w}×${place.h}, ${duration} s, ${fps} fps.\n\n- Viewer:\n- One promise:\n- Real evidence (assets + rights):\n- CTA:\n- Direction (one hero, palette, two type roles, camera, transitions, sound):\n- Assumptions:\n`);
   writeFileSync(join(dir, 'LEDGER.md'), `# LEDGER — ${name}\ntime → issue → severity → fix → result. Takes live in \`studio/out/${name}/\` (not in git).\n\n| time | issue | sev | fix | result |\n|---|---|---|---|---|\n`);
-  console.log(`Created ${name}/ (config, production.json, film.js, score.mjs, BRIEF.md, LEDGER.md).\nNext: fill BRIEF + production.json, declare craft.layers per shot, then: node studio.mjs route ${name} && node make.mjs ${name}`);
+  console.log(`Created ${name}/ (config, production.json, film.js, score.mjs, BRIEF.md, LEDGER.md).\nNext: fill BRIEF + production.json, declare craft.layers per shot, then: node studio.mjs route ${name} && node studio.mjs build ${name}\nThis is the hand-coded door (film.js). New films normally use the Studio Engine: node studio.mjs director plan <film> (studio-engine/STUDIO.md).`);
 }
 
 // Voice studio (VOICE_STUDIO.md): providers, one line, a film's voice.json script.
@@ -275,12 +275,15 @@ async function colorCmd([sub, video, t], opt) {
 // Playback review: serve out/<film>/ and open the newest take's player (or the given take folder).
 // Kill browsers whose node died, remove stale temp profiles (never a live run's), report memory headroom.
 async function cleanupCmd() {
-  const { reap, liveEntries } = await import('./lib/procs.mjs');
+  const { reap, liveEntries, clearStaleLock } = await import('./lib/procs.mjs');
+  const lock = clearStaleLock();
+  if (lock?.removed) console.log(`removed a stale job lock (pid ${lock.removed.pid}: ${lock.removed.what})`);
+  if (lock?.live) console.log(`a studio job is running: ${lock.live.what} (pid ${lock.live.pid}, since ${lock.live.started}); its browsers are left alone`);
   const { readdirSync, rmSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
   const killed = reap({ log: console.log });
   const keep = new Set(liveEntries().map((e) => e.profile));
   let removed = 0;
-  for (const d of readdirSync(tmpdir())) { const p = join(tmpdir(), d); if (/^(studio-chrome-|doctor-)/.test(d) && !keep.has(p)) { try { rmSync(p, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); removed++; } catch {} } }
+  for (const d of readdirSync(tmpdir())) { const p = join(tmpdir(), d); if (/^(studio-chrome-|studio-doctor-)/.test(d) && !keep.has(p)) { try { rmSync(p, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); removed++; } catch {} } }
   const mb = memoryBudget({ refresh: true });
   console.log(`orphan browsers killed: ${killed.length} · temp profiles removed: ${removed} · live studio browsers: ${keep.size}`);
   console.log(`memory headroom now ${mb.headroomGB} GB (RAM free ${mb.freeGB} GB${mb.commitFreeGB !== null ? `, commit free ${mb.commitFreeGB} GB, page file ${mb.pagefileMB} MB ${mb.pagefileAuto ? 'system-managed' : 'FIXED'}` : ''})`);
@@ -291,6 +294,8 @@ async function buildCmd(args) {
   const film = args.find((a) => !a.startsWith('--'));
   if (!film) throw usage('node studio.mjs build <film> [--profile=draft|review|final] [--range=a:b] [--only=…] [--workers=n]');
   if (!existsSync(join(STUDIO, film, 'config.mjs'))) throw new Error(`no film "${film}" (studio/${film}/config.mjs is missing). Hand-built films: node studio.mjs new ${film} …; Studio Engine films render with: node studio-engine/run.mjs <film>`);
+  const { acquireLock } = await import('./lib/procs.mjs');
+  acquireLock({ what: `build ${film}` });   // one studio job at a time (audit): refuse before anything starts; make.mjs and its browsers inherit it
   await guardedRun(film, process.execPath, ['make.mjs', ...args], STUDIO, `node make.mjs ${args.join(' ')}`);
 }
 // The render rule (AGENTS.md) for every engine: reap browsers left by crashes, print memory headroom, refuse when it is too low,
@@ -309,6 +314,9 @@ async function guardedRun(label, cmd, cmdArgs, cwd, title, { env = process.env, 
   const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
   const tee = (chunk) => { process.stdout.write(chunk); out.write(chunk); };
   child.stdout.on('data', tee); child.stderr.on('data', tee);
+  // Ctrl+C / a stop request reaches make.mjs too, so its browsers and encoders are closed instead of orphaned (audit R13g).
+  const forward = (sig) => () => { try { child.kill(sig); } catch {} };
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, forward(sig));
   const code = await new Promise((res) => child.on('close', (c, sig) => res(c ?? `signal ${sig}`)));
   out.end(`\n[exit ${code}]\n`);
   console.log(`\nbuild exit ${code} · full log: ${logPath}`);
@@ -325,7 +333,7 @@ async function remotionCmd([comp = 'Proof', outFile], opt) {
 }
 
 async function reviewCmd(target, opt) {
-  const { readdirSync, statSync } = await import('node:fs');
+  const { readdirSync } = await import('node:fs');
   const { dirname, basename, resolve } = await import('node:path');
   let take = target && existsSync(resolve(target)) && statSync(resolve(target)).isDirectory() ? resolve(target) : null;
   if (!take && target && existsSync(join(STUDIO, 'out', target))) {
@@ -338,7 +346,7 @@ async function reviewCmd(target, opt) {
   if (!players.length) throw new Error(`${take} has no review player (build it with --profile=review or final)`);
   const { reviewServer } = await import('./lib/review-server.mjs');
   const srv = await reviewServer(dirname(take), { port: Number(opt.port || 0) });
-  const urls = players.map(p => `http://127.0.0.1:${srv.port}/${basename(take)}/${p}/player.html`);
+  const urls = players.map(p => `http://127.0.0.1:${srv.port}/${basename(take)}/${p}/player.html?token=${srv.token}`);
   console.log(`Review server for ${dirname(take)} (Ctrl+C to stop):\n${urls.map(u => '  ' + u).join('\n')}\nNotes and approval are saved next to each export (<video>.review.json); approval is tied to the file's SHA-256.`);
   if (!opt['no-open']) spawnSync(WINDOWS ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open', WINDOWS ? ['/c', 'start', '', urls[0]] : [urls[0]], { stdio: 'ignore' });
 }
@@ -354,7 +362,7 @@ async function sfxCmd(q, opt) {
   if (opt.download) {
     const pick = results[(+opt.pick || 1) - 1]; if (!pick) throw new Error(`no result #${opt.pick || 1}`);
     const d = await ov.downloadAudio(pick, String(opt.download), { query: q });
-    console.log(`saved ${d.path} (${d.record.license}); credit added to ${String(opt.download)}/assets/sfx/CREDITS.md`);
+    console.log(`saved ${d.path} (${d.record.license}); credit added to ${join(d.dir, 'CREDITS.md')}`);
   }
 }
 
@@ -411,7 +419,7 @@ async function directorCmd([sub, film], opt) {
       if (!fmt) throw usage(`--format must be one of: ${Object.keys(brandOf().export.formats).join(', ')}`);
       const pkg = spawnSync(process.execPath, ['studio-engine/run.mjs', film, '--stage=check', `--format=${format}`], { cwd: STUDIO, encoding: 'utf8' });
       if (pkg.status !== 0) throw new Error('spec check failed:\n' + pkg.stdout + pkg.stderr);
-      const { timeline } = await import('./studio-engine/lib/events.js'); duration = timeline(spec).duration;
+      const { timeline } = await import('./studio-engine/lib/events.js'), { forFormat } = await import('./studio-engine/lib/spec.mjs'); duration = timeline(forFormat(spec, format)).duration;
       path = join(ENG, `b-${film}-${format}`, 'film.js'); ({ w, h, safe } = fmt);
     } else throw usage(`node studio.mjs director inspect <studio film folder | engine film> [--times=1,2.5]${film ? `   (no film "${film}" in studio/ or studio-engine/films/)` : ''}`);
     const times = opt.times ? String(opt.times).split(',').map(Number) : Array.from({ length: Math.max(1, Math.floor(duration || 10)) }, (_, i) => i + 0.5);
@@ -471,7 +479,6 @@ async function youtubeCmd([video, file], opt) {
 
 async function tasteCmd([target], opt) {
   const tg = await import('./lib/tastegate.mjs'), { readdirSync: rd, existsSync: ex, readFileSync: rf, writeFileSync: wf } = await import('node:fs');
-  const latest = (film) => { const base = join(STUDIO, 'out', film); if (!ex(base)) return null; const takes = rd(base).filter((d) => /^take\d+$/.test(d)).sort((a, b) => +a.slice(4) - +b.slice(4)); for (const t of takes.reverse()) { const v = rd(join(base, t)).filter((f) => f.endsWith('.mp4')).sort((a, b) => (/-share-/.test(b) ? 1 : 0) - (/-share-/.test(a) ? 1 : 0))[0]; if (v) return join(base, t, v); } return null; };
   const takeFile = (film, take) => { const d = join(STUDIO, 'out', film, take); if (!ex(d)) return null; const v = rd(d).filter((f) => f.endsWith('.mp4')).sort((a, b) => (/-share-/.test(b) ? 1 : 0) - (/-share-/.test(a) ? 1 : 0))[0]; return v ? join(d, v) : null; };
   if (target === 'calibrate') {
     const V = JSON.parse(rf(join(STUDIO, 'taste', 'verdicts.json'), 'utf8')).verdicts, rows = [];
@@ -481,7 +488,8 @@ async function tasteCmd([target], opt) {
     if (rows.length) { wf(join(STUDIO, 'taste', 'calibration.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10), ...c, rows: rows.map(({ film, take, verdict, metrics }) => ({ film, take, verdict, fastRatio: metrics.fastRatio, blankRunS: metrics.blankRunS })) }, null, 2) + '\n'); console.log('wrote taste/calibration.json'); }
     return;
   }
-  const file = target && ex(target) ? target : target ? latest(target) : null;
+  const { judgedVideo } = await import('./studio-engine/lib/pipeline.mjs');   // the newest FINAL share/master, never a draft (audit)
+  const file = target && ex(target) ? target : target ? (judgedVideo(target, join(STUDIO, 'out'))?.file || latest(target)) : null;
   if (!target) throw usage('node studio.mjs taste <video.mp4 | film with out/<film>/takeNN> [--json] · taste calibrate');
   if (!file) throw new Error(`no export found for "${target}": not a file, and studio/out/${target}/takeNN/ holds no .mp4 (exports are local and never in git)`);
   const r = tg.tasteGate(file);
@@ -626,7 +634,8 @@ async function webCmd([sub, name, ...more], opt) {
     wf(join(out, 'REVIEW.md'), reviewNote(name, r)); console.log(`phone review for the owner: ${join(out, 'REVIEW.md')} (send the three strips; ask «تمام ولا تعديل؟»)`);
     process.exitCode = r.lights.some((l) => l.light === 'red') ? 1 : 0; return;
   }
-  if (sub === 'serve') { if (!ex(join(dist, 'index.html'))) W.build(site, dist, { siteDir: dir }); const { serve } = await import('./lib/serve.mjs'); const s = await serve(dist, { cache: 'no-cache' }); console.log(`http://127.0.0.1:${s.port}/index.html  (Ctrl+C to stop)`); return; }
+  if (sub === 'serve') { W.build(site, dist, { siteDir: dir });   // always the current site.json (audit R13j)
+    const { serve } = await import('./lib/serve.mjs'); const s = await serve(dist, { cache: 'no-cache' }); console.log(`http://127.0.0.1:${s.port}/index.html  (Ctrl+C to stop)`); return; }
   throw usage(`node studio.mjs web plan|build|check|serve|edit|reel <site> · web prompts · web prompt <id> · web audit · web system · web styles   (unknown: web ${sub})`);
 }
 

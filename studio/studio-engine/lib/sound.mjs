@@ -7,17 +7,17 @@ import { SR, Bus, mtof, rhodes, pluck, bell, noiseHit, reverb, writeWav, peak, b
 import { riser, impact, softHit, click, uiConfirm, whooshBy, sweep } from '../../lib/sfx.mjs';
 import { timeline, eventsOf } from './events.js';
 
-const CHORDS = { Am: { v: [57, 60, 64, 69], r: 33 }, F: { v: [53, 57, 60, 65], r: 29 }, C: { v: [55, 60, 64, 67], r: 36 }, G: { v: [55, 59, 62, 67], r: 31 },
+export const CHORDS = { Am: { v: [57, 60, 64, 69], r: 33 }, F: { v: [53, 57, 60, 65], r: 29 }, C: { v: [55, 60, 64, 67], r: 36 }, G: { v: [55, 59, 62, 67], r: 31 },
   Dm: { v: [57, 62, 65, 69], r: 38 }, Em: { v: [55, 59, 64, 67], r: 40 }, E: { v: [56, 59, 64, 68], r: 40 }, D: { v: [54, 57, 62, 66], r: 38 }, Bb: { v: [53, 58, 62, 65], r: 34 } };
 // hooks: [8th position, interval above the chord's top-voice octave anchor (midi), length in 8ths] — 'pop332' is film 11's hook
-const HOOKS = {
+export const HOOKS = {
   pop332: { Am: [[0, 76, 1.5], [1.5, 76, 1.5], [3, 79, 1], [4, 81, 1.5], [5.5, 79, 1], [6.5, 76, 1.5]], F: [[0, 77, 1.5], [1.5, 77, 1.5], [3, 76, 1], [4, 72, 2], [6, 74, 2]],
     C: [[0, 76, 1.5], [1.5, 76, 1.5], [3, 79, 1], [4, 84, 1.5], [5.5, 83, 1], [6.5, 79, 1.5]], G: [[0, 79, 1.5], [1.5, 79, 1.5], [3, 81, 1], [4, 83, 2], [6, 86, 1], [7, 83, 1]] },
 };
 // a hook for any chord: arpeggiated 3-3-2 over the chord tones (used when the named hook has no line for that chord)
 const autoHook = (c) => { const v = c.v.map((m) => m + 12); return [[0, v[2], 1.5], [1.5, v[2], 1.5], [3, v[3], 1], [4, v[3] + 2, 1.5], [5.5, v[3], 1], [6.5, v[2], 1.5]]; };
 
-export function renderScore(spec, outDir, { log = console.log, music: musicPCM = null, voice: voicePCM = null } = {}) {
+export function renderScore(spec, outDir, { log = console.log, music: musicPCM = null, voice: voicePCM = null, sounds = [] } = {}) {
   const tl = timeline(spec), BEAT = tl.B, BAR = BEAT * 4, E8 = BEAT / 2, S16 = BEAT / 4, DUR = tl.duration, N = DUR + 2, b = (n) => n * BEAT;
   const mk = () => new Bus(N);
   const drums = mk(), low = mk(), pads = mk(), keys = mk(), arp = mk(), lead = mk(), fx = mk(), kicks = [];
@@ -135,10 +135,17 @@ function saw(bus, t, midis, dur, vel, { cut0 = 3200, cut1 = 700, decay = 0.4, p 
   const send = mk(); pads.mixInto(send, 0.4); keys.mixInto(send, 0.55); arp.mixInto(send, 0.5); lead.mixInto(send, 0.6);
   reverb(send, { room: 0.86, damp: 0.4 }).mixInto(music, 0.75); hp(music, 28);
   if (musicPCM) for (let i = 0; i < Math.min(music.n, musicPCM.n); i++) { music.L[i] += musicPCM.L[i] * 0.9; music.R[i] += musicPCM.R[i] * 0.9; }
+  // Narration level (audit L4): scale the voice so its SPOKEN parts sit at one level whatever the recording gain (target RMS 0.1 ≈ -20 dBFS).
+  if (voicePCM) { let s = 0, n = 0; for (let i = 0; i < voicePCM.n; i += 4) { const v = (Math.abs(voicePCM.L[i]) + Math.abs(voicePCM.R[i])) / 2; if (v > 0.003) { s += v * v; n++; } }
+    const rms = n ? Math.sqrt(s / n) : 0, k = rms > 0 ? Math.min(8, 0.1 / rms) : 1;
+    if (Math.abs(k - 1) > 0.05) { for (let i = 0; i < voicePCM.n; i++) { voicePCM.L[i] *= k; voicePCM.R[i] *= k; } log(`voice level: spoken RMS ${(20 * Math.log10(rms || 1e-9)).toFixed(1)} dBFS → -20 dBFS`); } }
   if (voicePCM) { // narration on top; the music ducks under it (follow the voice envelope, 6 dB)
     let env = 0; const a = Math.exp(-1 / (0.01 * SR)), r = Math.exp(-1 / (0.25 * SR));
     for (let i = 0; i < Math.min(music.n, voicePCM.n); i++) { const v = Math.abs(voicePCM.L[i]) + Math.abs(voicePCM.R[i]); env = v > env ? a * env + (1 - a) * v : r * env + (1 - r) * v; const g = 1 - 0.5 * Math.min(1, env * 8); music.L[i] *= g; music.R[i] *= g; }
   }
+  // recorded sounds (spec.audio.sounds): effects join the SFX stem (sync is checked on it), ambience beds join the music
+  for (const x of sounds) { if (!x.pcm) continue; const bus = x.role === 'ambience' ? music : fx, i0 = Math.round((x.t ?? (x.at ?? 0) * BEAT) * SR), g = x.gain ?? 1;
+    for (let i = 0; i < x.pcm.n && i0 + i < bus.n; i++) { bus.L[i0 + i] += x.pcm.L[i] * g; bus.R[i0 + i] += x.pcm.R[i] * g; } }
   const sfx = mk(); fx.mixInto(sfx, 1);
   for (const bb of [music, sfx]) { for (let i = 0; i < bb.n; i++) { const t = i / SR, g = t >= DUR ? 0 : t > DUR - 0.6 ? Math.cos(((t - (DUR - 0.6)) / 0.6) * Math.PI / 2) : 1; bb.L[i] *= g; bb.R[i] *= g; } bb.n = Math.round(DUR * SR); bb.L = bb.L.subarray(0, bb.n); bb.R = bb.R.subarray(0, bb.n); }
   const mix = new Bus(DUR); music.mixInto(mix, M.mode === 'sfx' && !musicPCM ? 0 : 1); sfx.mixInto(mix, 0.9);
