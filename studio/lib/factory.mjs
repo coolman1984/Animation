@@ -323,7 +323,10 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
       gates.push(gate(`frame ${f} not flat`, st.yhigh - st.ylow > 12, st));
       if (st.ylow < 4) gates.push({ ...gate(`frame ${f} black floor`, true, `10th percentile luma ${st.ylow} (< 4): crushed blacks, check it is wanted`), warn: true });
     }
-    await run('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', join(dir, 'f*.png'), '-vf', `scale=270:-1,tile=${Math.min(6, frames.length)}x${Math.ceil(frames.length / 6)}:padding=6:color=0x111111`, '-frames:v', '1', join(p.out, 'sheet.png')]);
+    // concat list instead of a glob input (ffmpeg globbing is missing on Windows builds)
+    const list = join(dir, 'list.txt');
+    writeFileSync(list, frames.map(f => `file '${join(dir, `f${String(f).padStart(4, '0')}.png`).replace(/\\/g, '/')}'`).join('\n') + '\n');
+    await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', `scale=270:-1,tile=${Math.min(6, frames.length)}x${Math.ceil(frames.length / 6)}:padding=6:color=0x111111`, '-frames:v', '1', join(p.out, 'sheet.png')]);
     const capsInSafe = gate('captions inside the safe zone', true, `captions box x ${SAFE.x.join('–')}, y ≤ ${SAFE.y[1]} by layout (safe.ts)`);
     const ok = gates.every(g => g.ok);
     return report(p, 'stills', { ok, frames, sheet: join(p.out, 'sheet.png'), gates: [capsInSafe, ...gates] });
@@ -348,7 +351,7 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
     const fin = join(p.out, `${p.id}-final.mp4`);
     if (!existsSync(fin)) throw new Error(`no final yet: node studio.mjs factory final ${p.id}`);
     const credFile = ['CREDITS.md', 'CREDITS.json'].map(c => join(p.assets, c)).find(existsSync);
-    const desc = [ep.title, '', ...(ep.facts || []).map(f => `Source: ${f.source}`), '', 'Credits:', ...(credFile ? creditLines(readFileSync(credFile, 'utf8'), pl, ep) : []),
+    const desc = [ep.title, '', ...[...new Set((ep.facts || []).map(f => f.source))].map(u => `Source: ${u}`), '', 'Credits:', ...(credFile ? creditLines(readFileSync(credFile, 'utf8'), pl, ep) : []),
       'Narration: AI voice. Images marked "Illustration" are generated or rendered, not photographs.', ep.factory?.disclaimer || ''].filter(x => x !== undefined).join('\n');
     writeFileSync(join(p.out, 'description.txt'), desc.trim() + '\n');
     const review = [`# Review request — ${ep.title}`, '', `File: ${fin}`, '', 'Please judge (score /10 each, one line why):', '1. Hook in the first 3 s', '2. Picture matches every line (no wrong mechanism)',
