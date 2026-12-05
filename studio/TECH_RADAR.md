@@ -176,6 +176,8 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 ## Emil Kowalski's skills — 2026-11-10
 | Technology | What was learned | Decision | Source |
 |---|---|---|---|
+| yt-dlp 2026.11.23 (Unlicense) | Downloads public videos from YouTube and ~1,800 sites with metadata (licence, channel, duration) | INTEGRATED for study fetch: `setup youtube`, `node studio.mjs fetch` (lib/ytfetch.mjs); the cloud network blocks YouTube | pypi.org/project/yt-dlp |
+| YouTube Data API v3 | videos.insert (resumable), thumbnails.set, captions.insert; OAuth installed-app + PKCE; ~1,600 quota units per upload of 10,000/day default | INTEGRATED: lib/ytupload.mjs, private by default | developers.google.com/youtube/v3 |
 | emilkowalski/skills (MIT, 18 skills, ~55k stars per the owner) | Animation decision order (frequency → purpose → easing → duration), strong custom curves, UI ≤ 300 ms, origin-aware popovers, press feedback, interruptible transitions, choreography, 1:1 gestures with momentum, composite-only performance, phone-native web fixes, worst-case data testing | INTEGRATED: vendored @ 715c180 in `toolkit/emil-skills/`, wrapper skill `emil-skills` for web stages C/D | github.com/emilkowalski/skills |
 
 ## claude-animated-shorts (mromidev) — 2026-12-04

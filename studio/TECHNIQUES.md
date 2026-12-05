@@ -472,3 +472,41 @@ The owner's supplied visual references now guide composition, imagery, type and 
 - **Shared clock:** `timeline()` refuses a film longer than `MAX_SECONDS` (3600) and names `beats`/`bpm`; `critique()` returns the verdict "broken spec" with lint's messages instead of throwing on an unlinted spec.
 - **Web check:** lights carry `items` (every finding); `missing-files` reads `PerformanceResourceTiming.responseStatus`; `names` computes an accessible name (aria-label, labelledby, text, labelled image, title) for links, buttons and fields; overflow inside an `overflow-x: auto|scroll` box is not page overflow.
 - **Contrast helper (scratch, not in the repo):** to move a token the smallest step that passes, scale its RGB toward black (light page) or white (dark page) in 1 % steps until every ground it sits on reaches the target ratio.
+
+## YouTube upload pack — 2026-12-04
+`node studio.mjs youtube <share.mp4> --spec=studio-engine/films/<film>/spec.json --title="…" --fix` → `<video>.youtube/`. Chapters come from
+`"chapter": "<title>"` on the scenes that open one (first at 0:00, ≥ 3, each ≥ 10 s). `--fix` re-masters audio only (`masterAudio`, −14 LUFS,
+ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--format=shorts` (text band [48, 288, 888, 1248]). Guide: `YOUTUBE.md`.
+
+## Cartoon story Short numbers (from `toolkit/claude-animated-shorts`, measured on 20 reference shorts) — 2026-12-04
+- **Script:** voice from frame 1, 3.5–4.1 words/s, no intro/logo/outro; hook = a paradox stated as fact (10–16 words); 3–6 escalation beats;
+  one mystery beat; pivot "You see," + an everyday analogy; ironic payoff in the last 1–2 sentences; the video ends on the last word.
+- **Camera:** ~80 % of frames hold, but no hold is static — push in 0.15–0.35 %/frame, 0.6 %/frame on punch words; moves are smootherstep
+  glides of 18–40 frames peaking ≤ 25 px/frame at 720p; hard cuts only on big jumps; place changes = 6–8 frame dissolve or a followed object;
+  impacts = a shake that flips sign every frame and decays over 7 frames; rolls 4–5°; a foreground prop in ~1/3 of shots.
+- **Depth:** lens blur on ~1/3 of screen time (close-ups 12–14 px, mediums 10–12 at 1080 wide), focus on the eyes; wides sharp; fog colour = horizon colour.
+- **Light/colour:** two-tone shade (cool tint only in shadow), golden hour = low backlight with violet-blue shadows, never brown; day median luma ~.57,
+  no crushed blacks (non-ink p5 ~.23); bloom only on true highlights (threshold 1.0); no film grain (it bloats the file and YouTube smears it).
+- **Ink:** a separate outline pass (depth jumps + normal creases) BEFORE the blur; ~3 px at 1080, near-black; characters keep their own plum
+  outline and are excluded from the world ink.
+- **Sound:** voice unchanged, music +3 dB, SFX −6 dB relative; −14 LUFS, LRA ~2.4 LU (Shorts are heavily compressed).
+- **Look-match loop:** one measurer per topic writes numbers (not adjectives) → one owner per file in sandboxes → merge → a verifier scores 8 areas /10 with frame numbers.
+
+## Arabic narration on a finished picture: section remap — 2026-12-05 (bridge-ar)
+- Write one voice line per picture section; generate the voice; stretch each section to `lead 0.18 s + line + tail 0.32 s` (floor 0.72× the source).
+  The picture reads a fractional source frame (`srcFrame()` in `remap.ts`), so 1.5× is smooth slow motion, not stutter.
+- Remap music and SFX stems with the same map (ffmpeg `atrim` + `atempo` per section, `concat`): beats stay on footfalls and impacts.
+- Offline Arabic male voice: Piper `ar_JO-kareem` (sherpa-onnx < 2), **fully voweled** text, speed 1.1. Arabic runs ~35 % longer than the English line:
+  cut words before you speed the voice up.
+- Captions from the script: strip harakat for display, ≤ 4 words a chunk, break on punctuation, time by letter count inside the line.
+- `@react-three/postprocessing` under Remotion: use 3.0.4 (composer built synchronously); 3.2.x renders blank stills.
+
+## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
+- **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
+- **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.
+- **Lighting follows the story:** warm and bright through hook and escalation; a shift to deep night blue at the pivot ("You see…").
+- **No pure black anywhere** in the picture; day shadows long and blue, sunset shadows purple, never brown.
+- **Idea check:** before writing, make sure the reference channel has not already told the story; check every fact (date, count, depth) first — the "two feet deep" fact became the best joke.
+- **Stills before any render** caught a camera inside a house (3 shots), teal trees and a chain across faces.
+- **Render small, then upscale** cut a 7.5 h render to about 1 h (the author's figure; check the upscaler's look on text and ink first).
+- **Agents:** 7 measurers (colour, ink, light/shadow, textures, characters, depth/framing, motion), 1 audio, 4 rebuilders (camera, world, characters, final look), each on an isolated copy owning its own files, merged file by file.

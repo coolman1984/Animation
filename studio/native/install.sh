@@ -19,7 +19,19 @@ case "${1:-}" in
     hash=02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd
     binary=Godot_v4.5.1-stable_linux.x86_64
     ;;
-  *) echo 'Usage: bash studio/native/install.sh blender|godot' >&2; exit 2 ;;
+  bpy)
+    # Blender as a Python module from PyPI (package registries are reachable where download.blender.org is not).
+    # Same Blender (Cycles, EEVEE, .blend files), no window: run scripts with the printed python.
+    cache="${STUDIO_ENGINE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/animation-engines}"
+    venv="$cache/bpy-5.3.0"
+    if ! "$venv/bin/python" -c 'import bpy' 2>/dev/null; then
+      python3 -m venv "$venv" >&2
+      "$venv/bin/pip" install --quiet --disable-pip-version-check bpy==5.3.0 >&2
+    fi
+    printf '%s\n' "$venv/bin/python"
+    exit 0
+    ;;
+  *) echo 'Usage: bash studio/native/install.sh blender|godot|bpy' >&2; exit 2 ;;
 esac
 
 cache="${STUDIO_ENGINE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/animation-engines}"
@@ -29,7 +41,7 @@ directory="$cache/$hash"
 if [[ ! -x "$directory/$binary" ]]; then
   stage="$(mktemp -d "$cache/.stage.XXXXXXXX")"
   trap 'rm -rf -- "$stage"' EXIT
-  curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 --silent --show-error "$url" -o "$stage/$file"
+  curl --fail --location --retry 2 --connect-timeout 20 --max-time ${STUDIO_DOWNLOAD_MAX_TIME:-300} --silent --show-error "$url" -o "$stage/$file"
   printf '%s  %s\n' "$hash" "$stage/$file" | sha256sum --check --status
   mkdir "$stage/engine"
   if [[ "$1" == blender ]]; then

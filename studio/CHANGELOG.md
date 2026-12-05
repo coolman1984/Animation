@@ -5,6 +5,69 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — First Arabic cartoon Short: "the bridge" (bridge-ar)
+
+Owner order: "make the first cartoon Short about the bridge story, in Arabic, with a man's voice (Edge TTS?)".
+- **Film:** `engines/remotion/src/videos/bridge-ar/` — the upstream bridge picture (MIT) retold with our own Arabic script, an offline Arabic male voice,
+  burned-in Arabic captions (Cairo, inside the Shorts band) and the upstream march/SFX synths; 1080×1920, 30 fps, ~77 s. LEDGER beside it.
+- **Voice:** Edge TTS is blocked here (speech.platform.bing.com; the network change was declined), so Piper `ar_JO-kareem` via sherpa-onnx; **pin `sherpa-onnx<2`**
+  (2.x fails with "phoneme_codepoints is empty"). Fully voweled MSA reads correctly; unvoweled text guesses vowels.
+- **Timing by remap:** `tools/build_audio.py` stretches each picture section to its spoken line (`remap.json`, fractional source frames = smooth slow motion)
+  and remaps the music/SFX stems with `atempo` by the same map, so footfalls stay on the picture.
+- **Fixes to run the template on our pins:** `@react-three/postprocessing` 3.2.x creates its composer in an effect, so Remotion's single `advance()` per frame
+  draws nothing (blank frames); pinned 3.0.4 (+ `postprocessing` 6.39.6 for three 0.186). `render.mjs` gained `REMOTION_STILLS`, `REMOTION_SCALE`,
+  `REMOTION_FRAMES`, `REMOTION_PROPS` and browser error logging.
+- Openverse first: blocked here (api.openverse.org 403) — recorded; the synth fallback applies.
+Evidence: 13 QA stills (one per section), a 60-frame full-size test (2.2 s/frame on the cloud CPU). Delivered: the owner's 15 s cut `BridgeAr15`
+(450 frames, every YouTube pack check PASS after a yuv420p/BT.709 re-encode — Remotion's h264 is yuvj420p/bt470bg by default). The 77 s cut is not rendered yet.
+Not verified: the voice by ear (no speakers in the cloud); the Kenney props (kenney.nl blocked) are missing.
+
+## 2026-12-05 — The animated-shorts video: documented, learned, one tool fixed
+
+Owner order: "get every word, document it and learn from it" for the author's video (YouTube OtbLL6OBNE4). YouTube is blocked in the cloud session and the network change was declined twice, so the owner supplied an Arabic summary; a request also waits for Grok in the Inbox.
+- Kept word for word in `docs/studio/ANIMATED-SHORTS-VIDEO.md` (with a note on two figures the repo does not match: "5,000 images", ~4 vs 3.7 words/s); a copy in Video-Creation `tools/animated-shorts/VIDEO_NOTES.md`.
+- New rules in `TECHNIQUES.md` (original audio track, 30 fps analysis, story-driven light, no pure black, idea/fact check, stills first, render small + upscale, 7/1/4 agent split) and two lessons in `CRAFT.md`.
+- **Fix, `tools/reference_motion.py`:** the video's lesson — a tracker blind to slow push-ins — was true of ours. Synthetic zoom clips: 0.15 %/frame push read as a pan in 22 of 29 pairs, 0.1 %/frame missed in 29 of 29. Thresholds are now per second (`classify()`), slow pushes are labelled "slow creep", and a still frame is a hold, not a pan. After: still → hold 29/29; 0.1 %, 0.15 %, 0.2 %/frame → push 29/29; a 40 px/s pan → pan 27/29. Test in `test/forensics-tools.test.mjs`.
+Not verified: the video itself was not seen or heard here.
+
+## 2026-12-04 — Remotion renders through the guarded path (review fix, PR #51)
+
+Codex review (P1): `engines/remotion/render.mjs` rendered straight, bypassing the render rule (orphan reap, memory headroom, build log). `buildCmd`'s guard is now `guardedRun()` in `studio.mjs`, shared by `build` and the new `node studio.mjs remotion [Comp] [out.mp4]` (refuses below 2 GB headroom, logs to `takes/remotion-<Comp>/build-full.log`); `render.mjs` exits 2 unless started by it. Evidence: direct `node render.mjs` refused; `node studio.mjs remotion Proof` rendered in 15.0 s, exit 0, log written; quick suite green.
+
+## 2026-12-04 — YouTube upload and study fetch
+
+Owner order: "do both" (a YouTube downloader and direct upload to the channel).
+- **Upload:** `lib/ytupload.mjs`, `node studio.mjs youtube login | upload <video>`. YouTube Data API v3 with Node fetch only: PKCE loopback sign-in, refresh token in `~/.config/animation-studio/` (never in a repo), resumable 8 MiB chunks with resume-on-error, thumbnail and caption upload. Private by default; YouTube's limits (title 100, description 5000 bytes, no `<`/`>`, tags 500, scheduled = private) checked before sending, so an unfilled pack placeholder can never go up. `--dry-run` prints the request.
+- **Fetch:** `lib/ytfetch.mjs`, `node studio.mjs fetch <url>`, `setup youtube` (yt-dlp 2026.11.23, Unlicense). Public/unlisted, ≤ 300 s, ≤ 720p, no live, no cookies; `source.json` records the licence and the rule (standard = study only, CC = reuse with attribution). A network block is reported as such.
+- Guide: `YOUTUBE.md` §6 (the owner's one-time Google Cloud steps).
+Evidence: `node --test test/ytupload.test.mjs` 5/5 (fakes, no network); CLI: dry run on a 3 s clip, the placeholder refusal, login without a client file. yt-dlp installed here; the cloud network blocks youtube.com (proxy 403), so no real fetch ran.
+Not verified: a real sign-in and upload (needs the owner's Google Cloud client), a real fetch.
+
+## 2026-12-04 — Blender and Godot running in the cloud session
+
+Owner order: "we need Blender and Godot". Godot 4.5.1 installed with `native/install.sh godot` (hash checked); `native/preview.sh godot` wrote the 2 s preview video. The proxy refuses download.blender.org, so `install.sh bpy` installs Blender 5.3.0 as a Python module from PyPI (cached venv) and `preview.sh blender` runs the same script with `STUDIO_BLENDER_PY`: scene.blend + Cycles PNG in ~3 s. Fixed the demo: its teal was viewport-only and Cycles rendered grey; the Principled BSDF now carries the colour. `install.sh` download time is `STUDIO_DOWNLOAD_MAX_TIME` (default 300 s).
+Not verified: the Blender app 4.5.15 download (host blocked here), a Blender scene used in a film, GPU rendering.
+
+## 2026-12-04 — three.js and Remotion installed
+
+Owner order: "install both". `node studio.mjs setup gpu` → three 0.186.1 + pixi.js 8.22.0 in `vendor/` (caps: three ready, pixi ready). Remotion 4.0.548 as an isolated project `engines/remotion/` (exact pins, own README, `render.mjs` using the machine's Chromium so nothing is downloaded); capability `remotion` LEARN → EXPERIMENTAL.
+Evidence: `node render.mjs` rendered `Proof` (three.js cube, 1080×1920, 30 fps, 3.0 s, H.264) in 14.2 s; three frames looked at. Not verified: the claude-animated-shorts bridge source inside Remotion (needs @react-three/postprocessing), Windows Chrome path. Licence: Remotion needs a company licence above 3 people.
+
+## 2026-12-04 — claude-animated-shorts: one copy, lessons and Video-Creation copy
+
+The same upstream was vendored twice the same day (this branch as `toolkit/claude-animated-shorts`, main as `toolkit/claude-animated-shorts`, entry below). Merged onto main's copy: the duplicate folder, skill and manifest row were removed and every link points at `claude-animated-shorts`. Kept from this branch: the numbers in `TECHNIQUES.md` (script formula, camera, depth, light, ink, sound), the measure-then-match lesson in `CRAFT.md`, `YOUTUBE.md` §2b, and a copy for the Video-Creation repo (`tools/animated-shorts/`). The wrapper skill now notes that Remotion is installed in `engines/remotion/`.
+
+## 2026-12-04 — YouTube layer: Shorts format, upload pack, retention guide
+
+Owner order: "videos and Shorts on YouTube made as code in the browser, turned into professional uploads, at the level of the big channels".
+The studio's vertical delivery was built for Meta Reels; nothing modelled YouTube.
+
+- **`shorts` format (Studio Engine):** 1080×1920 with the text band [48, 288, 888, 1248] (right-side buttons, bottom channel/caption row; strictest third-party measurement, verify in the app). `--format=shorts`; a spec's `reel: {}` overrides apply first, then `shorts: {}` (`spec.mjs` `INHERITS`); `only: "reel"` elements stay in. The player now takes the safe box from the named format, not the first one with the same size; the critic treats `shorts` as portrait. `studio.mjs` placements: `shorts` added, the `reels` note no longer claims YouTube.
+- **`node studio.mjs youtube <video>` (`lib/youtube.mjs`):** measured upload checks (H.264, yuv420p, BT.709, AAC, fps, loudness −14±1 LUFS / ≤ −1 dBTP), Short or video (vertical/square ≤ 180 s), YouTube chapter rules on chapters from the spec (`"chapter"` on a scene) or a `0:00 Title` file, `chapters.txt`, a `description.txt` skeleton (no invented copy), three thumbnail candidate frames, captions copied, and `--fix`: a loudness-corrected copy with the picture stream copied.
+- **`YOUTUBE.md`:** the two shapes, retention craft for code-made films, the production path and sourced platform facts.
+
+Evidence: `node --test test/youtube.test.mjs` 5/5 (one encodes a real 2 s clip and fixes its loudness to −14 LUFS); CLI run on a 40 s landscape test clip: 3 valid chapters, fixed copy −14 LUFS. `aixhr --format=shorts --stage=stills`: the text gate refused the reel layout (CTA pill, host names, comparison cards under the Shorts UI) — the format works and a reel is not automatically a Short. `npm test`: 189 tests, 170 pass, 0 fail, 19 skipped.
+Not verified: a Short rendered final and posted; the real YouTube app overlay; YouTube's own loudness behaviour; Arabic captions upload.
 ## 2026-12-05 — Arabic code-driven studio guide (docs only)
 
 Owner order: put the Arabic guide on the Animation repo. Added [`docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md`](../docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text kept; Markdown headings, lists and code spans only), and linked it from the root handbook and `docs/studio/PROJECTS.md`. Documentation only; no studio code or pipeline changes. Not verified: none of the guide's proposed tools were installed or run in this change.

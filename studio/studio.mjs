@@ -12,7 +12,8 @@ import { loadRegistry, detect, route, STUDIO } from './lib/capabilities.mjs';
 import { PYTHON, WINDOWS, isMain, memoryBudget } from './lib/platform.mjs';
 
 const PLACEMENTS = {
-  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels, YouTube Shorts (commonly published Meta safe band)' },
+  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels (commonly published Meta safe band)' },
+  shorts: { w: 1080, h: 1920, safe: [48, 288, 888, 1248], note: 'YouTube Shorts (right-side buttons; strictest published third-party band, check in the app)' },
   youtube: { w: 1920, h: 1080, safe: [96, 54, 1824, 1026], note: 'normal YouTube video (5 % margins)', share: false }, // YouTube re-encodes uploads: deliver the master
   feed: { w: 1080, h: 1350, safe: [54, 68, 1026, 1282], note: 'Facebook/Instagram portrait feed (5 % margins)' },
   square: { w: 1080, h: 1080, safe: [54, 54, 1026, 1026], note: 'square post (5 % margins)' },
@@ -29,7 +30,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers) or show links (core, pro)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, youtube) or show links (core, pro)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -48,8 +49,12 @@ export const HELP = [
   ]],
   ['Render, watch and judge', [
     ['build <film> [--profile=draft|review|final] [--range=a:b] [--only=…]', 'the safe way to render: reaps orphans, sizes workers to memory, resumes, logs to takes/<film>/build-full.log'],
+    ['remotion [Composition] [out.mp4]', 'render a Remotion composition (studio/engines/remotion) through the guarded render path: orphan reap, memory check, build log'],
     ['review <film | out/<film>/takeNN> [--port=8765] [--no-open]', 'playback review: frame steps, A/B, timed notes, hash-bound approval'],
     ['triage <video.mp4> [--format=reel] [--brand=brand.json | --palette=#hex,#hex] [--ask="q1|q2"]', 'code checks every frame; the critic opens only the flagged ones'],
+    ['youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]', 'YouTube pack: upload-format, loudness, Shorts/chapter checks, description + chapters, thumbnail candidates (lib/youtube.mjs)'],
+    ['youtube login  ·  youtube upload <video.mp4> --title=… [--privacy=private] [--publish-at=ISO] [--thumbnail=img] [--dry-run]', 'upload to the owner\'s channel (YouTube Data API, private by default; lib/ytupload.mjs, YOUTUBE.md §6)'],
+    ['fetch <youtube-or-video-url> [--out=dir] [--max-seconds=300] [--height=720]', 'download a public video for STUDY only (yt-dlp; takes/fetch/<id>/ + source.json with its licence; lib/ytfetch.mjs)'],
     ['taste <video.mp4 | film> [--json]  ·  taste calibrate', 'the owner-calibrated taste gate on a finished export'],
     ['color check|scopes|range', 'export colour accuracy (ΔE), scopes for one frame, legal range'],
   ]],
@@ -273,16 +278,22 @@ async function buildCmd(args) {
   const film = args.find((a) => !a.startsWith('--'));
   if (!film) throw usage('node studio.mjs build <film> [--profile=draft|review|final] [--range=a:b] [--only=…] [--workers=n]');
   if (!existsSync(join(STUDIO, film, 'config.mjs'))) throw new Error(`no film "${film}" (studio/${film}/config.mjs is missing). Hand-built films: node studio.mjs new ${film} …; Studio Engine films render with: node studio-engine/run.mjs <film>`);
+  await guardedRun(film, process.execPath, ['make.mjs', ...args], STUDIO, `node make.mjs ${args.join(' ')}`);
+}
+// The render rule (AGENTS.md) for every engine: reap browsers left by crashes, print memory headroom, refuse when it is too low,
+// tee everything to takes/<label>/build-full.log, reap again after a failure.
+async function guardedRun(label, cmd, cmdArgs, cwd, title, { env = process.env, minHeadroomGB = 0 } = {}) {
   const { reap } = await import('./lib/procs.mjs');
   const { createWriteStream, mkdirSync: mk } = await import('node:fs');
   const { spawn } = await import('node:child_process');
   reap({ log: console.log });
   const mb = memoryBudget();
   console.log(`memory headroom ${mb.headroomGB} GB${mb.commitFreeGB !== null ? ` (commit free ${mb.commitFreeGB} GB, page file ${mb.pagefileMB} MB ${mb.pagefileAuto ? 'system-managed' : 'FIXED'})` : ''}`);
-  mk(join(STUDIO, 'takes', film), { recursive: true });
-  const logPath = join(STUDIO, 'takes', film, 'build-full.log'), out = createWriteStream(logPath);
-  out.write(`${new Date().toISOString()} node make.mjs ${args.join(' ')}\n`);
-  const child = spawn(process.execPath, ['make.mjs', ...args], { cwd: STUDIO, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (mb.headroomGB < minHeadroomGB) throw new Error(`only ${mb.headroomGB} GB of memory headroom; this render needs ${minHeadroomGB} GB. Close other programs (or a running render) and try again.`);
+  mk(join(STUDIO, 'takes', label), { recursive: true });
+  const logPath = join(STUDIO, 'takes', label, 'build-full.log'), out = createWriteStream(logPath);
+  out.write(`${new Date().toISOString()} ${title}\n`);
+  const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
   const tee = (chunk) => { process.stdout.write(chunk); out.write(chunk); };
   child.stdout.on('data', tee); child.stderr.on('data', tee);
   const code = await new Promise((res) => child.on('close', (c, sig) => res(c ?? `signal ${sig}`)));
@@ -291,6 +302,15 @@ async function buildCmd(args) {
   if (code !== 0) { reap({ log: console.log }); console.log('the run failed: fix the cause and run the same build again; finished slices are reused (resume)'); }
   process.exitCode = code === 0 ? 0 : 1;
 }
+// Remotion (engines/remotion, isolated): only through the guarded path. One tab, the machine's Chromium.
+async function remotionCmd([comp = 'Proof', outFile], opt) {
+  const dir = join(STUDIO, 'engines', 'remotion');
+  if (!existsSync(join(dir, 'node_modules', 'remotion'))) throw new Error('Remotion is not installed: cd studio/engines/remotion && npm install (licence: studio/engines/remotion/README.md)');
+  if (!/^[A-Za-z][\w-]*$/.test(comp)) throw usage('composition ids are letters, digits, - and _');
+  const out = outFile || join('out', `${comp}.mp4`);
+  await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
+}
+
 async function reviewCmd(target, opt) {
   const { readdirSync, statSync } = await import('node:fs');
   const { dirname, basename, resolve } = await import('node:path');
@@ -407,6 +427,32 @@ async function triageCmd([video], opt) {
   console.log(`text: ${r.text}`);
   for (const m of r.moments) console.log(`FLAG  ${pad(m.t.toFixed(2) + ' s', 9)} ${pad(m.kind, 11)} ${m.why}`);
   console.log(`${r.sampled} frames measured → the critic opens ${r.opened}${r.flagged > r.opened ? ` (of ${r.flagged} flagged; worst first)` : ''}. Brief: ${join(r.out, 'CRITIC.md')}`);
+  process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
+}
+
+// YouTube pack (lib/youtube.mjs): measured upload checks + the text files an upload needs. --fix writes a loudness-corrected copy.
+async function youtubeCmd([video, file], opt) {
+  if (video === 'login') {
+    const { login } = await import('./lib/ytupload.mjs');
+    const opener = (url) => { if (WINDOWS) spawnSync('cmd', ['/c', 'start', '', url.replace(/&/g, '^&')]); else if (process.platform === 'darwin') spawnSync('open', [url]); };
+    console.log(`signed in; token saved at ${await login({ open: opener })}`); return;
+  }
+  if (video === 'upload') {
+    if (!file) throw usage('node studio.mjs youtube upload <video.mp4> --title="…" [--privacy=private|unlisted|public] [--publish-at=ISO] [--description=file] [--tags=a,b] [--lang=ar] [--category=1] [--thumbnail=img] [--captions=file.srt] [--kids] [--synthetic] [--dry-run]');
+    const { upload } = await import('./lib/ytupload.mjs');
+    const r = await upload(file, opt);
+    if (r.dryRun) { console.log(JSON.stringify({ video: r.video, resource: r.resource, thumbnail: r.thumbnail, captions: r.captions, description: r.descFile }, null, 2)); console.log('dry run: nothing was sent'); return; }
+    console.log(`uploaded: ${r.url} (${r.privacy})`); for (const n of r.notes) console.log(`note: ${n}`); return;
+  }
+  if (!video) throw usage('node studio.mjs youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]');
+  if (!existsSync(video)) throw new Error(`no such file: ${video}`);
+  for (const k of ['spec', 'chapters']) if (opt[k] && !existsSync(opt[k])) throw new Error(`no such file: ${opt[k]}`);
+  const { youtubePack } = await import('./lib/youtube.mjs');
+  const r = await youtubePack(video, { spec: opt.spec ? JSON.parse(readFileSync(opt.spec, 'utf8')) : null, chaptersText: opt.chapters ? readFileSync(opt.chapters, 'utf8') : null,
+    title: typeof opt.title === 'string' ? opt.title : '', out: typeof opt.out === 'string' ? opt.out : undefined, fix: !!opt.fix });
+  if (opt.json) { console.log(JSON.stringify(r, null, 2)); return; }
+  for (const c of r.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${pad(c.id, 10)} ${c.value} (want ${c.want})`);
+  console.log(`pack: ${r.out}`);
   process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
 }
 
@@ -607,6 +653,16 @@ export const COMMANDS = {
   agents: (a) => agentsCmd(flags(a)),
   toolkit: (a) => toolkitCmd(pos(a), flags(a)),
   triage: (a) => triageCmd(pos(a), flags(a)),
+  youtube: (a) => youtubeCmd(pos(a), flags(a)),
+  remotion: (a) => remotionCmd(pos(a), flags(a)),
+  fetch: async (a) => {
+    const [url] = pos(a), opt = flags(a);
+    if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');
+    for (const k of ['max-seconds', 'height']) if (opt[k] !== undefined && !(Number.isInteger(+opt[k]) && +opt[k] > 0)) throw usage(`--${k} must be a positive whole number`);
+    const { fetchReference } = await import('./lib/ytfetch.mjs');
+    const r = fetchReference(url, { out: typeof opt.out === 'string' ? opt.out : undefined, maxSeconds: opt['max-seconds'] ? +opt['max-seconds'] : undefined, height: opt.height ? +opt.height : undefined });
+    console.log(`${r.file}\n${r.info.title} — ${r.info.channel}\nlicence: ${r.info.licence}\nrule: ${r.info.rule}\nnext: node reference.mjs analyze ${r.file}`);
+  },
   taste: (a) => tasteCmd(pos(a), flags(a)),
   styles: async (a) => { const st = await import('./lib/styles.mjs'), o = flags(a), slug = pos(a)[0]; if (slug) console.log(st.readStyle(slug)); else for (const s of st.listStyles({ library: o.library })) console.log(s.library === 'lemo' ? `${pad(s.slug, 30)}${s.essence}` : `${pad(s.slug, 17)}${pad(s.route, 9)}${pad(s.from.join(', '), 34)}${s.bestFor}`); },
   web: (a) => webCmd(pos(a), flags(a)),
