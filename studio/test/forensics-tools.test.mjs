@@ -47,3 +47,11 @@ test('audio deep: tempo, key, chord changes and the kick pattern of a known trac
     assert.ok(r.sections.some(s => Math.abs(s.start - TRACK.drop) < 0.2), 'a section starts at the drop');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// 2026-12-04: a slow creeping push-in (0.1-0.35 % scale per frame) was read as a pan or missed by a per-pair 0.7 % test.
+test('reference motion: thresholds are per second, so a slow push-in is a push and a still frame is a hold', () => {
+  const code = 'import sys,json; sys.path.insert(0,"tools"); from reference_motion import classify; dt=1/6; print(json.dumps([classify(1.001**5,0,0,dt), classify(1.0035**5,0,0,dt), classify(1/1.002**5,0,0,dt), classify(1.0,0,0.0001,dt), classify(1.0,0,0.01,dt), classify(1.0,0.01,0,dt)]))';
+  const r = JSON.parse(execFileSync(PYTHON, ['-c', code], { cwd: ROOT, encoding: 'utf8' }));
+  assert.match(r[0], /push.*slow creep/); assert.match(r[1], /push/); assert.match(r[2], /pull/);
+  assert.match(r[3], /hold/); assert.match(r[4], /pan/); assert.match(r[5], /rotation/);
+});

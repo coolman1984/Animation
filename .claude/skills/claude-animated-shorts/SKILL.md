@@ -19,4 +19,5 @@ Studio adaptations:
 - **House method wins on taste:** music, logos, honesty and the owner's rules (`QUALITY_PLAYBOOK.md` §0). Upstream's "no captions", "English only" and "one steady voice"
   were that author's rules, not ours; our owner's request decides.
 - **Hand-painted look instead?** Use `story.mjs` (SKILLS.md). This skill is for the 3D-cartoon look only.
+- The author's video, as the owner summarised it (Arabic, word for word): `docs/studio/ANIMATED-SHORTS-VIDEO.md`; its extra rules in `studio/TECHNIQUES.md` (2026-12-05).
 - Record the pieces you used in the film's LEDGER (file names from `templates/`).

@@ -491,3 +491,13 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
   outline and are excluded from the world ink.
 - **Sound:** voice unchanged, music +3 dB, SFX −6 dB relative; −14 LUFS, LRA ~2.4 LU (Shorts are heavily compressed).
 - **Look-match loop:** one measurer per topic writes numbers (not adjectives) → one owner per file in sandboxes → merge → a verifier scores 8 areas /10 with frame numbers.
+
+## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
+- **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
+- **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.
+- **Lighting follows the story:** warm and bright through hook and escalation; a shift to deep night blue at the pivot ("You see…").
+- **No pure black anywhere** in the picture; day shadows long and blue, sunset shadows purple, never brown.
+- **Idea check:** before writing, make sure the reference channel has not already told the story; check every fact (date, count, depth) first — the "two feet deep" fact became the best joke.
+- **Stills before any render** caught a camera inside a house (3 shots), teal trees and a chain across faces.
+- **Render small, then upscale** cut a 7.5 h render to about 1 h (the author's figure; check the upscaler's look on text and ink first).
+- **Agents:** 7 measurers (colour, ink, light/shadow, textures, characters, depth/framing, motion), 1 audio, 4 rebuilders (camera, world, characters, final look), each on an isolated copy owning its own files, merged file by file.

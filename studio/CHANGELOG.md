@@ -5,6 +5,14 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — The animated-shorts video: documented, learned, one tool fixed
+
+Owner order: "get every word, document it and learn from it" for the author's video (YouTube OtbLL6OBNE4). YouTube is blocked in the cloud session and the network change was declined twice, so the owner supplied an Arabic summary; a request also waits for Grok in the Inbox.
+- Kept word for word in `docs/studio/ANIMATED-SHORTS-VIDEO.md` (with a note on two figures the repo does not match: "5,000 images", ~4 vs 3.7 words/s); a copy in Video-Creation `tools/animated-shorts/VIDEO_NOTES.md`.
+- New rules in `TECHNIQUES.md` (original audio track, 30 fps analysis, story-driven light, no pure black, idea/fact check, stills first, render small + upscale, 7/1/4 agent split) and two lessons in `CRAFT.md`.
+- **Fix, `tools/reference_motion.py`:** the video's lesson — a tracker blind to slow push-ins — was true of ours. Synthetic zoom clips: 0.15 %/frame push read as a pan in 22 of 29 pairs, 0.1 %/frame missed in 29 of 29. Thresholds are now per second (`classify()`), slow pushes are labelled "slow creep", and a still frame is a hold, not a pan. After: still → hold 29/29; 0.1 %, 0.15 %, 0.2 %/frame → push 29/29; a 40 px/s pan → pan 27/29. Test in `test/forensics-tools.test.mjs`.
+Not verified: the video itself was not seen or heard here.
+
 ## 2026-12-04 — Remotion renders through the guarded path (review fix, PR #51)
 
 Codex review (P1): `engines/remotion/render.mjs` rendered straight, bypassing the render rule (orphan reap, memory headroom, build log). `buildCmd`'s guard is now `guardedRun()` in `studio.mjs`, shared by `build` and the new `node studio.mjs remotion [Comp] [out.mp4]` (refuses below 2 GB headroom, logs to `takes/remotion-<Comp>/build-full.log`); `render.mjs` exits 2 unless started by it. Evidence: direct `node render.mjs` refused; `node studio.mjs remotion Proof` rendered in 15.0 s, exit 0, log written; quick suite green.

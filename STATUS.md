@@ -1,8 +1,10 @@
 # Studio status and session handoff
 
-Updated: 2026-12-04.
+Updated: 2026-12-05.
 
-**Current scope: DONE — YouTube upload + study fetch (owner 2026-12-04: "do both").** `node studio.mjs youtube login | upload <video>` (private by default, limits checked, thumbnail + captions) and `node studio.mjs fetch <url>` (yt-dlp, study only, licence recorded). Verified with fakes and a dry run; not verified: a real upload (needs the owner's Google Cloud client, YOUTUBE.md §6) and a real fetch (YouTube is blocked in the cloud session). Details: `studio/CHANGELOG.md` 2026-12-04.
+**Current scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.
+
+**Previous scope: DONE — YouTube upload + study fetch (owner 2026-12-04: "do both").** `node studio.mjs youtube login | upload <video>` (private by default, limits checked, thumbnail + captions) and `node studio.mjs fetch <url>` (yt-dlp, study only, licence recorded). Verified with fakes and a dry run; not verified: a real upload (needs the owner's Google Cloud client, YOUTUBE.md §6) and a real fetch (YouTube is blocked in the cloud session). Details: `studio/CHANGELOG.md` 2026-12-04.
 
 **Previous scope: DONE — Blender and Godot running (owner 2026-12-04).** Godot 4.5.1 (preview video made); Blender 5.3.0 as a Python module (`native/install.sh bpy`; the Blender download site is blocked here), demo .blend + Cycles render made; demo colour bug fixed. Details: `studio/CHANGELOG.md` 2026-12-04.
 
