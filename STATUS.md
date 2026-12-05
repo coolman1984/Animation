@@ -331,6 +331,8 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
 
+**Scope DONE — Hype montage + Blender test shot (owner 2026-12-05).** `node studio.mjs fx montage` (`lib/montage.mjs`, Remotion `Montage`, FX.md §3b); the owner's gameplay clip cut to `takes/fx/hype/hype-montage.mp4` on Grok's CC0 trap track. Blender: `episodes/sugar-heart/blender/vessel_s04.py`, one test still approved-pending; the full 4K render waits for the owner's OK and a GPU. The outside cinema method was studied only; none of its text is in this repo.
+
 **Scope DONE — Resolve + After Effects tools and sugar-heart v3 (owner 2026-12-05).** `studio/FX.md` §2b–c; `fx/resolve.tsx`, `fx/aftereffects.tsx`, `fx/keys.ts`, `fx/picture.tsx`; sugar-heart re-cut on Grok's HQ pack (`takes/sugar-heart/factory/sugar-heart-final.mp4`, delivered to Inbox `shared/2026-12-05-sugar-heart/final/`).
 
 **Scope DONE — FX library (owner 2026-12-05: "CapCut-level transitions, type, light, smoke, filters, beat animation in code, in the production line").** `studio/FX.md`; engine `factory/fx/`, `lib/fxmap.mjs`, `lib/fxedit.mjs`, `lib/luts.mjs`, `node studio.mjs fx …`; applied to the owner's Trance Plus promo (`takes/fx/trance/trance-fx.mp4`); tests `test/fx.test.mjs` 5/5.

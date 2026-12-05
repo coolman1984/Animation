@@ -136,3 +136,30 @@ test('factory gates: unknown filters / grade wheels / pulse without bpm are refu
   let peak = 0; for (const ch of [bus.L, bus.R].filter(Boolean)) for (const v of ch) peak = Math.max(peak, Math.abs(v));
   assert.ok(peak > 0.05, 'synths write into the bus');
 });
+
+// Montage (FX.md §3b): hook → build → the action on the music's drop, speed ramps that keep the clock, a lone stray hit ignored.
+import { planMontage, actionOf, velocity as vel } from '../lib/montage.mjs';
+test('montage: hook is the densest action, the drop lands on the music drop, ramps keep the clock, deterministic', () => {
+  const n = 600, kicks = [];
+  for (let f = 300; f <= 540; f += 12) kicks.push({ f, s: f === 420 ? 3 : f >= 444 && f <= 468 ? 2 : 1 });
+  kicks.push({ f: 590, s: 1 });   // a lone sound after the action (a menu click): not action
+  const zeros = (k) => Array(k).fill(0), env = zeros(n); for (const k of kicks) env[k.f] = 1;
+  const src = { fps: FPS, frames: n, kicks, kick: env, bands: { low: zeros(n), mid: zeros(n), high: zeros(n) } };
+  const m = 1800, mk = Array.from({ length: m / 10 }, (_, i) => ({ f: i * 10, s: 1 }));
+  const mus = { fps: FPS, frames: m, duration: 60, bpm: 180, period: 1 / 3, kicks: mk, kick: zeros(m), drops: [900], sections: [], bands: { low: zeros(m), mid: zeros(m), high: zeros(m) } };
+  const { a, b } = actionOf(src); assert.equal(a, 300 - 3, "the drop lands on the first hit"); assert.equal(b, 540 + 27, 'the lone hit at 590 does not stretch the action');
+  const s = planMontage(src, mus, {});
+  assert.equal(s.srcOf.length, s.total); assert.equal(s.beat.kick.length, s.total);
+  assert.ok(s.hook.from >= 420 - s.hook.frames && s.hook.from <= 468, `hook at ${s.hook.from} misses the dense part`);
+  assert.equal(Math.round(s.music_start * FPS) + s.drop, 900, 'music drop on the edit drop');
+  assert.ok(s.ramps.length >= 1 && s.ramps.length <= 3);
+  s.ramps.forEach((r, i) => { if (i) assert.ok(r.at - s.ramps[i - 1].at >= 1.6 * FPS); });
+  for (let f = s.drop; f < s.drop + (b - a); f++) {
+    if (s.ramps.some(r => Math.abs(f - r.at) <= r.h)) continue;
+    assert.equal(s.srcOf[f], a + f - s.drop, `frame ${f} off the clock`);
+  }
+  for (let f = 1; f < s.total; f++) if (f !== s.hook.frames && f !== s.drop) assert.ok(s.srcOf[f] >= s.srcOf[f - 1], `time runs backwards at ${f}`);
+  assert.equal(vel(100, 100, 14) , 100, 'a ramp passes its centre on the clock');
+  assert.deepEqual(planMontage(src, mus, {}), s);
+  assert.throws(() => actionOf({ ...src, kicks: [{ f: 10, s: 1 }, { f: 400, s: 1 }] }), /no action/);
+});

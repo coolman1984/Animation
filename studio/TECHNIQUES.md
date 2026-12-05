@@ -618,3 +618,18 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - **Crowd silhouettes.** Thousands of people in one `InstancedMesh`; arms rotate about shoulder pivots for vertices with |x| > 0.215 and y < 1.47 (no skeleton); rim light from the stage colours; multiply by `smoothstep(3.5, 14, distance)` so heads near the lens read as black silhouettes, like real concert footage.
 - **Titles inside the recording.** Draw logo, lower third and the drop word with Canvas 2D (correct Arabic shaping) into textures the final pass composites; size the word box by its own aspect (`vec2(h·texAspect/screenAspect, h)`), never stretched to the screen.
 - **Colours for coloured light:** keep palette colours in display values for emissive beams under ACES; converting orange to linear turns it red.
+
+## Real 3D shot in Blender from one script, headless (2026-12-05)
+- **Build:** one Python file builds the whole shot: geometry from formulas, materials as node graphs, seeded placement, keyframes and camera. Runs with `python -I script.py -- key=value …` on the `bpy` wheel.
+- **Denoiser:** the Ubuntu `blender` package is built without OpenImageDenoise. The `bpy` 4.2 wheel (Python 3.11) has it.
+- **Order:** a 25 % still to check composition, then a 50 % still to check look, then show it. Never start the frames before the still is approved.
+- **Never a black void:** a warm light far down the space gives depth, plus thin low-density haze, a cool key from camera-left and focus on an empty at the subject.
+- **Correct shapes, built from formulas:** red cells use the biconcave (Evans–Fung) profile, revolved; a glucose ring has 5 carbons + 1 oxygen.
+- **Textures on long or bent objects:** use Object coordinates; Generated coordinates stretch along the long axis.
+- **Budget on this container:** 1080×1920 at 32 samples took 4 m 41 s a frame on 4 CPU cores. A 150-frame 4K clip belongs on the owner's GPU.
+
+## Hype montage of action footage (2026-12-05)
+- **Order:** hook (densest 1.3 s) → sped-up build (×1.5) → the first hit on the music's drop → ramps on the 2–3 biggest hits → freeze + comment-bait question.
+- **Ramps keep the clock:** `velocity` keeps both ends of every ramp on the original timeline, so the game's own sound stays in sync outside the ramps. Mute it inside them and lay a whoosh + impact.
+- **Vertical from 16:9:** blurred footage behind, a square band in the middle (2.3× upscale), beat-lit accent edges, titles above the band.
+

@@ -9,6 +9,7 @@ import { FxShowcase, FX_SHOWCASE_LENGTH } from './factory/fx/FxShowcase';
 import { Factory, calculateFactoryMetadata } from './factory/Factory';
 import { FxCatalog, FX_CATALOG_TOTAL } from './factory/fx/FxCatalog';
 import { FxEdit, calculateFxEditMetadata } from './factory/fx/FxEdit';
+import { Montage, calculateMontageMetadata } from './factory/fx/Montage';
 
 // Proof: a lit, ink-dark cube (1080×1920, 30 fps, 3 s). BridgeAr: the Arabic bridge short (upstream picture + our voice/captions).
 export const Root: React.FC = () => (
@@ -23,6 +24,8 @@ export const Root: React.FC = () => (
     {/* THE FX library (FX.md): the catalog is its quality gate; FxEdit applies it to an existing video (props { name }). */}
     <Composition id="FxCatalog" component={FxCatalog} durationInFrames={FX_CATALOG_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="FxEdit" component={FxEdit} defaultProps={{ name: 'trance' }} calculateMetadata={calculateFxEditMetadata} durationInFrames={30} fps={30} width={1080} height={1350} />
+    {/* Montage: hype edit of action footage on real music (lib/montage.mjs writes public/fx/<name>/montage.json; props { name }). */}
+    <Composition id="Montage" component={Montage} defaultProps={{ name: 'hype' }} calculateMetadata={calculateMontageMetadata} durationInFrames={30} fps={30} width={1080} height={1920} />
     <Composition id="SugarHeart" component={SugarHeart} durationInFrames={SUGAR_TOTAL} fps={30} width={1080} height={1920} />
   </>
 );
