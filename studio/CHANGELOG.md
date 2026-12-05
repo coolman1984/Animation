@@ -5,6 +5,10 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — Arabic code-driven studio guide (docs only)
+
+Owner order: put the Arabic guide on the Animation repo. Added [`docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md`](../docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text kept; Markdown headings, lists and code spans only), and linked it from the root handbook and `docs/studio/PROJECTS.md`. Documentation only; no studio code or pipeline changes. Not verified: none of the guide's proposed tools were installed or run in this change.
+
 ## 2026-12-04 — claude-animated-shorts vendored (DONE)
 Owner order (a YouTube video, "get this tool and put it on the Animation repo"): Mr omi's free Claude skill, MIT, from the video description.
 - **Vendored** into `studio/toolkit/claude-animated-shorts/` @ e3b817b (SKILL.md, README, STYLE_BIBLE, 7 reports, `templates/` source, LICENSE): wrapper skill
