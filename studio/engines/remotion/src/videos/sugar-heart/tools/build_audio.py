@@ -5,8 +5,8 @@
 import sys, os, json, numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE)
 model, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-FPS, SR, TOTAL = 30, 48000, 30.0
-SID, SPEED, LEAD, GAP = 6, 1.0, 0.35, 0.32          # am_michael: calm adult male
+FPS, SR, TOTAL = 30, 48000, 30.0                   # TOTAL is cut to the voice + 1.3 s below (end card short)
+SID, SPEED, LEAD, GAP = 6, 0.92, 0.35, 0.6           # am_michael: calm adult male
 import sherpa_onnx
 tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
     model=f'{model}/model.onnx', voices=f'{model}/voices.bin', tokens=f'{model}/tokens.txt', data_dir=f'{model}/espeak-ng-data'), num_threads=4)))
@@ -19,13 +19,14 @@ for l in lines:
 N = int(TOTAL * SR); voice = np.zeros(N, np.float32); starts, t = [], LEAD
 for x in clips: starts.append(t); voice[int(t * SR): int(t * SR) + len(x)] += x; t += len(x) / SR + GAP
 assert t - GAP < TOTAL - 0.8, f'voice runs {t:.2f} s'
+TOTAL = min(TOTAL, np.ceil((t - GAP + 1.8) * FPS) / FPS); N = int(TOTAL * SR); voice = voice[:N]
 # scene starts: each scene begins 0.25 s before its line (the picture leads the word); scene 1 at 0
 scenes = [0] + [int(round((s - 0.25) * FPS)) for s in starts[1:]]
 ends = [int(round((s + len(c) / SR) * FPS)) for s, c in zip(starts, clips)]
 # heartbeat: 66 bpm, tightens (stress) through scenes 2-4, steadies again on the good news
 def bpm(tt):
     if tt < scenes[1] / FPS: return 66
-    if tt < scenes[4] / FPS: return 66 + 16 * min(1, (tt - scenes[1] / FPS) / ((scenes[4] - scenes[1]) / FPS))
+    if tt < scenes[3] / FPS: return 66 + 12 * min(1, (tt - scenes[1] / FPS) / ((scenes[3] - scenes[1]) / FPS))
     return 64
 beats, tt = [], 0.12
 while tt < TOTAL - 0.2: beats.append(round(tt, 3)); tt += 60 / bpm(tt)
@@ -80,21 +81,14 @@ def cut_peak(x, pre, post):                       # one event cut around the lou
 if os.path.isdir(REAL):
     sfx[:] = 0; mus[:] = 0                         # the synth layers above become the fallback only
     hb = cut_peak(load('heartbeat-stethoscope.mp3'), 0.12, 0.55)
-    for b in beats: add(sfx, 0.95 * hb, b - 0.12)  # the real lub-dub on every beat of the score
-    sc = load('rough-scrape.mp3'); sc /= np.abs(sc).max() + 1e-9
-    for b in beats:
-        if s[1] <= b < s[3]: add(sfx, 0.32 * sc[: int(0.45 * SR)] * env(int(0.45 * SR), 0.02, 0.18)[: len(sc[: int(0.45 * SR)])], b + 0.05)
-    wa = load('gentle-water.mp3'); wa /= np.abs(wa).max() + 1e-9; n = int((s[2] - s[1]) * SR)
-    seg = np.resize(wa, n) * np.minimum(1, np.minimum(np.arange(n) / (0.4 * SR), (n - np.arange(n)) / (0.4 * SR))); add(sfx, 0.22 * seg, s[1])
-    bp = cut_peak(load('hospital-monitor.mp3'), 0.02, 0.16)
-    for k, b in enumerate(beats):               # monitor: steady, skipping while the nerve is hurt, steady again after the good news
-        if s[3] - 1 <= b < s[3] or b >= s[4]: add(sfx, 0.22 * bp, b)
-        elif s[2] <= b < s[3] and k % 3 != 1: add(sfx, 0.22 * bp, b + (0.06 if k % 4 == 0 else 0))
-    n = int(1.2 * SR); add(sfx, 0.12 * noise(1.2, 400, 9000) * np.linspace(0, 1, n) ** 2, s[3] - 1.2); add(sfx, thump(40, 0.9, 1.0), s[3])
+    for b in beats: add(sfx, 0.6 * hb, b - 0.12)  # the real lub-dub on every beat of the score
+    wa = load('gentle-water.mp3'); wa /= np.abs(wa).max() + 1e-9; n = int(s[2] * SR)
+    seg = np.resize(wa, n) * np.minimum(1, np.minimum(np.arange(n) / (0.4 * SR), (n - np.arange(n)) / (0.4 * SR))); add(sfx, 0.18 * seg, 0)
+    n = int(1.2 * SR); add(sfx, 0.08 * noise(1.2, 400, 9000) * np.linspace(0, 1, n) ** 2, s[2] - 1.2); add(sfx, thump(40, 0.9, 0.8), s[2])
     m = load('comfortable-mystery-2.mp3'); m = m[-N:] if len(m) >= N else np.pad(m, (N - len(m), 0))   # end-aligned: the closing phrase lands on the end card
     mus += 0.42 * m / (np.abs(m).max() + 1e-9)
     for f, a in [(523.3, .06), (659.3, .045), (784, .04)]:
-        n = int(2.5 * SR); add(mus, a * np.sin(2 * np.pi * f * np.arange(n) / SR) * env(n, 0.01, 0.9), s[4])
+        n = int(2.5 * SR); add(mus, a * np.sin(2 * np.pi * f * np.arange(n) / SR) * env(n, 0.01, 0.9), s[3])
 # duck music + sfx under speech (-5 dB, 80 ms ramps)
 speech = np.zeros(N); [speech.__setitem__(slice(int(w['start'] * SR), int(w['end'] * SR)), 1) for w in words]
 k = np.ones(int(0.08 * SR)) / int(0.08 * SR); speech = np.convolve(speech, k, 'same'); duck = 10 ** (-5 * speech / 20)
