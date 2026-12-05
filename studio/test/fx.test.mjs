@@ -1,0 +1,96 @@
+// The FX library (FX.md): the audio pre-pass (lib/fxmap.mjs), code-made LUT looks (lib/luts.mjs), the automatic editor (lib/fxedit.mjs)
+// and the one registry (engines/remotion/src/factory/fx/presets.json). Pure functions on synthetic data: no ffmpeg, no render.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { bandsPerFrame, findKicks, envelope, tempoOf, sectionsOf, pickCuts, gridOf } from '../lib/fxmap.mjs';
+import { LOOKS, lookFn, cubeText } from '../lib/luts.mjs';
+import { autoDirect, PRESETS, PALETTE } from '../lib/fxedit.mjs';
+import { SFX } from '../lib/sfx.mjs';
+import { STUDIO } from '../lib/capabilities.mjs';
+
+const FPS = 30;
+// a 120 BPM "track": a 50 Hz kick burst every 0.5 s on a quiet hiss
+function track(sec = 8, rate = 48000) {
+  const x = new Float32Array(sec * rate);
+  for (let i = 0; i < x.length; i++) {
+    const t = i / rate, ph = t % 0.5;
+    x[i] = (ph < 0.12 ? Math.sin(2 * Math.PI * 50 * t) * Math.exp(-ph * 25) : 0) + 0.01 * Math.sin(i * 12.9898);
+  }
+  return x;
+}
+
+test('fxmap: bands, kicks on the beat, envelope and tempo from a synthetic 120 BPM track', () => {
+  const b = bandsPerFrame(track(), FPS);
+  assert.equal(b.low.length, 8 * FPS);
+  assert.ok(Math.max(...b.low) === 1 && Math.min(...b.low) >= 0, 'bands normalised to 0..1');
+  const k = findKicks(b.low, FPS);
+  assert.ok(k.length >= 12, `found ${k.length} kicks`);
+  for (const { f } of k) { const off = (f % 15 + 15) % 15; assert.ok(off <= 2 || off >= 14, `kick at frame ${f} is off the 0.5 s grid`); }
+  const t = tempoOf(k, FPS); assert.equal(t.bpm, 120); assert.equal(t.period, 0.5);
+  const g = gridOf(k, FPS, t.period); assert.ok(g.phase < 0.07 || g.phase > 0.43);
+  const e = envelope([{ f: 10, s: 1 }], 40, { decay: 5 });
+  assert.equal(e[10], 1); assert.ok(e[9] > 0 && e[9] < 1, 'attack'); assert.ok(e[15] < 0.4 && e[15] > 0.3, 'exponential decay');
+});
+
+test('fxmap: sections find quiet → peak and the drop; pickCuts prefers cuts on the beat grid', () => {
+  const energy = [...Array(4 * FPS).fill(0.1), ...Array(4 * FPS).fill(0.9), ...Array(2 * FPS).fill(0.4)];
+  const { sections, drops } = sectionsOf(energy, FPS);
+  assert.ok(sections.some(s => s.kind === 'quiet') && sections.some(s => s.kind === 'peak'));
+  assert.equal(drops.length, 1); assert.ok(Math.abs(drops[0] - 4 * FPS) <= FPS / 2, `drop at ${drops[0]}`);
+  const grid = { period: 0.5, phase: 0 };
+  // a flash (6.0 off-grid, louder) and a real cut on the beat 0.2 s away: the beat wins
+  assert.deepEqual(pickCuts([{ t: 1.0, s: 7 }, { t: 1.2, s: 9 }], { grid, fps: FPS }), [1.0]);
+  assert.deepEqual(pickCuts([{ t: 1.0, s: 4 }, { t: 3, s: 8 }], { grid, fps: FPS }), [3], 'below threshold is not a cut');
+});
+
+test('luts: every look is a valid 33³ cube, red fastest, black stays dark and white stays bright', () => {
+  for (const name of Object.keys(LOOKS)) {
+    const lines = cubeText(name).trim().split('\n');
+    assert.equal(lines[1], 'LUT_3D_SIZE 33');
+    assert.equal(lines.length, 4 + 33 ** 3);
+    const f = lookFn(name), [r0] = f(0, 0, 0), [r1, g1, b1] = f(1, 1, 1);
+    assert.ok(r0 < 0.12, `${name} lifts black too far`); assert.ok(Math.min(r1, g1, b1) > 0.8, `${name} crushes white`);
+  }
+  const t = cubeText('bleach_bypass', 2).trim().split('\n').slice(4).map(l => l.split(' ').map(Number));
+  assert.ok(t[1][0] > t[1][1], 'second entry is pure red (red varies fastest)');
+  assert.throws(() => lookFn('nope'), /unknown look/);
+  assert.deepEqual(Object.keys(LOOKS).sort(), Object.keys(PRESETS.looks).sort(), 'presets.json lists exactly the code looks');
+});
+
+const fakeMap = () => {
+  const frames = 20 * FPS, sections = [{ from: 0, to: 6 * FPS, kind: 'quiet' }, { from: 6 * FPS, to: 10 * FPS, kind: 'build' }, { from: 10 * FPS, to: 16 * FPS, kind: 'peak' }, { from: 16 * FPS, to: frames, kind: 'body' }];
+  return { fps: FPS, frames, bpm: 120, sections, drops: [10 * FPS], cuts: [60, 120, 200, 302, 330, 345, 360, 375, 420, 520] };
+};
+
+test('autoDirect: flash + velocity ramp on the drop cut, palette by section, no overlapping transitions, deterministic', () => {
+  const s = autoDirect(fakeMap(), { name: 't' });
+  const drop = s.transitions.find(t => t.at === 302);
+  assert.equal(drop.type, 'exposure_flash'); assert.deepEqual(s.ramps, [{ at: 302, h: 14, c: 0.65 }]);
+  for (const t of s.transitions.filter(x => x.at !== 302)) {
+    const kind = fakeMap().sections.find(x => t.at >= x.from && t.at < x.to).kind;
+    assert.ok(PALETTE[kind].includes(t.type), `${t.type} at ${t.at} not in the ${kind} palette`);
+  }
+  s.transitions.forEach((t, i) => {
+    assert.ok(t.frames % 2 === 0 && t.frames >= 6);
+    if (i) assert.ok(s.transitions[i - 1].at + s.transitions[i - 1].frames / 2 <= t.at - t.frames / 2, `transitions ${i - 1}/${i} overlap`);
+  });
+  assert.ok(s.layers.some(l => l.fx === 'lasers') && s.layers.some(l => l.fx === 'godrays') && s.layers.some(l => l.fx === 'bokeh') && s.layers.some(l => l.fx === 'flare'));
+  assert.deepEqual(autoDirect(fakeMap(), { name: 't' }), s, 'same map → same edit');
+  assert.deepEqual(autoDirect(fakeMap(), { name: 't', drop: null }).ramps, [], 'drop: null switches the ramp off');
+});
+
+test('presets.json is the one registry: every transition sound is a house synth and every layer has a renderer', () => {
+  for (const [k, v] of Object.entries(PRESETS.transitions)) {
+    if (v.sfx) assert.ok(SFX[v.sfx], `transition ${k} names unknown sfx ${v.sfx}`);
+    assert.ok(Number.isInteger(v.frames) && v.purpose, `transition ${k} needs frames + purpose`);
+  }
+  const layers = readFileSync(join(STUDIO, 'engines', 'remotion', 'src', 'factory', 'fx', 'layers.tsx'), 'utf8');
+  for (const k of Object.keys(PRESETS.layers)) assert.ok(layers.includes(`case "${k}"`), `layer ${k} has no FxLayer case`);
+  const tr = readFileSync(join(STUDIO, 'engines', 'remotion', 'src', 'factory', 'fx', 'transitions.tsx'), 'utf8');
+  for (const k of Object.keys(PRESETS.transitions)) assert.ok(tr.includes(`"${k}"`), `transition ${k} has no renderer`);
+  const cap = readFileSync(join(STUDIO, 'engines', 'remotion', 'src', 'factory', 'captions.tsx'), 'utf8');
+  for (const k of Object.keys(PRESETS.typography).filter(k => k !== 'plain')) assert.ok(cap.includes(`"${k}"`), `caption style ${k} is not wired`);
+  for (const pal of Object.values(PALETTE)) for (const t of pal) assert.ok(PRESETS.transitions[t]);
+});

@@ -18,4 +18,6 @@ Owner order 2026-12-04: "install both" (three.js and Remotion). This folder is i
 mix come from `public/factory/<episode>/plan.json`, which `node studio.mjs factory voice <episode>` writes; that folder is git-ignored).
 Shot kinds: `shots.tsx` (still, plate, number, sketch, title) · overlays: `overlays.tsx` · captions: `captions.tsx` · safe zone and slots: `safe.ts`.
 Render it only through `node studio.mjs factory stills|draft|final <episode>` (the guarded path). Rules: `studio/FACTORY.md`.
+`src/factory/fx/` is the effects library (transitions, kinetic type, light, atmosphere, filters, rhythm; registry `presets.json`);
+`FxCatalog` shows every effect, `FxEdit` applies them to an existing video (`node studio.mjs fx catalog|edit`). Rules: `studio/FX.md`.
 

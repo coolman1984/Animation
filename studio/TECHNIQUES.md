@@ -574,6 +574,13 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
   every voice span by a volume expression (−8 to −12 dB, 0.2 s down, 0.3 s up) → loudnorm −14 LUFS / −1.5 dBTP.
 - Stills gate: one frame per shot at 60 % of its length → sheet; a frame whose 10th–90th percentile luma spread is under 12 is "flat" (fails).
 
+## FX on the beat — CapCut-grade effects in code (2026-12-05, `FX.md`)
+- Analyse once (`lib/fxmap.mjs`), render many: bands per frame + kick onsets + sections + drop + beat-weighted cuts in `fxmap.json`.
+- Transition speed peaks at the cut (`bell`, expo); the incoming shot of a zoom settles from 1.45 → 1 so no border shows; sound 2 frames early, ±6 %.
+- Light and atmosphere = fragment shaders over the picture with `screen`; subtle defaults (haze .22, leak .16) — check a still per section first.
+- Velocity ramp `u + c·sin(2πu)/2π` keeps both ends on the clock: a slow-mo drop that never drifts from the music.
+- LUT looks are generated `.cube` files (`lib/luts.mjs`), applied in ffmpeg with `lut3d=interp=tetrahedral` before the BT.709 encode.
+
 ## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
 - **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
   (no baked text); labels, captions and sound go on top in the edit.

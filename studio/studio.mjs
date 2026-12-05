@@ -46,6 +46,7 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
+    ['fx edit <video> [--name= --look=midnight_trance|teal_orange|warm_clinical|cyber_neon|golden_hour|bleach_bypass --cuts=2,4.5 --energy=1 --plan]  ·  fx map <audio|video>  ·  fx catalog  ·  fx list', 'THE FX library (FX.md): CapCut-style transitions, light, smoke, beat pump, speed ramps and looks applied to a video from its own beat and cuts (lib/fxedit.mjs)'],
     ['factory check|voice|stills|draft|final|pack|all <episode> [--draft-voice]', 'THE production line (FACTORY.md): script.json → voice clock → plan → stills sheet + gates → 540×960 draft → final + gates → pack (lib/factory.mjs)'],
     ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
     ['thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]', '1280×720 3D thumbnail scene: dramatic angle, high contrast, ≤ 3 elements, ≤ 3 words (lib/thumbnail.mjs)'],
@@ -334,16 +335,32 @@ async function remotionCmd([comp = 'Proof', outFile], opt) {
   await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
 }
 
+// Render hook for libraries that drive Remotion (factory, fx): sets REMOTION_* env for one guarded render, then restores it.
+async function remotionWith(comp, out, env) {
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  try { await remotionCmd([comp, out]); } finally { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  if (process.exitCode) throw new Error(`render failed (see takes/remotion-${comp}/build-full.log)`);
+}
+// THE FX library (FX.md): fx edit | map | catalog | list
+async function fxCmd([sub, target], opt) {
+  if (sub === 'list') { const { PRESETS } = await import('./lib/fxedit.mjs'); for (const k of ['transitions', 'layers', 'typography', 'filters', 'rhythm', 'looks']) { console.log(`\n${k}:`); for (const [n, v] of Object.entries(PRESETS[k])) console.log(`  ${n.padEnd(16)} ${typeof v === 'string' ? v : v.purpose}`); } return; }
+  if (sub === 'catalog') { const out = target || join('..', '..', 'out', 'fx-catalog.mp4'); await remotionWith('FxCatalog', out, opt.scale ? { REMOTION_SCALE: String(opt.scale) } : {}); return; }
+  if (sub === 'map') { if (!target) throw usage('node studio.mjs fx map <audio|video>'); const { buildFxMap } = await import('./lib/fxmap.mjs'); const m = await buildFxMap(target, { out: target + '.fxmap.json' });
+    console.log(JSON.stringify({ file: target + '.fxmap.json', bpm: m.bpm, kicks: m.kicks.length, drops: m.drops.map(f => +(f / m.fps).toFixed(2)), cuts: m.cuts.map(f => +(f / m.fps).toFixed(2)), sections: m.sections.map(s => `${s.kind} ${(s.from / m.fps).toFixed(1)}–${(s.to / m.fps).toFixed(1)}`) }, null, 2)); return; }
+  if (sub === 'edit') {
+    if (!target) throw usage('node studio.mjs fx edit <video> [--name= --look= --cuts=2,4.5 --energy=1 --plan]');
+    const { runFxEdit } = await import('./lib/fxedit.mjs');
+    const r = await runFxEdit(target, { name: opt.name, look: opt.look || 'midnight_trance', energy: opt.energy ? +opt.energy : 1, extraCuts: opt.cuts ? String(opt.cuts).split(',').map(Number) : [], render: opt.plan ? null : remotionWith });
+    console.log(r.file ? `done: ${r.file}` : 'plan written (no render): takes/fx/<name>/edit.json — edit it, touch edit.locked to keep your changes, run again without --plan'); return;
+  }
+  throw usage('node studio.mjs fx edit|map|catalog|list …');
+}
 // THE production line (FACTORY.md): one stage per call, or `all` (check → voice → stills → draft; final and pack stay explicit).
 async function factoryCmd([stage, name], opt) {
   const { STAGES, runStage } = await import('./lib/factory.mjs');
   if (!name || !(STAGES.includes(stage) || stage === 'all')) throw usage(`node studio.mjs factory ${STAGES.join('|')}|all <episode>`);
-  const render = async (comp, out, env) => {
-    const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
-    Object.assign(process.env, env);
-    try { await remotionCmd([comp, out]); } finally { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
-    if (process.exitCode) throw new Error(`render failed (see takes/remotion-${comp}/build-full.log)`);
-  };
+  const render = remotionWith;
   const stages = stage === 'all' ? ['check', 'voice', 'stills', 'draft'] : [stage];
   for (const st of stages) {
     console.log(`\n== factory ${st} ${name}`);
@@ -811,6 +828,7 @@ export const COMMANDS = {
   youtube: (a) => youtubeCmd(pos(a), flags(a)),
   remotion: (a) => remotionCmd(pos(a), flags(a)),
   factory: (a) => factoryCmd(pos(a), flags(a)),
+  fx: (a) => fxCmd(pos(a), flags(a)),
   fetch: async (a) => {
     const [url] = pos(a), opt = flags(a);
     if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');

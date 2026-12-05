@@ -48,6 +48,10 @@ Planned: `three` (live 3D scene, R3F). Overlays any shot may carry, each in a fi
 (habit/label card), `sub` (lines under a number; they replace the spoken caption while shown), `note` (small bottom line).
 A shot after the first in a scene starts `on` a word of the line (2 frames before it is spoken) or `at` seconds after the first word.
 Sound cues sit on words too (`on`), as a file (`src`) or a house synth (`synth`: impact, softHit, riser, whoosh, sweep, ui, click).
+**Effects on any shot (FX.md, 2026-12-05):** `transition` (how the shot enters: whip_pan, whip_zoom, exposure_flash, light_leak, rgb_glitch,
+ink_wipe, zoom_through, spin, dissolve; its sound is added 2 frames early) and `fx` (layers: smoke, steam, haze, leak, bokeh, dust, sparks, rain,
+lasers, godrays, flare, sweep, strobe, driven by the mix's beat map). Episode-wide: `factory.captions.style` (plain, pop, karaoke, slide_up, slam,
+neon) and `factory.look.lut` (a code-made LUT look). `factory check` refuses names not in `fx/presets.json`.
 An episode may add ONE custom component in its folder when no kind fits; if it works, it graduates into `shots.tsx` for the next episode.
 
 ## 3. House rules baked into the engine (from what our own films proved)
