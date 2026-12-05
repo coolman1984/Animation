@@ -2,6 +2,8 @@
 
 Updated: 2026-12-05.
 
+**Standing order (owner 2026-12-05): merge every branch automatically.** Agents open and merge their own pull requests (`AGENTS.md` "Pull requests and merging"); all open requests and branches ahead of main were merged on 2026-12-05.
+
 **Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.
 
 **Current scope: DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
