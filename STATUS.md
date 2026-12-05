@@ -24,6 +24,8 @@ Updated: 2026-12-05.
 
 **Previous scope: DONE — Web foundation at the "Fable 5.2" level (owner 2026-11-10).** The owner chose the 76 studies at miaai-lab.github.io/Claude-Fable-5.2-HTML-Files as the level for all websites. Studied all 76 files and briefs; wrote `studio/web/FOUNDATION.md` (twelve laws, Arabic/real-client adaptation, stage-D bar), `studio/web/templates/WORLD_BRIEF.md` and DESIGN.md §0, and pointed WEB.md, web-director, LESSONS.md, ART_DIRECTION.md and AGENTS.md at it. Not verified: no site built to the new bar yet; the gallery's round-2 examples predate it.
 
+**Latest scope (open PR): Hallmark primary + mandatory for every app/website (owner 2026-11-09).** Vendored `Nutlope/hallmark` @ `407fa689f4a276f2fd389208d271d0fef08f5058` into `studio/toolkit/hallmark/` with wrapper skill `hallmark`. Hard rule recorded in AGENTS.md and across repo docs: Hallmark loads first; other design skills only supplement it. Not merged until the owner says so.
+
 Removed the root Arabic sales page, its `series5/` folder, `.nojekyll`, and the Pages workflow that published only that page. The handbook no longer points at it.
 
 Shelf demo: [Athar](studio/web/gallery/specimens/athar-shelf.html) is integrated in the web gallery as a standalone fictional archive.
