@@ -24,6 +24,7 @@ One episode folder (`studio/episodes/<name>/script.json` + research), one engine
 (`node studio/studio.mjs factory check|voice|stills|draft|final|pack <episode>`). New shot kinds go into the engine, never ad hoc in an episode; every
 caught mistake becomes an engine fix + test or a line in `studio/FACTORY_LESSONS.md`. The other engines (Studio Engine `studio/studio-engine/STUDIO.md`
 for kinetic-type ads, `story.mjs`, composer `film.js`, Motion Canvas) are frozen: kept runnable for their films, not extended; their looks are ported into factory shot kinds.
+**Trend Shorts from footage + real music go through THE SHORTS LINE (owner order, 2026-12-05):** `studio/SHORTS.md`, `node studio/studio.mjs shorts new|stills|draft|final|check <name>`; its gate (`lib/shortcheck.mjs`) must PASS before delivery.
 Read `STATUS.md` first for current scope, verification evidence and the finite completion contract.
 Update it when a requested scope closes. Completed work and deferred ideas are not an automatic task queue.
 At most two correction rounds per requested scope: then record DONE or BLOCKED and stop as specified there.

@@ -9,6 +9,36 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — THE SHORTS LINE (`SHORTS.md`): trend Shorts from footage + real music
+- **Research → rules** (OpusClip, CapCut, Kapwing and others; vendor numbers treated as hypotheses):
+  - the hook on frame 0;
+  - a change every ≤ 2.5 s;
+  - an ending that loops back;
+  - velocity ramps on the beat;
+  - optical-flow slow motion;
+  - text inside the Shorts band.
+- **New tools:**
+  - `lib/shorts.mjs`: stages `new`, `stills`, `draft`, `final`, `check`; brief `shorts/<name>/short.json`.
+  - `lib/shortcheck.mjs`: the gate, 13 checks.
+  - `lib/motionmap.mjs`: per-frame motion and luma.
+- **Montage upgrades:**
+  - optical-flow ramp clips (`smoothClips`: minterpolate mci/aobmc, clip frame 3j = source frame j, measured);
+  - punch-ins that fill gaps over 2 s;
+  - a loop bridge;
+  - the hook title landing on frame 0;
+  - titles inside the Shorts band;
+  - an end title that pulses with a sweep;
+  - a riser into the drop;
+  - the LUT at 70 %;
+  - rotated and mirrored spark pops.
+- **Grok's review rules are in the gate:**
+  - no transition while a title enters or leaves;
+  - one glitch per 2 beats;
+  - the drop on motion;
+  - LUT mix.
+  The gate caught a title leaving on the drop flash in our own plan.
+- **First Short through the line:** `shorts/firing-range` (the owner's gameplay clip, "Skill Test" by HoliznaCC0, CC0). Tests in `test/fx.test.mjs`.
+
 ## 2026-12-05 — Hype montage (`fx montage`) + first real 3D test shot in Blender
 - **Montage** (`lib/montage.mjs`, Remotion `Montage`, FX.md §3b): hook → build → action on the music's drop, speed ramps on the biggest hits, kick punch-ins, hit shake/flash/RGB split, square band over the blurred footage, Lalezar titles, game sound kept in sync, −14 LUFS. First use: the owner's 21 s gameplay clip → 13.2 s vertical Short on "Skill Test" (HoliznaCC0, CC0, 140 BPM, drop 6.85 s) with Grok's CC0 lightning/spark overlays. Test in `test/fx.test.mjs`.
 - **Blender (study of an outside method, own words):** a headless Cycles shot built from one Python script, inside a vessel with true-shape red cells and glucose rings on a roughened wall (`episodes/sugar-heart/blender/vessel_s04.py`). The Ubuntu Blender package has no denoiser; the `bpy` 4.2 wheel does. Half-res test frame: 4 m 41 s on 4 CPU cores, so a 150-frame 4K render needs the owner's GPU.

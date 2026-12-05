@@ -331,6 +331,8 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
 
+**Scope DONE — THE SHORTS LINE (owner 2026-12-05: "a real production line for trend Shorts with the pro CapCut / After Effects / Resolve tools; research how trends are made and build the tools").** `studio/SHORTS.md`, `node studio.mjs shorts …`, gate `lib/shortcheck.mjs`, motion map, optical-flow ramps, loop bridge; first Short `shorts/firing-range` delivered. Next (not active): subject-tracking reframe, split-screen / countdown / reaction formats, sugar-heart v4 and Trance v2 from Grok's reviews.
+
 **Scope DONE — Hype montage + Blender test shot (owner 2026-12-05).** `node studio.mjs fx montage` (`lib/montage.mjs`, Remotion `Montage`, FX.md §3b); the owner's gameplay clip cut to `takes/fx/hype/hype-montage.mp4` on Grok's CC0 trap track. Blender: `episodes/sugar-heart/blender/vessel_s04.py`, one test still approved-pending; the full 4K render waits for the owner's OK and a GPU. The outside cinema method was studied only; none of its text is in this repo.
 
 **Scope DONE — Resolve + After Effects tools and sugar-heart v3 (owner 2026-12-05).** `studio/FX.md` §2b–c; `fx/resolve.tsx`, `fx/aftereffects.tsx`, `fx/keys.ts`, `fx/picture.tsx`; sugar-heart re-cut on Grok's HQ pack (`takes/sugar-heart/factory/sugar-heart-final.mp4`, delivered to Inbox `shared/2026-12-05-sugar-heart/final/`).

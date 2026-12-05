@@ -33,3 +33,6 @@ bin/
 engines/remotion/public/factory/
 # FX library working copies (fx edit): sources and maps live in takes/fx/<name>/.
 engines/remotion/public/fx/
+
+# Shorts line (SHORTS.md): clips, music and overlays copied by `shorts new` stay local; only short.json is committed.
+shorts/*/source/

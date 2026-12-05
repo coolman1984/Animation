@@ -46,6 +46,7 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
+    ['shorts new|plan|stills|draft|final|check|run <name> [new: --clip= --music= --credit="…" --drop= --bpm= --hook= --end= --burst= --sparks=]', 'THE SHORTS LINE (SHORTS.md): trend Shorts from footage + real music — hook, build, drop, optical-flow ramps, beat punches, loop, the Shorts gate, YouTube pack (lib/shorts.mjs)'],
     ['fx edit <video> [--name= --look=midnight_trance|teal_orange|warm_clinical|cyber_neon|golden_hour|bleach_bypass --cuts=2,4.5 --energy=1 --plan]  ·  fx montage <video> --music=<track> [--drop= --plan]  ·  fx map <audio|video>  ·  fx catalog  ·  fx list', 'THE FX library (FX.md): CapCut-style transitions, light, smoke, beat pump, speed ramps and looks applied to a video from its own beat and cuts (lib/fxedit.mjs)'],
     ['factory check|voice|stills|draft|final|pack|all <episode> [--draft-voice]', 'THE production line (FACTORY.md): script.json → voice clock → plan → stills sheet + gates → 540×960 draft → final + gates → pack (lib/factory.mjs)'],
     ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
@@ -396,6 +397,20 @@ async function reviewCmd(target, opt) {
 }
 
 // Openverse first (owner rule 2026-10-16): search free licensed audio, optionally download one with its credit record.
+// THE SHORTS LINE (SHORTS.md): new | plan | stills | draft | final | check | run
+async function shortsCmd([sub, name], opt) {
+  const S = await import('./lib/shorts.mjs'), use = 'node studio.mjs shorts new|plan|stills|draft|final|check|run <name> (new: --clip= --music= --credit="…" [--drop= --bpm= --hook= --end= --burst= --sparks= --overlay-credit= --title= --look=])';
+  if (!sub || !name) throw usage(use);
+  if (sub === 'new') { const b = S.newShort(name, { ...opt, overlayCredit: opt['overlay-credit'] }); console.log(`brief: shorts/${name}/short.json (${b.clip}, ${b.music.file}); next: node studio.mjs shorts stills ${name}`); return; }
+  if (sub === 'plan') { const s = await S.plan(name); console.log(`plan: takes/shorts/${name}/montage.json (${(s.total / s.fps).toFixed(1)} s)`); return; }
+  if (sub === 'stills') { await S.stills(name, { render: remotionWith }); return; }
+  if (sub === 'draft') { console.log(`draft: ${await S.draft(name, { render: remotionWith })}`); return; }
+  if (sub === 'final') { await S.final(name, { render: remotionWith }); return; }
+  if (sub === 'check') { const r = await S.check(name); if (r.verdict === 'FAIL') process.exitCode = 1; return; }
+  if (sub === 'run') { await S.stills(name, { render: remotionWith }); await S.final(name, { render: remotionWith }); return; }
+  throw usage(use);
+}
+
 async function sfxCmd(q, opt) {
   if (!String(q || '').trim()) throw usage('node studio.mjs sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1] | --local [--loop] [--download=<film> --pick=1 --take=1]');
   if (opt.local) {   // the local licensed library (setup sfxlib): offline, CC BY 4.0, credit written automatically
@@ -835,6 +850,7 @@ export const COMMANDS = {
   remotion: (a) => remotionCmd(pos(a), flags(a)),
   factory: (a) => factoryCmd(pos(a), flags(a)),
   fx: (a) => fxCmd(pos(a), flags(a)),
+  shorts: (a) => shortsCmd(pos(a), flags(a)),
   fetch: async (a) => {
     const [url] = pos(a), opt = flags(a);
     if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');

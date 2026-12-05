@@ -163,3 +163,21 @@ test('montage: hook is the densest action, the drop lands on the music drop, ram
   assert.deepEqual(planMontage(src, mus, {}), s);
   assert.throws(() => actionOf({ ...src, kicks: [{ f: 10, s: 1 }, { f: 400, s: 1 }] }), /no action/);
 });
+
+// THE SHORTS LINE (SHORTS.md): the gate catches a title crossed by a transition, a black first frame, a silent stretch; the brief refuses NC music.
+import { checkShort } from '../lib/shortcheck.mjs';
+import { validateBrief } from '../lib/shorts.mjs';
+test('shorts gate + brief: Grok review rules and research rules are enforced', () => {
+  const spec = { fps: FPS, total: 400, drop: 116, titles: [{ from: 0, to: 116 }, { from: 340, to: 391 }], transitions: [{ at: 116, type: 'exposure_flash', frames: 10 }],
+    ramps: [{ at: 200 }], overlays: [], punches: [], hit: [], beat: { period: 0.43, kicks: [{ f: 116, s: 1 }] }, loop: true, textBox: { left: 48, top: 300, width: 840, height: 170 } };
+  const m = { duration: 13.3, luma: [0.2], diff: Array(400).fill(0.3), seam: 0.05, I: -14.1, TP: -2.6, credit: 'Skill Test — HoliznaCC0 — CC0 1.0' };
+  const r = checkShort(spec, m), by = (id) => r.checks.find((c) => c.id === id);
+  assert.equal(by('titles-clear').level, 'fail', 'the flash on the hook title exit is caught'); assert.equal(r.verdict, 'FAIL');
+  assert.equal(by('pacing').ok, false, '116 → 200 → 340: 4.7 s without a change');
+  const ok = checkShort({ ...spec, titles: [{ from: 0, to: 106 }, { from: 340, to: 382 }], punches: [160, 270], transitions: [{ at: 40, type: 'rgb_glitch', frames: 8 }, ...spec.transitions] }, m);
+  assert.equal(ok.verdict, 'PASS', JSON.stringify(ok.checks.filter((c) => !c.ok)));
+  assert.equal(checkShort(spec, { ...m, luma: [0.01] }).checks.find((c) => c.id === 'first-frame').ok, false);
+  assert.equal(checkShort(spec, { ...m, credit: 'CC BY-NC 4.0' }).checks.find((c) => c.id === 'music-licence').ok, false);
+  assert.deepEqual(validateBrief({ name: 'x', clip: 'c.mp4', music: { file: 'm.mp3', credit: 'a — CC0' } }), []);
+  assert.ok(validateBrief({ name: 'X y', clip: 'c', music: { file: 'm', credit: 'Song — CC BY-NC' } }).length === 2);
+});
