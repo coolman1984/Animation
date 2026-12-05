@@ -45,7 +45,7 @@ export async function openFilm(port, film, { w, h, variant, segments, fadeOut, s
     client.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
     // Any file the page asked for and did not get (font, texture, JSON, module chunk) fails the render (audit R4): <img> alone was checked.
     await client.send('Network.enable').catch(() => {});
-    client.on('Network.responseReceived', p => { if (p.response?.status >= 400 && !/favicon\.ico$/.test(p.response.url)) missing.push(`${p.response.status} ${p.response.url.replace(/^https?:\/\/127\.0\.0\.1:\d+/, '')}`); });
+    client.on('Network.responseReceived', p => { if (p.response?.status >= 400 && !/favicon\.ico$|[?&]optional\b/.test(p.response.url)) missing.push(`${p.response.status} ${p.response.url.replace(/^https?:\/\/127\.0\.0\.1:\d+/, '')}`); });
     client.on('Network.loadingFailed', p => { if (!p.canceled && p.type !== 'Ping') missing.push(`${p.errorText} (${p.type || 'request'})`); });
     await client.goto(`http://127.0.0.1:${port}/lib/composer.html?${query}`);
     // Wait as long as any browser call may take (a heavy init on a slow machine), and say which start phase never finished (audit R3).

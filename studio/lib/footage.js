@@ -13,7 +13,7 @@ export async function footage(base, { plate, cutout, matte = true } = {}) {
   const href = (p) => new URL(p, base).href;
   const info = await fetchJSON(href('pack.json'));
   if (!info) throw new Error(`footage pack not found at ${base} (run tools/live.py)`);
-  const [tracks, transcript, reframe, space, speech] = await Promise.all(['tracks.json', 'transcript.json', 'reframe.json', 'space.json', 'speech.json'].map((f) => fetchJSON(href(f))));
+  const [tracks, transcript, reframe, space, speech] = await Promise.all(['tracks.json', 'transcript.json', 'reframe.json', 'space.json', 'speech.json'].map((f) => fetchJSON(href(f) + '?optional')))   // optional parts: the render's missing-file check skips ?optional);
   const hasMatte = matte && !!(await fetchJSON(href('matte.json')));
   const cache = new Map();
   // fetch + createImageBitmap: decodes off-DOM reliably (a detached <img>.decode() can wait forever in headless capture)

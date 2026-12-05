@@ -11,7 +11,7 @@ test('one command: draft skips score; review/final mux and gate; unchanged stage
   mkdirSync(film);
   try {
     writeFileSync(join(film, 'film.js'), "export { default } from '../test/fixture/film.js';\n");
-    writeFileSync(join(film, 'config.mjs'), `export default { film: '${name}/film.js', score: '${name}/score.mjs', production: '${name}/production.json', w: 400, h: 450, fps: 30, lufs: -14, tp: -1.5, shareMB: 27, deliveries: [{ name: 'clip4', duration: 4 }], cacheInputs: ['test/fixture'], holds: [] };`);
+    writeFileSync(join(film, 'config.mjs'), `export default { film: '${name}/film.js', score: '${name}/score.mjs', production: '${name}/production.json', w: 400, h: 450, fps: 30, lufs: -14, tp: -1.5, shareMB: 27, darkSpans: [[0, 4]], deliveries: [{ name: 'clip4', duration: 4 }], cacheInputs: ['test/fixture'], holds: [] };`);
     const production = { version: 1, duration: 4, fps: 30, audience: 'QA', promise: 'Deterministic evidence', cta: 'Inspect', direction: 'Geometric test', assets: [], sound: { mode: 'original' }, shots: [{ id: 'one', start: 0, end: 4, purpose: 'test', assetIds: [] }] };
     writeFileSync(join(film, 'production.json'), JSON.stringify({ ...production, shots: [] }));
     await assert.rejects(run('node', [join(ROOT, 'make.mjs'), name]), /shots must be a nonempty array/);
