@@ -5,19 +5,11 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { resolveTake, judgedVideo, listTakes } from '../studio-engine/lib/pipeline.mjs';
 
 const STUDIO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (...a) => spawnSync(process.execPath, ['studio.mjs', ...a], { cwd: STUDIO, encoding: 'utf8' });
 
-test('help lists every dispatched command; an unknown command exits 2', () => {
-  const r = cli();
-  assert.equal(r.status, 0);
-  for (const c of ['caps', 'build', 'cleanup', 'director', 'triage', 'taste', 'storyboard', 'styles', 'web', 'lab', 'gallery', 'moves', 'toolkit', 'agents']) assert.match(r.stdout, new RegExp(`studio\\.mjs ${c}\\b`), c);
-  const bad = cli('bulid');
-  assert.equal(bad.status, 2); assert.match(bad.stderr, /unknown command: bulid/);
-});
+// help coverage moved to test/frontdoor.test.mjs (the COMMANDS table)
 
 test('takes sort by number; a film name means out/<film>, the source folder is never a take', () => {
   const root = mkdtempSync(join(tmpdir(), 'cli-')), out = join(root, 'out');

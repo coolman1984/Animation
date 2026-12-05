@@ -94,9 +94,20 @@ function landsEarly(s) {
 const digits = (x) => (String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(?:[.,٫]\d+)?/g) || []).map((n) => n.replace(/[,٫]/, '.'));
 const norm = (x) => String(x).replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, ' ').trim();
 
-export function critique(base, brand, { format, frames, facts } = {}) {
+// The critic is also run on specs nobody has linted (a hand-written spec.json, another model's draft). A spec whose structure
+// is wrong gets the verdict "broken spec" with lint's own messages; an exception on a spec that lints clean is a critic bug and is rethrown.
+export function critique(base, brand, options = {}) {
+  try { return scoreSpec(base, brand, options); }
+  catch (error) {
+    let errors = [];
+    try { errors = lint(forFormat(base, options.format || base?.format || 'youtube'), brand).errors; } catch (e) { errors = [e.message]; }
+    if (!errors.length) throw error;
+    return { score: 0, verdict: 'broken spec', rules: [{ id: 'spec', status: 'fail', source: 'catalog.json', evidence: errors.slice(0, 6).join(' · '), fix: 'Fix the spec structure first (spec_check names each error with a hint).' }] };
+  }
+}
+function scoreSpec(base, brand, { format, frames, facts } = {}) {
   const rules = [], add = (id, status, source, evidence, fix = '') => rules.push({ id, status, source, evidence, fix });
-  const fmt = format || base.format || 'youtube', spec = forFormat(base, fmt), portrait = fmt === 'reel';
+  const fmt = format || base.format || 'youtube', spec = forFormat(base, fmt), portrait = fmt === 'reel' || fmt === 'shorts';
   let tl; try { tl = timeline(spec); } catch (e) { return { score: 0, verdict: 'broken spec', rules: [{ id: 'spec', status: 'fail', source: 'catalog.json', evidence: e.message, fix: 'Fix the spec structure first (spec_check).' }] }; }
   const L = lint(spec, brand, { format: fmt }), scenes = tl.scenes, n = scenes.length, dur = tl.duration;
   const copy = scenes.flatMap((s) => (s.elements || []).flatMap((e) => copyOf(e).map((c) => ({ ...c, fact: c.fact ?? e.fact, scene: s.id, a: s.a + c.at * tl.B, b: c.end != null ? s.a + c.end * tl.B : s.b, y: e.y ?? 0.5, type: e.type }))));

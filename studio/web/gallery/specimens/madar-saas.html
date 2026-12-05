@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدار — مثال منصة برمجية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2308090B%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%237C8CFF%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="مثال تصميم لمنصة افتراضية لإدارة صيانة المصانع. البيانات توضيحية.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{
   --bg:#08090B; --bg2:#0F1114; --panel:#131619; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-  --ink:#F2F3F5; --ink2:#A4A9B3; --mute:#6E7480; --accent:#7C8CFF; --green:#3FCF8E; --amber:#F5B14C; --red:#F06A6A;
+  --ink:#F2F3F5; --ink2:#A4A9B3; --mute:#7F8590; --accent:#7C8CFF; --green:#3FCF8E; --amber:#F5B14C; --red:#F06A6A;
   --f:"Vazirmatn",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
@@ -42,7 +43,7 @@ h1 span{color:var(--mute)}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
 /* product window (built in code) */
-.window{margin:56px auto 0;max-width:1120px;border:1px solid var(--line2);border-radius:16px;background:var(--bg2);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 60px 120px -40px rgba(124,140,255,.25);overflow:hidden;text-align:start;animation:win 1.1s var(--ease) both .2s}
+.window{margin:56px auto 0;max-width:1120px;border:1px solid var(--line2);border-radius:16px;background:var(--bg2);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 60px 120px -40px rgba(124,140,255,.25);overflow:hidden;text-align:start;}
 @keyframes win{from{opacity:0;transform:translateY(40px) scale(.98)}}
 .wbar{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid var(--line)}
 .wbar i{width:11px;height:11px;border-radius:50%;background:#2A2E35}
@@ -89,7 +90,7 @@ h2 span{color:var(--mute)}
 .flow span.hot{border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px rgba(124,140,255,.12)}
 .phone{width:200px;margin:0 auto -60px;border:1px solid var(--line2);border-radius:28px;background:var(--panel);padding:14px;font-size:13px}
 .phone .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-.phone button{margin-top:12px;width:100%;height:38px;border-radius:10px;border:0;background:var(--accent);color:#0A0B10;font:600 14px var(--f)}
+.phone button{margin-top:12px;width:100%;height:44px;border-radius:10px;border:0;background:var(--accent);color:#0A0B10;font:600 14px var(--f)}
 .qr{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:150px;margin:0 auto}
 .qr i{aspect-ratio:1;background:#2A2E35;border-radius:2px}.qr i.f{background:var(--ink)}
 
@@ -108,10 +109,6 @@ h2 span{color:var(--mute)}
 footer{border-top:1px solid var(--line);padding-block:30px 80px;color:var(--mute);font-size:14px}
 footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
-@supports (animation-timeline:view()){
-  .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 5% entry 50%}
-  @keyframes rv{from{opacity:0;transform:translateY(30px)}}
-}
 @media (max-width:980px){
   nav ul{display:none}
   .app{grid-template-columns:1fr}.side{display:none}
@@ -122,6 +119,14 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 }
 @media (max-width:520px){.nav-end .dark{display:none}.hero{padding-top:70px}.wo{grid-template-columns:auto 1fr auto}.wo .tag{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Hero choreography (emil-skills/choreograph): one lead, support overlaps with shrinking gaps, decoration only fades;
+   one entrance per page, no scroll reveals; reduced motion = everything appears together with a short fade. */
+.in{animation:enter .6s cubic-bezier(.23,1,.32,1) both;animation-delay:var(--d,0ms)}
+.in.f{animation-name:fadeonly;animation-duration:.4s}
+@keyframes enter{from{opacity:0;transform:translateY(var(--y,8px))}}
+@keyframes fadeonly{from{opacity:0}}
+.btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.in,.in.f{animation:fadeonly .2s ease-out both!important;animation-delay:0ms!important}}
 </style>
 </head>
 <body>
@@ -135,12 +140,12 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <main>
 <section class="hero" style="padding-top:76px"><div class="w">
-  <span class="badge"><b>جديد</b>تنبيهات الأعطال من حساسات الاهتزاز</span>
-  <h1>صيانة المصنع في مكان واحد. <span>قبل أن يتوقف الخط.</span></h1>
-  <p class="lead">مدار ينظم أوامر الصيانة وقطع الغيار وحالة كل ماكينة، ويخبر فريقك بما يجب إصلاحه اليوم قبل أن يتحول إلى عطل.</p>
-  <div class="cta"><a class="btn light" href="#start">ابدأ تجربة لمدة ٣٠ يومًا</a><a class="btn dark" href="#features">شاهد المنصة</a></div>
+  <span class="badge in f"><b>جديد</b>تنبيهات الأعطال من حساسات الاهتزاز</span>
+  <h1 class="in" style="--y:14px">صيانة المصنع في مكان واحد. <span>قبل أن يتوقف الخط.</span></h1>
+  <p class="lead in" style="--d:80ms;--y:8px">مدار ينظم أوامر الصيانة وقطع الغيار وحالة كل ماكينة، ويخبر فريقك بما يجب إصلاحه اليوم قبل أن يتحول إلى عطل.</p>
+  <div class="cta in" style="--d:140ms;--y:6px"><a class="btn light" href="#start">ابدأ تجربة لمدة ٣٠ يومًا</a><a class="btn dark" href="#features">شاهد المنصة</a></div>
 
-  <div class="window" aria-label="لوحة تحكم المنصة: مؤشرات الأداء وأوامر الصيانة وحالة الماكينات">
+  <div class="window in" style="--d:200ms;--y:24px" aria-label="لوحة تحكم المنصة: مؤشرات الأداء وأوامر الصيانة وحالة الماكينات">
     <div class="wbar"><i></i><i></i><i></i><span>app.madar.example/plant/10th-ramadan</span></div>
     <div class="app">
       <aside class="side">
@@ -212,7 +217,6 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 const M=document.getElementById('machines'),ids=['P‑10','P‑11','P‑12','C‑1','C‑2','C‑3','F‑4','L‑2'];
 const st=['ok','ok','down','ok','ok','warn','ok','ok'];
 function drawM(){M.innerHTML=ids.map((id,i)=>`<div class="m ${st[i]}">${id}</div>`).join('')}drawM();
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let k=0;setInterval(()=>{k++;st[6]=k%4===2?'warn':'ok';drawM()},2400)}
 // decorative QR-like grid
 const qr=document.getElementById('qr');let s=7;for(let i=0;i<81;i++){s=(s*9301+49297)%233280;const r=Math.floor(i/9),c=i%9,corner=(r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);
   const e=document.createElement('i');if(corner?!(r%2&&c%2&&!(r===1&&c===1)&&!(r===1&&c===7)&&!(r===7&&c===1)):s/233280>.5)e.className='f';qr.append(e)}

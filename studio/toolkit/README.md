@@ -1,5 +1,8 @@
 # Toolkit — third-party agent tools, vendored whole (added 2026-10-24; Elaya's two skills 2026-10-25)
 
+> **Hallmark is the primary mandatory design package in this toolkit** (`toolkit/hallmark/`). **Hallmark is mandatory and loads first (owner order, 2026-11-09):** any app, website, page or UI work from this repo MUST load skill `hallmark` (`.claude/skills/hallmark/` → `studio/toolkit/hallmark/`) and follow it before any other design skill. Other design skills only supplement it; where they conflict, Hallmark wins. Never invent metrics/testimonials/logos; no secrets in the repo; company name must not appear in public-facing content.
+
+
 Owner order (2026-10-24, his post "10 GitHub repos to turn you into a design/motion studio"): "add these repos with everything we can learn
 from them and every tool we can take, so our web studio can win international awards and our animation studio is world-class."
 Each tool here is copied from a pinned commit with its licence beside it, so every model (Claude, Codex, Gemini, Cursor…) uses the same
@@ -16,6 +19,7 @@ The [research lab](../../docs/studio/RESEARCH.md) maps ten pinned sources to con
 ## What we took, and where it plugs in
 | Tool (licence) | Here | Wrapper skill | Plugs into |
 |---|---|---|---|
+| **Hallmark** (MIT) — **PRIMARY / mandatory** | `toolkit/hallmark/` — Floor, themes, macrostructures, sloplint | `hallmark` | Every app/website/page/UI before other design skills |
 | **Impeccable** 4.7.1 (Apache-2.0) | `toolkit/impeccable/` — 24 commands with playbooks, craft floor, absolute bans, reviewer agents | `impeccable` | Web stage D (critique + polish), any UI that looks generic |
 | **UI UX Pro Max** 2.15 (MIT) | `toolkit/ui-ux-pro-max/` — design-system generator + 79 styles, 192 palettes, 74 font pairs, 119 UX rules (Python stdlib, offline) | `ui-ux-pro-max` | Web stage B: `node studio/studio.mjs web system "<brief>" --site=<site>` |
 | **diagram-design** 2.6 (MIT) | `toolkit/diagram-design/` — 45 diagram types as one HTML+SVG file, light/dark/full/animated, self-check | `diagram-design` | Explainer films, sites, reports |
@@ -26,6 +30,8 @@ The [research lab](../../docs/studio/RESEARCH.md) maps ten pinned sources to con
 | **Animation principles** (MIT) | `toolkit/animation-principles/` — Disney's 12 principles, one skill each | `animation-principles` | House critic: `principle-*` rules for what a spec can show; the rest is a manual checklist on `director review` |
 | **design-to-motion** (MIT, added 2026-10-25) | `toolkit/design-to-motion/` — static design → pixel-exact showcase loop: choreography table, story per visual type, seam/rest/overflow checks, exports | `design-to-motion` | UI-promo films; web stage C for bento/feature cards |
 | **landing-page-design** (MIT, added 2026-10-25) | `toolkit/landing-page-design/` — one action, intake, structure, layout A–D, conversion copy, states, ship list, tagline word reveal | `landing-page-design` | Web stage A (strategy, copy) and D (ship checklist) for landing pages; its Latin visual system loses to the house |
+| **Emil Kowalski's skills** (MIT, added 2026-11-10) | `toolkit/emil-skills/` — 18 skills: design-engineering philosophy, animate, choreograph, gestures, review/improve/find/remove animations, animation performance and vocabulary, Apple design, mobile-native, break-ui, prototype, pick-ui-library, Sonner, Expo, Swift; two cheatsheets | `emil-skills` | Web stages C (interface motion, gestures, phone polish) and D (strict motion review, worst-case data); its React/library picks only in component apps |
+| **claude-animated-shorts** (MIT, added 2026-12-04) | `toolkit/claude-animated-shorts/` — Mr omi's free skill: 55-70 s vertical 3D-cartoon story shorts, pipeline, seven measured style reports, full proof-short source (three.js world, ink, lens blur, grade, camera) and synthesized sound scripts. Reference frames and sheets left out (study only) | `claude-animated-shorts` | Story shorts in the 2D-characters-in-3D look. Its Remotion route needs a company licence above 3 people: use the numbers and code in our own engine |
 | **Lemo-Opuscar** styles (MIT) | `library/lemo-styles/` — 59 film-style cards (STYLE.md + style.json) | — (any-model-director, creative-director) | `node studio/studio.mjs styles --library=lemo` · `styles lemo/<slug>` · MCP `style_list {library:"lemo"}` |
 | **Blender MCP** (MIT) | `toolkit/blender-mcp/addon.py` + terms | `blender-mcp` | True 3D / simulation on the owner's PC, as a footage layer |
 | **Penpot** (MPL-2.0) | not copied (a whole app) | `penpot-mcp` | Client designs → DESIGN.md §B / brand kit |

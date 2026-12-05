@@ -168,7 +168,77 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 | Shorts Animator (read only; no licence, so no code copied and nothing run; its CLAUDE.md/AGENTS.md tell agents to run its installer on "hi") | Flat Canvas drawing → one WebGL paint pass (stroke cells / watercolour wash), drawings on twos at 24 fps, Kokoro TTS (no Arabic), synth music moods with sidechain ducking, ≤ 5-word caption chunks timed by characters, shots cut on chunks, camera moves; speed from 12 drawings/s, GPU, canvas capture, one encode | LEARN → our own: `lib/storykit.js`, `lib/brush.js` (published Kuwahara method), shots/moves/chunks/recording/plan in `story.mjs`, `fast.mjs` | coolman1984/shorts-animator @ 6afaf25 (private) |
 
 
+## Claude Fable 5.2 HTML studies (miaai-lab) — 2026-11-10
+| Technology | What was learned | Decision | Source |
+|---|---|---|---|
+| 76 single-file HTML studies generated from long written briefs (no licence) | The site level the owner wants: one concept the interface proves, one material + geometry, a signature interaction on a real model, drawn SVG/Canvas worlds, exact palettes, type by role, specific copy, motion in numbers, full a11y/reduced-motion floor, zero dependencies | ADOPTED as the web taste baseline (`web/FOUNDATION.md`, world brief template); study only, nothing copied | miaai-lab.github.io/Claude-Fable-5.2-HTML-Files (studied 2026-11-10) |
+
+## Emil Kowalski's skills — 2026-11-10
+| Technology | What was learned | Decision | Source |
+|---|---|---|---|
+| yt-dlp 2026.11.23 (Unlicense) | Downloads public videos from YouTube and ~1,800 sites with metadata (licence, channel, duration) | INTEGRATED for study fetch: `setup youtube`, `node studio.mjs fetch` (lib/ytfetch.mjs); the cloud network blocks YouTube | pypi.org/project/yt-dlp |
+| YouTube Data API v3 | videos.insert (resumable), thumbnails.set, captions.insert; OAuth installed-app + PKCE; ~1,600 quota units per upload of 10,000/day default | INTEGRATED: lib/ytupload.mjs, private by default | developers.google.com/youtube/v3 |
+| emilkowalski/skills (MIT, 18 skills, ~55k stars per the owner) | Animation decision order (frequency → purpose → easing → duration), strong custom curves, UI ≤ 300 ms, origin-aware popovers, press feedback, interruptible transitions, choreography, 1:1 gestures with momentum, composite-only performance, phone-native web fixes, worst-case data testing | INTEGRATED: vendored @ 715c180 in `toolkit/emil-skills/`, wrapper skill `emil-skills` for web stages C/D | github.com/emilkowalski/skills |
+
+## claude-animated-shorts (mromidev) — 2026-12-04
+| Technology | What was learned | Decision | Source |
+|---|---|---|---|
+| mromidev/claude-animated-shorts (MIT, ~6.2k stars) | 3D-cartoon story shorts: 67 s script formula (one-sentence hook, escalation, snap, deadpan double line, physics-by-analogy, callback), measured style numbers (ink lines, lens blur, camera glides, shadow colours), full three.js + Remotion source and synthesized audio | INTEGRATED: vendored @ e3b817b in `toolkit/claude-animated-shorts/` with wrapper skill. The 38 reference frames and 20 sheets are NOT copied (another channel's frames, study only). Remotion needs a company licence above 3 people, so use the numbers and code in our engine first. Not used in a film yet | owner's YouTube link (video OtbLL6OBNE4, description) |
+
 ## SageCut (levantolabs) — 2026-10-27
 | Technology | What was learned | Decision | Source |
 |---|---|---|---|
 | SageCut (Claude Code plugin; a "Sage" decision model answers yes/no per frame, Opus critics open only selected frames) | Cheap code checks on every frame + a selector cut critic frame views ~4× in their example ($1.21 → $0.30 for 12 frames) | ADAPT: rebuilt as `lib/triage.mjs` with code measurements + a 2.4 MB text detector instead of their hosted decision model; plugin not installed | owner's screenshot of the @shannholmberg post; github.com/levantolabs/sagecut-release (not opened) |
+
+## Gap review against the whole repo — 2026-11-06
+Owner request: "review the project and find well-known GitHub tools that close our gaps". Method: `studio.mjs caps`, this radar,
+`docs/studio/RESEARCH.md` and the vision brief were read first; tools the studio already has or already lists (rembg, PySceneDetect,
+PaddleOCR, Tesseract, MediaPipe, yt-dlp, axe-core, Pixelmatch, glTF Transform, Lottie, RIFE, Depth Anything, Blender MCP, Godot) are not repeated.
+Stars, licence and last push come from the GitHub search API on 2026-11-06; nothing was cloned, installed or run.
+| Gap today | Technology | What it adds | Decision | Source |
+|---|---|---|---|---|
+| Industrial vision: true cutaways with closed cut faces (clipping planes leave hollow shells) | three-bvh-csg (gkjohnson, MIT, ~1k★, pushed 2026-09-27) | Fast boolean cuts on Three.js meshes, so a cutaway shows solid capped walls | PILOT: first industrial scene, inside the `gpu` profile next to the Three.js pin | github.com/gkjohnson/three-bvh-csg |
+| Industrial vision: ghosted / X-ray interiors, outlines, ambient occlusion, cinematic finish of 3D shots | pmndrs/postprocessing (Zlib, ~3k★, pushed 2026-11-01) | Merged effect passes (outline, SSAO, depth of field, bloom, tone mapping) for Three.js | PILOT with the CSG study; check every pass is deterministic under seeked capture | github.com/pmndrs/postprocessing |
+| Exact mechanical parts (gears, pump housings, bolts) instead of hand-sculpted meshes | build123d (gumyr, Apache-2.0, ~3.6k★, pushed 2026-11-05); CadQuery (Apache-2.0, ~6.1k★) as the older alternative | Parametric CAD in Python on OpenCascade; exports STEP, STL and glTF that Three.js/Blender read | PILOT build123d for the first industrial scene; wheel size and Windows install are measured before adoption | github.com/gumyr/build123d |
+| Real places / objects from a phone scan | Spark (sparkjsdev, MIT, ~3.9k★, pushed 2026-10-20); GaussianSplats3D (MIT, ~2.9k★, last push 2025-10) | Gaussian-splat rendering inside Three.js | WATCH: needs a real capture from the owner; the capture app's licence decides use | github.com/sparkjsdev/spark |
+| Web: no industry-standard score (we measure load ms and bytes only) | Lighthouse (GoogleChrome, Apache-2.0, ~31k★) | Performance, accessibility, SEO and best-practice scores clients already know | PILOT as an optional `web audit` step that reuses our Chromium; never part of `npm test` | github.com/GoogleChrome/lighthouse |
+| Web: no responsive images (no srcset/AVIF/WebP in `web/lib`) | sharp (lovell, Apache-2.0, ~33k★) | Resize and encode AVIF/WebP sets at build time | PILOT in `web build` behind a profile; prebuilt binaries, no compiler | github.com/lovell/sharp |
+| Web: whole Arabic font files shipped | fontTools (MIT, ~5.3k★) `pyftsubset` | Subset to the glyphs a page uses, WOFF2 output | ADAPT: one build step; keep the font licence file with every subset | github.com/fonttools/fonttools |
+| Low-resolution client photos (LESSONS.md: photos ~960 px wide) | Real-ESRGAN (xinntao, BSD-3-Clause, ~37k★, last push 2024-08) via its ncnn-Vulkan build | 2–4× upscaling without CUDA | PILOT for stills only; never for faces of real people or evidence images, always labelled as upscaled in the LEDGER | github.com/xinntao/Real-ESRGAN |
+| Speech/music/effects stems (capability `source-separation` PLANNED; Demucs repo archived) | python-audio-separator (nomadkaraoke, MIT, ~1.5k★, pushed 2026-10-29) | One CLI over Demucs/MDX/Roformer models | PILOT when a live-action film needs stems; each model's weight licence is checked separately | github.com/nomadkaraoke/python-audio-separator |
+| No offline Arabic narration better than draft voices | Chatterbox multilingual (resemble-ai, MIT, ~27.6k★) | 23 languages including Arabic, zero-shot voice cloning, built-in Perth watermark | WATCH: README now says archive, no support; Egyptian dialect not shown; cloning only under the consent registry. Azure ar-EG stays first choice | github.com/resemble-ai/chatterbox |
+| Original music beyond synths and Openverse | ACE-Step 1.5 (MIT, ~14k★, pushed 2026-10-11) | Open music generation | DEFER: needs a GPU the owner PC lacks; training-data provenance unclear for ads | github.com/ace-step/ACE-Step-1.5 |
+| Visual keyframe editing for a non-technical owner | Theatre.js (Apache-2.0 core, ~12.9k★, last push 2024-08) | Timeline editor for web animation | LEARN only: no activity since 2024 | github.com/theatre-js/theatre |
+| Generative images/video pipelines | ComfyUI (GPL-3.0) | Node graphs for diffusion models | DEFER: GPU, and generated pixels are never product evidence (unchanged from 2026-10-03) | github.com/comfyanonymous/ComfyUI |
+Gaps that no tool closes: real-phone testing (needs the owner's devices), the owner's taste verdict, and a GPU on the owner's PC.
+
+## Gap tools integrated, and ideas from the rest — 2026-11-06
+Owner order (same day): "bring the tools for the top three gaps, take the ideas of the rest, and write our own code where a tool is too
+heavy or awkward here". Pinned and run in the cloud session unless marked.
+| Technology | What we did | Decision | Source |
+|---|---|---|---|
+| three-bvh-csg 0.0.18 + three-mesh-bvh 0.9.18 (MIT) | Capped cutaways in `lib/xray.js`; `examples/industrial-study` identical across two runs | INTEGRATED (gpu profile, EXPERIMENTAL `industrial-3d`) | npm registry 2026-11-06 |
+| postprocessing 6.39.6 (Zlib) | Outline + ACES + vignette in one EffectComposer, `composer.render(0)` | INTEGRATED (gpu profile) | npm registry 2026-11-06 |
+| build123d (Apache-2.0) | Too heavy for every PC (OpenCascade wheel). Its idea — parts as pure functions of engineering parameters — rebuilt as `lib/mechparts.js` (involute gears, mesh phase, bolt circle, pump body, flange, tube, explodeAt) | ADAPTED; build123d kept as PLANNED profile `cad` for client STEP files | github.com/gumyr/build123d |
+| Lighthouse 13.6.0 (Apache-2.0) | Our own estimate `web/lib/vitals.mjs` (Lighthouse throttling, curves, weights; no Speed Index) + optional real run (`web speed --lighthouse`). Fixture: estimate 100, Lighthouse 100 | ADAPTED + optional INTEGRATE (profile `webperf`) | npm registry; lighthouse cli |
+| sharp (Apache-2.0) | Native addon not needed: FFmpeg already encodes WebP/AVIF. `web/lib/optimize.mjs` builds the srcset/picture markup | ADAPTED (idea only) | github.com/lovell/sharp |
+| fontTools (MIT) | `tools/font_subset.py` (all layout features, WOFF2, OFL rename); Plex Arabic 230 → 19 KB, shaping checked | INTEGRATED (profile `webperf`) | github.com/fonttools/fonttools |
+| Real-ESRGAN ncnn-Vulkan (BSD-3) | `lib/upscale.mjs` uses it when present; classic Lanczos route otherwise. AI route not run here (release download blocked) | INTEGRATED as optional, manual profile `upscale` | github.com/xinntao/Real-ESRGAN |
+| python-audio-separator 0.48.0 (MIT) | `lib/stems.mjs` uses it when present; classic mid/side route otherwise. AI route not run here (PyTorch not installed) | INTEGRATED as optional profile `stems` | PyPI 2026-11-06 |
+| Spark / Gaussian splats (MIT) | Idea: a splat cloud is one Object3D re-sorted by depth each frame. Spark sorts in a worker, so a seeked capture must wait for the sort of *that* camera before the screenshot, or frames depend on timing | LEARN: adopt only with a synchronous sort gate and a real capture | github.com/sparkjsdev/spark |
+| Chatterbox multilingual (MIT) | Ideas: two direction knobs (emotion intensity "exaggeration", pacing "cfg weight") map well onto our performance map; every generated file carries a watermark — our equivalent is the AI-voice disclosure line in CREDITS and the LEDGER | LEARN (archive, no Egyptian proof) | github.com/resemble-ai/chatterbox |
+| ACE-Step 1.5 (MIT) | Ideas: songs authored as section tags ([intro] [verse] [chorus]) plus style tags and an exact duration; "repaint" regenerates one section and keeps the rest. Our cue sheets can name sections the same way and re-score one section without touching the others | LEARN; generation DEFER (GPU) | github.com/ace-step/ACE-Step-1.5 |
+| Theatre.js (Apache-2.0 core) | Idea: keyframes live in a JSON state per object/property and the editor only scrubs it; our `track(keys, t)` already takes such keys, so a future Motion Lab export can write them | LEARN | github.com/theatre-js/theatre |
+| ComfyUI (GPL-3.0) | Idea: each graph node is cached by the hash of its inputs and only changed nodes re-run; our build already resumes finished slices — per-scene hashing would be the next step | LEARN | github.com/comfyanonymous/ComfyUI |
+## Emil Kowalski's skills (emilkowalski/skills, MIT) — adopted 2026-11-05
+Owner sent the /choreograph post: "learn this well". Cloned @ c8a7962, read, checked (text and links only: no installers, network calls
+or telemetry). **ADOPTED** as toolkit package `emil-skills` (13 web/motion skills + two cheatsheets; wrapper skill `emil-skills`).
+Left upstream: write-swift, animate-expo, ask-sonner, pick-ui-library (native apps and his React libraries). First use: the six gallery
+examples were re-choreographed by it (scroll reveals removed, one role-based hero entrance each; `web/gallery/LESSONS.md` §Motion).
+
+## Skill Leap AI — "You won't believe the websites Claude can build now" (YouTube 6m9Wihe9sJ8) — studied 2026-11-06
+Transcript + description only (owner's report). Method: 75 sites from one detailed prompt each, 11 business collections, live preview at
+three sizes, a form that fills the prompt, follow-up prompts, a `photos` folder, Claude Code over chat (it reviews its own work), effort set
+high, artifact link for a quick share, Netlify drag-and-drop + own domain. **Decision: LEARN** — the method is rebuilt on our stages
+(`web/prompts/`, `web edit`, `web reel`, `PUBLISH.md`). Its prompt library sits behind a sponsor form (HubSpot link) and was not opened;
+its "six steps" are not described, so nothing of its text is copied. Netlify/Unsplash: owner/client accounts only.

@@ -168,7 +168,8 @@ export async function doctor({ quiet = false, optional = true } = {}) {
   if (!quiet) {
     const w = Math.max(...rows.map((r) => r[0].length));
     console.log('\nSTUDIO DOCTOR');
-    for (const [name, ok, note] of rows) console.log(`  ${ok ? 'OK  ' : REQUIRED.has(name) ? 'FAIL' : 'WARN'}  ${name.padEnd(w)}  ${note ?? ''}`);
+    // A missing GPU encoder, libass or a small machine is a NOTE, never a FAIL beside "studio can run".
+    for (const [name, ok, note] of rows) console.log(`  ${ok ? 'OK  ' : REQUIRED.has(name) ? 'FAIL' : 'NOTE'}  ${name.padEnd(w)}  ${note ?? ''}`);
     console.log(`\n  verdict: ${report.ok ? 'studio can run' : 'missing required tools (see FAIL rows)'}\n`);
   }
   if (!optional) return report; // a partial check must not overwrite the full takes/doctor.json

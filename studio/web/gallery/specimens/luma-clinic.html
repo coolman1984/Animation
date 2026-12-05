@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لُمى لطب الأسنان — مثال عيادة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230E6A61%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="مثال تصميم لعيادة أسنان افتراضية. ليست عيادة حقيقية ولا تقبل حجوزات.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap">
 <style>
 :root{
-  --ink:#10292A; --ink2:#465B5C; --mute:#7A8B8C; --line:#E3EAE9; --bg:#FFFFFF; --soft:#F3F7F6;
+  --ink:#10292A; --ink2:#465B5C; --mute:#637171; --line:#E3EAE9; --bg:#FFFFFF; --soft:#F3F7F6;
   --teal:#0E6A61; --teal-ink:#FFFFFF; --teal-soft:#E2F1EE; --sand:#F8F3EC; --gold:#B7791F;
   --f:"Almarai",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; --ease:cubic-bezier(.2,.7,.2,1);
 }
@@ -93,7 +94,7 @@ h2.t{font:800 clamp(32px,3.6vw,50px)/1.35 var(--f);margin:8px 0 14px;text-wrap:b
 .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .doc{border-radius:22px;background:var(--soft);padding:26px;display:flex;gap:18px;align-items:flex-start}
 .av{flex:none;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font:800 24px var(--f);color:#fff}
-.doc h3{font:800 19px var(--f);margin:0}.doc span{color:var(--teal);font-size:14px}.doc p{margin:8px 0 0;color:var(--ink2);font-size:15px;line-height:1.8}
+.doc h3{font:800 19px var(--f);margin:0}.doc div>span{color:var(--teal);font-size:14px}.doc p{margin:8px 0 0;color:var(--ink2);font-size:15px;line-height:1.8}
 
 .faq{max-width:820px;margin:0 auto}
 details{border-bottom:1px solid var(--line);padding:6px 0}
@@ -121,10 +122,6 @@ details p{margin:0 0 18px;color:var(--ink2);max-width:62ch}
 footer{padding-block:30px 80px;color:var(--mute);font-size:14px}
 footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
-@supports (animation-timeline:view()){
-  .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 5% entry 50%}
-  @keyframes rv{from{opacity:0;transform:translateY(30px)}}
-}
 @media (max-width:1000px){
   nav ul{display:none}
   .hero .w{grid-template-columns:1fr;gap:40px}
@@ -142,6 +139,14 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .booking{padding:20px;border-radius:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Hero choreography (emil-skills/choreograph): one lead, support overlaps with shrinking gaps, decoration only fades;
+   one entrance per page, no scroll reveals; reduced motion = everything appears together with a short fade. */
+.in{animation:enter .6s cubic-bezier(.23,1,.32,1) both;animation-delay:var(--d,0ms)}
+.in.f{animation-name:fadeonly;animation-duration:.4s}
+@keyframes enter{from{opacity:0;transform:translateY(var(--y,8px))}}
+@keyframes fadeonly{from{opacity:0}}
+.btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.in,.in.f{animation:fadeonly .2s ease-out both!important;animation-delay:0ms!important}}
 </style>
 </head>
 <body>
@@ -157,18 +162,18 @@ footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <main>
 <section class="hero" style="padding-top:70px"><div class="w">
   <div>
-    <span class="pill"><i></i>مواعيد متاحة هذا الأسبوع</span>
-    <h1>علاج أسنان <em>واضح</em> من أول زيارة</h1>
-    <p class="lead">نشرح لك حالتك بالصور، ونكتب خطة العلاج وتكلفتها قبل أن نبدأ. بدون مفاجآت وبدون استعجال.</p>
-    <ul class="points">
+    <span class="pill in f"><i></i>مواعيد متاحة هذا الأسبوع</span>
+    <h1 class="in" style="--y:14px">علاج أسنان <em>واضح</em> من أول زيارة</h1>
+    <p class="lead in" style="--d:80ms;--y:8px">نشرح لك حالتك بالصور، ونكتب خطة العلاج وتكلفتها قبل أن نبدأ. بدون مفاجآت وبدون استعجال.</p>
+    <ul class="points in" style="--d:140ms;--y:6px">
       <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#E2F1EE"/><path d="M8 13.5l3.2 3.2L18 9.8" fill="none" stroke="#0E6A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>خطة علاج مكتوبة بالسعر قبل البدء</li>
       <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#E2F1EE"/><path d="M8 13.5l3.2 3.2L18 9.8" fill="none" stroke="#0E6A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>أدوات معقّمة ومغلّفة لكل مريض</li>
       <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#E2F1EE"/><path d="M8 13.5l3.2 3.2L18 9.8" fill="none" stroke="#0E6A61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>متابعة بعد كل جلسة عبر الهاتف</li>
     </ul>
-    <div class="rate"><span class="stars" aria-hidden="true">★★★★★</span><span>تقييمات توضيحية لعيادة افتراضية</span></div>
+    <div class="rate in f" style="--d:220ms"><span class="stars" aria-hidden="true">★★★★★</span><span>تقييمات توضيحية لعيادة افتراضية</span></div>
   </div>
 
-  <form class="booking" id="book" aria-labelledby="bk">
+  <form class="booking in" style="--d:120ms;--y:12px" id="book" aria-labelledby="bk">
     <h2 id="bk">احجز موعدك</h2><p class="sub">الكشف الأول ٣٠ دقيقة، ويشمل الأشعة إن لزم.</p>
     <label class="lbl" for="svc">نوع الزيارة</label>
     <select id="svc"><option>كشف وفحص شامل</option><option>تنظيف وتلميع</option><option>حشو أو علاج عصب</option><option>استشارة تقويم</option><option>تبييض الأسنان</option></select>

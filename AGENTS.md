@@ -1,5 +1,10 @@
 # Animation repo — instructions for every AI agent
 
+## HARD RULE — Hallmark first (owner order, 2026-11-09)
+**Hallmark is mandatory and loads first (owner order, 2026-11-09):** any app, website, page or UI work from this repo MUST load skill `hallmark` (`.claude/skills/hallmark/` → `studio/toolkit/hallmark/`) and follow it before any other design skill. Other design skills only supplement it; where they conflict, Hallmark wins. Never invent metrics/testimonials/logos; no secrets in the repo; company name must not appear in public-facing content.
+
+Vendored copy + scripts: `studio/toolkit/hallmark/`. Wrapper: `.claude/skills/hallmark/` (mirrored to `.agents/skills/hallmark/` by `node studio/studio.mjs agents --sync`). Web loop still uses stages A–D in `studio/web/WEB.md`, but only under Hallmark.
+
 The [repository handbook](README.md) routes project types, skills, history, troubleshooting and documentation upkeep. The rules and source guides below govern implementation.
 
 Before relevant 3D, inspection, animation or editing work, also read [REFERENCE_PACK_3D_AND_DIGITAL_TWINS.md](REFERENCE_PACK_3D_AND_DIGITAL_TWINS.md) and record the references selected for the task.
@@ -28,15 +33,15 @@ logos, copy or honesty, the house method wins; engineering rules (testing policy
 This repo is a code-driven film studio. Everything lives in `studio/` (start with `studio/WORKFLOW.md` and `studio/SKILLS.md`).
 Front door: `node studio/studio.mjs` (`caps`, `new`, `route`, `setup`, `doctor`, `agents`). Architecture, the capability registry and maturity
 rules: `studio/PLATFORM.md` + `studio/capabilities.json`. Speech, narration, transcripts, dubbing and the final mix: skill `voice-director` / `studio/VOICE_STUDIO.md`.
-Watch and approve an export: `node studio/studio.mjs review <film>`. Browser: private headless Chrome by default; if Chrome must come from an approved
+Watch and approve an export: `node studio/studio.mjs review <film>`. YouTube videos and Shorts: `studio/YOUTUBE.md` (format `shorts`, upload pack `node studio/studio.mjs youtube <video>`). Browser: private headless Chrome by default; if Chrome must come from an approved
 launcher, set `STUDIO_CDP_URL` (attach mode, isolated context; one film = one mode). New tools follow learn → adapt → integrate (skill `technology-scout`, dated `studio/TECH_RADAR.md`).
 The skill library is in `.claude/skills/` (Agent Skills format; mirrored to `.agents/skills/` by `node studio/studio.mjs agents --sync` — edit
 `.claude/skills/` only). Read `film-director` first for any video request.
 Studio tools for any MCP client: `node studio/mcp/server.mjs` (client configs: `.mcp.json`, `.codex/config.toml`, `.gemini/settings.json`,
 `.cursor/mcp.json`, `.vscode/mcp.json`).
 Third-party agent tools (owner order 2026-10-24): `studio/toolkit/README.md` — Impeccable, UI UX Pro Max, diagram-design, img2threejs,
-HyperFrames, video-shotcraft, Blender MCP, Penpot, Lemo styles, each behind a wrapper skill; `node studio/studio.mjs toolkit`. The house method still decides taste.
-Websites: `studio/web/WEB.md` (skill `web-director`; `node studio/studio.mjs web plan|build|check|serve|audit`). **Every site or web animation we build or improve runs ONE workflow (owner orders, 2026-10-19; WEB.md "One workflow"): A creative direction (taste-skill) → B design system (UI UX Pro Max) → C build + animate from a motion storyboard with the minimum tech (CSS / Motion / GSAP+ScrollTrigger / Three.js / SVG-Canvas) → D critique and polish (Impeccable), recorded in the site's DESIGN.md, checked in a real browser at phone/tablet/desktop, and measured before and after with `web audit` for a redesign.** Never commit `studio/takes/` or `studio/out/` (or `studio/web/sites/*/dist/`). Owner speaks Egyptian Arabic and is not technical:
+HyperFrames, video-shotcraft, Blender MCP, Penpot, Lemo styles, Emil Kowalski's interface skills (2026-11-10), each behind a wrapper skill; `node studio/studio.mjs toolkit`. The house method still decides taste.
+Websites: **the level to reach is `studio/web/FOUNDATION.md` (owner order 2026-11-10: the "Fable 5.2" studies; world brief first, twelve laws, stage-D bar)**; `studio/web/WEB.md` (skill `web-director`; `node studio/studio.mjs web plan|build|check|serve|audit`). **Every site or web animation we build or improve runs ONE workflow (owner orders, 2026-10-19; WEB.md "One workflow"): A creative direction (taste-skill) → B design system (UI UX Pro Max) → C build + animate from a motion storyboard with the minimum tech (CSS / Motion / GSAP+ScrollTrigger / Three.js / SVG-Canvas) → D critique and polish (Impeccable), recorded in the site's DESIGN.md, checked in a real browser at phone/tablet/desktop, and measured before and after with `web audit` for a redesign.** Never commit `studio/takes/` or `studio/out/` (or `studio/web/sites/*/dist/`). Owner speaks Egyptian Arabic and is not technical:
 reports go conclusion-first, simple words.
 
 For production speed and art direction, read `studio/WORKFLOW.md` before the film-director phases.
@@ -75,6 +80,10 @@ Record licence and attribution for every file used (in the film's LEDGER too). A
 filter; CC0 / BY / BY-SA; never NC/ND, never `--any-license`). If nothing fits, say so in the LEDGER, then use the house synths (`lib/sfx.mjs`).
 Studio Engine films: `--download=<engine film>` saves into `studio-engine/films/<film>/assets/sfx/`; place the file with `audio.sounds` in the spec
 (its licence is read from `CREDITS.json`, and a final build refuses a sound without one).
+
+**Pull requests (owner order, 2026-12-04):** when a requested scope closes and is pushed, open the pull request to `main` yourself, in every repo
+the scope touched, without asking the owner first. Auto-merge is off in these repos and merging stays the owner's click: say in the report
+that the request is open and link it.
 
 **AI mailbox (owner order, 2026-10-10):** Claude, Codex and Grok share the private repo `coolman1984/Inbox`. At the start of
 every session, attach or clone it and read the open messages in `inbox/<your-name>/` before other work. When you need something you

@@ -4,29 +4,48 @@ Added 2026-10-16 (owner: "the repo should help build complete websites on the in
 A site is ONE `web/sites/<name>/site.json`; the studio turns it into a fast static site (no build tools, no dependencies) and checks it
 in a real browser the way a top studio checks before launch. Same philosophy as the films: plan → write → check → deliver.
 
+**Foundation — the level every site must reach (owner order, 2026-11-10): [FOUNDATION.md](FOUNDATION.md).** The owner chose the 76 "Claude Fable 5.2" HTML studies (miaai-lab.github.io/Claude-Fable-5.2-HTML-Files) as exactly the level they want. Every site starts with a world brief (`templates/WORLD_BRIEF.md` → DESIGN.md §0) and is judged against FOUNDATION.md's twelve laws and its bar in stage D: one concept the interface itself proves, one material and geometry, one signature moment on a real model, drawn or real material (never stock), exact palette, type by role, specific copy, motion written as numbers, a full craft floor, self-contained. Where an older taste rule below disagrees, FOUNDATION.md wins; workflow, gates and honesty rules stay.
+
 ## The loop (new site; the stages and the redesign path are in "One workflow" below)
 1. **Be ambitious first** (after Felix Rieseberg's "be ambitious" prompt): before any line, answer in `ambition`:
    what would the best studio in this field build for this client · the rawest real material to start from (the client's photos, words,
    product, menu, numbers) · the specific methods and tools they would use. Then pick a style: `node studio/studio.mjs web styles`.
 2. **Plan:** `node studio/studio.mjs web plan <site> --brand=… --style=paper-editorial|ink-studio|clay-3d --lang=ar|en --cta=… --problem=… --promise=…`
    (MCP `web_plan`) → the house structure: hero (promise + one action) → problem → features → sticky steps → collection → FAQ → closing action.
-   Remove, reorder or add sections (`hero, problem, features, steps, collection` (alias `ring`)`, stats, quote, marquee, faq, cta`) to fit the client.
+   Remove, reorder or add sections (`hero, problem, features, steps, story, collection` (alias `ring`)`, stats, quote, marquee, faq, cta`) to fit the client.
    Links must be https/http/mailto/tel, `#section-id` (the id must exist) or relative; each section type has its required text (`web build` names what is missing).
+   A ready brief per business type: `node studio/studio.mjs web prompts` → `web prompt <id> --site=<site>` ("Prompt library" below).
 3. **Write** every ‹…› in the client's words (Egyptian Arabic for ads, as the brand writes Latin names). The build refuses placeholders,
    numbers without a source, quotes without a real name and source, images without alt text.
 4. **Build:** `node studio/studio.mjs web build <site>` → `web/sites/<site>/dist/` (index.html, assets/site.css, assets/motion.js, fonts).
 5. **Check:** `node studio/studio.mjs web check <site>` (MCP `web_check`, returns the screenshot strips as images): phone 390, tablet 820,
    desktop 1440 — sideways scroll, image alt / broken images, WCAG AA contrast, type ≥ 14 px, tap targets ≥ 44 px, motion never hides
    content (after scrolling AND on the first screen), reduced motion = a still complete page, title/description/lang/dir/viewport,
-   script errors, total weight. Red lights block; look at the strips too (a gate cannot judge taste).
+   script errors, total weight, **missing files** (a stylesheet, script, font or photo the page asks for and does not get is red; a page
+   with no tab icon is a yellow note) and **names** (a link, button or field a screen reader cannot name is red; a repeated id is yellow).
+   Red lights block; look at the strips too (a gate cannot judge taste). Each line shows the first few findings: `--all`
+   (MCP `web_check` with `all: true`) lists every one, which is what you need while fixing. A carousel that scrolls sideways inside
+   its own box is not page overflow.
+   **What the build writes for you (2026-11-11):** a tab icon in the site's colours, `og:type`/`og:site_name`/`twitter:card`, and, only
+   when site.json gives them, `"url"` (public https address → canonical link + `og:url`) and `"shareImage"` (the picture WhatsApp and
+   Facebook show). `layout.width` narrow/standard/wide = 960/1180/1440 px. Buttons answer hover (an inner line) and press (2 %) and stay
+   in place; in-page links land below the sticky header; the page prints complete.
+   **What the build refuses (2026-11-11):** a missing title or brand name, a section without its heading or an item without its text
+   (an empty `<h2>` or the word "undefined" never reaches a page), a link that is not `#anchor`, http(s), `mailto:`, `tel:`, `sms:`,
+   `whatsapp:` or a relative page, and an in-page link that points at no section.
    **Taste lights** (yellow, 2026-10-19; adapted from taste-skill, MIT, and Impeccable, Apache-2.0): headlines ≤ 2 lines, ≤ 2 typefaces,
    no decorative gradients / resting shadows / glows, neutrals tinted toward the brand, no grey text on colour, no tiny tracked caps,
    body lines ≤ ~75 characters, no bounce easing, no blank stretch over half a screen (scroll scenes excepted), ≥ 8 moving elements,
    hero media ≥ 40 % of the first desktop screen. Fix each yellow or defend it to a designer in one sentence in the report.
 6. **Preview:** `node studio/studio.mjs web serve <site>`. **Publish:** `dist/` is a plain folder: GitHub Pages, Netlify or any static host
-   (publishing needs the owner's account; say so, never claim a site is live without the URL).
+   (publishing needs the owner's account; say so, never claim a site is live without the URL). Both ways and the «انشر» rule: `PUBLISH.md`.
 
 Use the [design reference catalog](../../docs/studio/DESIGN-SOURCES.md) to select references and record transferable design decisions in DESIGN.md §A.
+
+## HARD RULE — Hallmark first (owner order, 2026-11-09)
+**Hallmark is mandatory and loads first (owner order, 2026-11-09):** any app, website, page or UI work from this repo MUST load skill `hallmark` (`.claude/skills/hallmark/` → `studio/toolkit/hallmark/`) and follow it before any other design skill. Other design skills only supplement it; where they conflict, Hallmark wins. Never invent metrics/testimonials/logos; no secrets in the repo; company name must not appear in public-facing content.
+
+Hallmark sits above the A→B→C→D loop: load `hallmark` and follow its Floor/gates/theme deal before taste-skill, UI UX Pro Max, build/motion, or Impeccable. Those stages still run and record in DESIGN.md, but only as supplements. Run `node studio/toolkit/hallmark/scripts/sloplint.mjs <output> --render` before handoff.
 
 ## One workflow — mandatory for every site and web animation (owner orders, 2026-10-19)
 Every website or web animation we build or **improve** runs four stages, each owned by one tool, recorded in `web/sites/<site>/DESIGN.md`
@@ -37,6 +56,7 @@ rules unless the owner asks otherwise. Free tools only; never a paid API without
 
 | Stage | Owner tool (licence) | Output |
 |---|---|---|
+| 0. **Hallmark (mandatory)** | **hallmark** (Nutlope, MIT, vendored) | Load first for every app/site/UI: Floor, theme deal, layout, gates; run sloplint; other stages only supplement — DESIGN.md stamp + log |
 | A. Creative direction | **taste-skill** (Leonxlnx, MIT) | business/audience/purpose, 8–12 things only this client has, references studied, **three genuinely different directions**, the chosen one + why, the idea sentence (competitor test), storytelling, composition, imagery, type and motion personality — DESIGN.md §A |
 | B. Design architecture | **UI UX Pro Max** (nextlevelbuilder, MIT) | the industry rule followed; colour tokens (≤ 6, tinted neutrals, ≥ 4.5:1), dark mode if it fits, 2 Arabic-capable families, ≤ 5 sizes, spacing/grid, components and states, phone/tablet/desktop rules — DESIGN.md §B, then `site.json` / CSS variables |
 | C. Build and animate | the animation layer (below); **GSAP** via skill `gsap-skills` only when the table's GSAP row is the one that fits | pages in the project's existing technology, built from §B, moving by the **motion storyboard** (DESIGN.md §C: what moves, when, why, how it answers the user, which tech, the reduced-motion state) |
@@ -50,6 +70,7 @@ rules unless the owner asks otherwise. Free tools only; never a paid API without
 | cinematic sequences, scroll storytelling, pinned scenes, synchronized timelines | GSAP + ScrollTrigger (GreenSock standard no-charge licence, not MIT) | skill `gsap-skills`; add per site, pinned version, credited; check the licence for that client |
 | immersive 3D objects and scenes | Three.js | vendored by `node studio/studio.mjs setup gpu` (`capabilities.json`) |
 | custom 2D graphics, drawn lines, morphs, particles | SVG / Canvas (PixiJS for heavy 2D) | inline SVG; PixiJS in `setup gpu` |
+**Groups of moving parts follow skill `emil-skills` → `choreograph` (2026-11-05):** cast lead / support / decoration / static, one entrance per container, no scroll reveal on every section, no stagger on repeated surfaces, timeline written in DESIGN.md §C first; RTL flips his directions.
 Every moving thing: transform/opacity first, ease-out settles (no bounce/elastic), one lead movement with overlapping secondary ones,
 a still complete page under `prefers-reduced-motion`, no layout shift.
 
@@ -63,6 +84,7 @@ a still complete page under `prefers-reduced-motion`, no layout shift.
   owner may add the full plugin on his PC (`/plugin marketplace add pbakaus/impeccable`, `DO_NOT_TRACK=1`).
 - **A:** taste-skill stays an install on the owner's PC (`/plugin marketplace add Leonxlnx/taste-skill`) or the studio's taste pass below.
 - **C, when the GSAP row is the minimum that does the job:** skill `gsap-skills` (`studio/toolkit/gsap-skills/`, official GreenSock skills, MIT — core, timeline, scrolltrigger, plugins, utils, react, frameworks, performance). The GSAP library is not vendored and is not MIT: GreenSock's standard no-charge licence (gsap.com/standard-license). Check it per client, pin the version, credit GreenSock in DESIGN.md §C. Reduced motion stays a still complete page (`gsap.matchMedia()`).
+- **Interface layer (added 2026-11-10):** skill `emil-skills` (Emil Kowalski, MIT, vendored) — stage C: should it animate, easing and duration numbers, choreography, gestures, `mobile-native` phone fixes; stage D: `review-animations` (strict), `break-ui` (worst-case data, Arabic names), `animation-performance`. Its React/library advice becomes CSS/WAAPI on our static sites.
 - **Also for sites:** skill `diagram-design` (a diagram as inline SVG), skill `img2threejs` (a real product as live Three.js, stage C 3D row),
   skill `penpot-mcp` (the client's Penpot file → §B), skill `video-shotcraft` (the site's promo film from its real pages).
 - **Landing pages (added 2026-10-25):** skill `landing-page-design` feeds §A (one action, intake, above-the-fold order, layout type A–D,
@@ -128,9 +150,30 @@ The owner's wall of website directions and the rating of existing work: `node st
 
 A static page for one object's parts: procedural geometry (no downloaded model), an explode slider, hotspot labels with leader lines, a note on click, pointer and keyboard orbit, and a tour. Parts live in `parts.json` (`id`, `label`, `note`, `offset`, `colour`) so another object can reuse the page. Arabic labels stay whole strings (`lang="ar"` `dir="rtl"`). `?t=seconds` and `window.anatomyRender(t)` are a pure function of time, so a film can sample the same scene out of order. Three.js only (MIT): a tree-shaken subset of 0.186.1 lives in the folder so the audit can load it. A flat SVG diagram belongs to `diagram-design`; a mesh rebuilt from a photograph belongs to `img2threejs`. See the folder README.
 
+## Delivery weight and speed (2026-11-06)
+After `web build`: `node studio/studio.mjs web optimize <site>` (or `images` / `fonts` alone).
+- **Images** (`web/lib/optimize.mjs`, FFmpeg only — sharp's idea without its native addon): each local JPG/PNG/WebP `<img>` becomes a
+  `<picture>` with WebP (and AVIF with `--avif`) at 480/800/1200/1600/2000 px up to the source width, `sizes` from the `width`
+  attribute, `width`/`height` filled in, `loading="lazy"` below the first image. Remote images are left alone.
+- **Fonts** (fontTools via `tools/font_subset.py`, `setup webperf`): every font in the CSS is cut to the characters the pages show,
+  all OpenType features kept (Arabic joining forms survive), saved as WOFF2, and **renamed** — a subset is an OFL Modified Version
+  and IBM Plex reserves the name "Plex". The full files are removed from `dist/`.
+- **Speed** `node studio/studio.mjs web speed <site>` (or `<label> --dir=<folder>` for any static site): our phone estimate
+  (Lighthouse's throttling, curves and weights; Speed Index left out) plus image, font and render-blocking findings.
+  `--lighthouse` runs real Lighthouse 13.6.0 from `studio/vendor` with our Chromium. Fixture (2026-11-06): 85 → 100, 910 → 95 KB;
+  real Lighthouse 100 on the same page.
+
+## Build swarm — a page that builds itself (2026-11-07)
+`web/motion/build-swarm.js` + `build-swarm.css` (owner reference: a recording of a site built by a swarm of cursors). Mark sections
+`data-build-section` and parts `data-build="text|num|media|box"` (`data-to` for numbers), add `<div data-build-bar></div>` and call
+`BuildSwarm.start({ agents: 6 })`. Agents select each part with a live W × H box and guides, then reveal it (words in reading order,
+rolling digits, placeholder → photo). Parts already scrolled past finish instantly; reduced motion and no-JS get the finished page.
+First use: `gallery/specimens/masar-coach.html` (record: `masar-coach.DESIGN.md`).
+
 ## Not built yet (honest list)
 Multi-page sites with View Transitions, forms with a backend, CMS, payments, analytics, a brand kit scanned from an existing site
-(needs network access), and the automatic promo film of a finished site (planned: the page-flyover style card).
+(needs network access). The site's promo reel exists as a plain scroll capture (`web reel`, below); a designed page-flyover film with
+titles and music is still a film job for the Studio Engine.
 
 
 ## Owner update — 2026-11-03: content-first, no decorative defaults
@@ -139,3 +182,48 @@ This instruction supersedes earlier default section/effect recipes and motion/me
 
 ## Reference-led composition upgrade — 2026-11-03
 The owner's supplied visual references now guide composition, imagery, type and mobile art direction (`studio/web/ART_DIRECTION.md`). Presets remain fallbacks: per-site theme tokens/fonts and hero/features/width composition controls are validated, contrast checked, and browser-tested. Preserve intentional gradients, shadows and depth when justified; the earlier cleanup only removes automatic decorative defaults. Controls alone do not certify artistic quality. Uses existing font assets; no new third-party imagery.
+
+## Prompt library, hero motion and the one-day site — 2026-11-06
+Learned from the Skill Leap AI video "You won't believe the websites Claude can build now" (YouTube 6m9Wihe9sJ8; transcript and
+description only): a library of detailed prompts grouped by business, each tied to a live example on three screen sizes, a form that
+fills the business details, follow-up prompts, a `photos` folder, a quick share link and a real host with the client's domain. Its
+external prompt library sits behind a sponsor form and was not opened; its "six steps" are never explained, so none are copied.
+Built on top of what was here (this file's loop and stages A–D), not from scratch:
+
+- **Prompt library** (`prompts/README.md`): 7 groups, 12 briefs, each tied to a gallery example. `node studio/studio.mjs web prompts [group]`;
+  `web prompt <id> [--site=<site>] [--lang=ar|en]` prints `prompts/PROMPT_TEMPLATE.md` (business → design → photo conditions → steps →
+  check on three sizes) with every `{{slot}}` filled from that `site.json`, or left as a visible `‹slot›` the build refuses.
+- **Follow-ups:** `prompts/FOLLOW_UPS.md` — twelve one-change prompts (brand colours, font, fix the phone, calm the motion, swap photos, real contacts…).
+- **Three sizes for the client:** `gallery/devices.html` shows any example at 390 / 820 / 1440 side by side, live (`?site=<id>`).
+- **Hero motion** (one per site, only when it means something for the business): section `type: "story"` with `shape`
+  `pipe | trajectory | timeline | pen`, `why` (required: what it says about the business; repeat it in DESIGN.md §C) and `items` (stations).
+  The line is drawn by the scroll through its section and a tip follows it; without JavaScript or with reduced motion it is fully drawn and every
+  station readable. The build refuses a second one. This honours the 2026-11-03 rule: no decorative default, an authored choice with a reason.
+  Five gallery examples show richer versions (pipe, 3D bottle, pen, edit timeline, two panels).
+- **3D without images:** the gallery's `bunn-coldbrew` builds a product from Three.js primitives (the vendored subset in
+  `explainers/anatomy/engine`) that turns with the scroll, and swaps to a still SVG on reduced motion, data saver, ≤ 2 CPU cores or
+  ≤ 2 GB memory, or no WebGL. A real product from a photo: skill `img2threejs`.
+- **Two panels:** `sahm-offer` — reading panel at inline-start, sticky picture panel at inline-end; logical properties only, so Arabic and
+  English flip by `dir`. Phones get a sticky picture strip and a bottom tab bar.
+- **Photos folder:** `web/sites/<site>/photos/` + `photos/CREDITS.json` (`[{ file, source, author, licence }]`). `web build` copies every
+  photo into `dist/photos/` and warns for any photo without source and licence (`ASSETS.md`). No photos → product in code or a text-led page.
+- **Placeholder contacts:** `web build` warns on 555 numbers, repeated or sequential digits, `example.com`/`test@` emails (skill `data-honesty`).
+- **Edit one section:** `node studio/studio.mjs web edit <site> --section=<id>` prints that section's JSON; `--file=<json>` swaps only it,
+  validates, rebuilds and re-checks: the lights still cover the page (one section can break the page), the screenshots show only that
+  section at 390 / 820 / 1440 (fixed and sticky bars hidden for the shot).
+- **One folder:** `web build` checks `dist/` is portable (relative paths that exist, no `http:`); a problem prints as `not portable: …`.
+- **Publishing:** `PUBLISH.md` — a private preview link (Claude artifact; only the owner changes sharing) or Netlify drag-and-drop +
+  the client's own domain. Never without the owner's «انشر»; no agent buys a domain or creates an account.
+- **Owner review from the phone:** `web check` and `web edit` write `takes/web/<site>/REVIEW.md` (the strips + «تمام ولا تعديل؟» + the
+  non-green lights in Egyptian Arabic). Send the strips to the owner (Claude: SendUserFile; others: the paths) and wait for the answer.
+- **Thinking effort:** a whole site (stages A–D) at the host's highest reasoning setting; a follow-up or one-section edit at medium
+  (`../ANY_MODEL.md`). Host settings, not repository parameters.
+- **Promo reel of a site:** `node studio/studio.mjs web reel <site> [--seconds=12]` films the built site scrolling on a 360 × 640 phone at
+  3× and encodes `takes/web/<site>/reel.mp4` (1080 × 1920, H.264, 30 fps); hold → ease → hold, a pure function of the frame. Time-based
+  page animations still run in real time. Content-factory posts it only after the owner approves (`../../content-factory/README.md`).
+- **The one-day site package:** `../../COMPANY.md`.
+
+**Vision brief assessment (VISION_3D_AND_MOTION.md):** exploded/reassembly and ghosted interior — already in `nabaa-industrial`, referenced
+by the `pump-factory` brief; cutaway — not applicable to these sites; working parts — used where they explain (beans at the "bean" station of
+the bottle, water in the pipe); cinematic presentation — the scroll-driven hero motions and the reel; editing — the `wasla-studio` timeline
+shows the edit process. No industrial scene was built in this scope.

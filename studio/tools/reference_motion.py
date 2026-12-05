@@ -3,6 +3,17 @@ import argparse, json, math
 from pathlib import Path
 import sys as _sys; [s.reconfigure(encoding='utf-8') for s in (_sys.stdout, _sys.stderr)]  # Windows pipes default to cp1252; Arabic/≈ output crashed
 
+# Thresholds are RATES (per second), not per sampled pair: a slow creeping push-in (0.15-0.35 % scale per frame at 30 fps,
+# the cartoon-shorts reference) was read as a pan, or missed, by the old per-pair 0.7 % test (2026-12-04, synthetic zoom check).
+ZOOM_PER_S, TURN_PER_S, MOVE_PER_S = .02, .02, .004
+def classify(scale, angle, shift, dt):
+    zoom = math.log(max(scale, 1e-6)) / max(dt, 1e-6)
+    if zoom > ZOOM_PER_S: return 'camera-like push / whole-scene scale' + (' (slow creep)' if zoom < .15 else '')
+    if zoom < -ZOOM_PER_S: return 'camera-like pull / whole-scene scale' + (' (slow creep)' if zoom > -.15 else '')
+    if abs(angle) / max(dt, 1e-6) > TURN_PER_S: return 'rotation candidate'
+    if shift / max(dt, 1e-6) > MOVE_PER_S: return 'pan/truck or whole-scene translation'
+    return 'hold (no measurable global motion)'
+
 def analyze(path, duration, cuts, fps=6):
     import cv2
     import numpy as np
@@ -41,7 +52,7 @@ def analyze(path, duration, cuts, fps=6):
                                     k=(a[:,0]>=col*160)&(a[:,0]<(col+1)*160)&(a[:,1]>=row*90)&(a[:,1]<(row+1)*90)
                                     if k.any(): local.append({'region':[col/2,row/2,.5,.5],'residualPixels':float(np.median(residual[k])),'flow':(np.median(flow[k],axis=0)/[320,180]).tolist()})
                             global_valid=float(inliers.mean())>.6 and coverage>.35
-                            kind='camera-like push / whole-scene scale' if scale>1.007 else 'camera-like pull / whole-scene scale' if scale<.993 else 'rotation candidate' if abs(angle)>.01 else 'pan/truck or whole-scene translation'
+                            kind=classify(scale, angle, float(np.linalg.norm(d/[320,180])), float(t-prev_t))
                             pairs.append({'start':float(prev_t),'t':float(t),'requestedTime':float(t),'decodeTime':float(cap.get(cv2.CAP_PROP_POS_MSEC)/1000),'dx':float(d[0]/320),'dy':float(d[1]/180),'speed':float(np.linalg.norm(d/[320,180])/dt),'scale':scale,'rotation':angle,'globalValid':global_valid,'classification':kind if global_valid else 'local/object motion or weak global estimate','confidence':float(min(.8,inliers.mean()*coverage)),'local':local,'possibleParallax':bool(global_valid and np.percentile(residual,75)>2),'alternatives':['2D composition animation','physical camera motion','multiple object movements'],'trackedFeatures':len(a)})
             prev, prev_t = g, float(t)
     finally: cap.release()
