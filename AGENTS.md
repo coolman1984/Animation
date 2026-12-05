@@ -77,9 +77,11 @@ appends its licence + attribution to `CREDITS.json`/`CREDITS.md`) before any oth
 Record licence and attribution for every file used (in the film's LEDGER too). Ads and paid use: commercial-safe licences only (the default
 filter; CC0 / BY / BY-SA; never NC/ND, never `--any-license`). If nothing fits, say so in the LEDGER, then use the house synths (`lib/sfx.mjs`).
 
-**Pull requests (owner order, 2026-12-04):** when a requested scope closes and is pushed, open the pull request to `main` yourself, in every repo
-the scope touched, without asking the owner first. Auto-merge is off in these repos and merging stays the owner's click: say in the report
-that the request is open and link it.
+**Pull requests and merging (owner orders 2026-12-04, 2026-12-05):** when a requested scope closes and is pushed, open the pull request to `main`
+yourself, in every repo the scope touched, and **merge it yourself** without asking the owner ("merge everything from any branch automatically,
+always"). Before merging: bring `main` into the branch, resolve conflicts keeping both sides' intent, run `npm test` (quick suite) green, and wait for
+CI where it runs. A failure caused by an outside site (a download 403) is noted on the request, not a reason to hold. Also merge other branches that are
+ahead of `main` the same way. Report the merged links to the owner.
 
 **AI mailbox (owner order, 2026-10-10):** Claude, Codex and Grok share the private repo `coolman1984/Inbox`. At the start of
 every session, attach or clone it and read the open messages in `inbox/<your-name>/` before other work. When you need something you

@@ -5,6 +5,14 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+
+## 2026-12-05 — Merge everything, always (owner order)
+
+Owner order: "merge automatically, always, everything from any branch that needs merging". `AGENTS.md` now says agents open AND merge their pull requests
+(main brought in, conflicts resolved keeping both intents, quick suite green, CI waited for). Merged today: Animation #51, #38, #43, #47, #53 (Rave Studio,
+had no request), #54 (the 2026-11-09 engine audit, had no request; its fixes carried onto main's newer code: build lock, review token, "//host" links
+refused, doctor rows by name, collection alias, real image sizes, Meta reel band, taste judges the newest final), and Video-Creation #1.
+Evidence: quick suite 202 pass / 0 fail on the audit merge; CI on each request.
 ## 2026-12-05 — First Arabic cartoon Short: "the bridge" (bridge-ar)
 
 Owner order: "make the first cartoon Short about the bridge story, in Arabic, with a man's voice (Edge TTS?)".
