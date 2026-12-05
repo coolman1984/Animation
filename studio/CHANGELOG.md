@@ -79,6 +79,17 @@ Owner order (a YouTube video, "get this tool and put it on the Animation repo"):
 - **Left out on purpose:** `references/frames` and `references/sheets` (about 18 MB of another channel's frames; upstream says study only). Code was read: no network calls,
   only ffmpeg subprocesses.
 - **Caveat:** its render route uses Remotion (company licence above 3 people). Not run here; no film made with it yet.
+## 2026-11-19 — Rave Studio: 3D concert visualiser, two-deck DJ, lighting desk, director, layers, recording (Blender + Godot)
+
+Owner (2026-11-19, with three "Trance Plus" pages and two stage references): go beyond them to world level, use Blender and
+Godot, transitions, layers, far more controls, recording, mixing, a full DJ, 3D and effects.
+Built `studio/web/rave-studio/` (see its README and DESIGN): one offline HTML file (~1.5 MB) with four worlds, Blender-modelled
+stage assets (GLB + a Cycles key-art render), a live trance generator (4 original tracks) and file decks with offline
+analysis (colour waveform, tempo, beat grid, drops found ahead), mixer with auto transition, master FX with a tempo-locked
+trance gate, a lighting desk that follows song sections, an eight-shot director with ten transitions, a layer compositor,
+video + WAV + PNG recording, MIDI learn, scene memories and a Godot 4.5 companion that loads the same GLB and renders
+offline movies. Proved: no page errors desktop/phone; audio measured; WAV/video/PNG files written; a 20 s Godot movie
+synced to a mix recorded from the web app. Not proved: real phone GPU, Safari, a MIDI device, the owner's verdict.
 
 ## 2026-11-11 — Improvement pass: front door, servers, any-model door, web builder and the gallery
 
