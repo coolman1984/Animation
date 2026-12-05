@@ -567,6 +567,13 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
   with no measuring; a fixed `seed` keeps strokes still across frames, `seed + floor(frame / 4)` gives a deliberate boil.
 - **Sounds when the web is blocked:** git still works, so a sparse clone of a CC-licensed sound repo is the reliable route (`setup sfxlib`).
 
+## THE FACTORY line — 2026-12-05 (`FACTORY.md`, `lib/factory.mjs`)
+- Words place everything: scene = first word − 0.25 s; a cut `on` a word = word − 2 frames; a number `land`s on its word; a sound cue = word − 5 frames.
+- Captions: break on punctuation, then balanced chunks (≤ 5 words, no weak last word); `caption: "a / b"` overrides; a number's `sub` lines replace the caption.
+- Mix in one ffmpeg graph: voice · beds (loop, fade, stop on a scene) · file cues · synth hits · music (end-aligned) — music and beds ducked under
+  every voice span by a volume expression (−8 to −12 dB, 0.2 s down, 0.3 s up) → loudnorm −14 LUFS / −1.5 dBTP.
+- Stills gate: one frame per shot at 60 % of its length → sheet; a frame whose 10th–90th percentile luma spread is under 12 is "flat" (fails).
+
 ## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
 - **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
   (no baked text); labels, captions and sound go on top in the edit.

@@ -19,7 +19,11 @@ Jules, Aider, Zed, Warp, goose, OpenCode and other AGENTS.md readers load it dir
 **Not Claude? Start with `studio/ANY_MODEL.md`:** the ladder (what to build for your model's strengths), the film loop, the MCP tools and the
 director's kit (`node studio/studio.mjs director plan|review|inspect`: house-method plan, house critic, eyes for models without vision).
 
-**New films are made with the Studio Engine:** read `studio/studio-engine/STUDIO.md` first (one spec file + one command, 30 fps default, formats youtube | reel).
+**New films are made in THE FACTORY (owner order, 2026-12-05: one production line we agree on and keep improving):** read `studio/FACTORY.md` first.
+One episode folder (`studio/episodes/<name>/script.json` + research), one engine (`studio/engines/remotion/src/factory/`), six stages with gates
+(`node studio/studio.mjs factory check|voice|stills|draft|final|pack <episode>`). New shot kinds go into the engine, never ad hoc in an episode; every
+caught mistake becomes an engine fix + test or a line in `studio/FACTORY_LESSONS.md`. The other engines (Studio Engine `studio/studio-engine/STUDIO.md`
+for kinetic-type ads, `story.mjs`, composer `film.js`, Motion Canvas) are frozen: kept runnable for their films, not extended; their looks are ported into factory shot kinds.
 Read `STATUS.md` first for current scope, verification evidence and the finite completion contract.
 Update it when a requested scope closes. Completed work and deferred ideas are not an automatic task queue.
 At most two correction rounds per requested scope: then record DONE or BLOCKED and stop as specified there.

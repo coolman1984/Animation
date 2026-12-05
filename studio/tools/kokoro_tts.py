@@ -14,7 +14,7 @@ import json, os, sys
 
 STUDIO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(STUDIO, 'models')
-CANDIDATES = ['kokoro-multi-lang-v1_0', 'kokoro-int8-multi-lang-v1_0']
+CANDIDATES = ['kokoro-multi-lang-v1_0', 'kokoro-int8-multi-lang-v1_0', 'kokoro-en-v0_19']
 
 # Speaker ids of kokoro-multi-lang-v1_0 (sherpa-onnx model card).
 SPEAKERS = ('af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky '
@@ -23,6 +23,12 @@ SPEAKERS = ('af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af
             'ef_dora em_alex ff_siwis hf_alpha hf_beta hm_omega hm_psi if_sara im_nicola '
             'jf_alpha jf_gongitsune jf_nezumi jf_tebukuro jm_kumo pf_dora pm_alex pm_santa '
             'zf_xiaobei zf_xiaoni zf_xiaoxiao zf_xiaoyi zm_yunjian zm_yunxi zm_yunxia zm_yunyang em_santa').split()
+# The smaller English-only kokoro-en-v0_19 has its own 11 speakers in another order (am_michael is 6 there, 16 above).
+SPEAKERS_EN_V0_19 = 'af af_bella af_nicole af_sarah af_sky am_adam am_michael bf_emma bf_isabella bm_george bm_lewis'.split()
+
+
+def speakers(d):
+    return SPEAKERS_EN_V0_19 if 'v0_19' in os.path.basename(os.path.normpath(d)) else SPEAKERS
 
 
 def model_dir():
@@ -63,9 +69,9 @@ def main(argv):
     jobs = json.load(open(argv[0], encoding='utf-8'))
     tts = engine(d)
     for j in jobs:
-        v = j.get('voice', 'af_heart')
-        sid = SPEAKERS.index(v) if v in SPEAKERS else int(v) if str(v).isdigit() else None
-        if sid is None: raise SystemExit(f'unknown Kokoro voice {v}; known: {", ".join(SPEAKERS[:28])} ...')
+        v, names = j.get('voice', 'af_heart'), speakers(d)
+        sid = names.index(v) if v in names else int(v) if str(v).isdigit() else None
+        if sid is None: raise SystemExit(f'unknown Kokoro voice {v} in {os.path.basename(d)}; known: {", ".join(names[:28])} ...')
         a = tts.generate(j['text'], sid=sid, speed=float(j.get('speed', 1.0)))
         if not len(a.samples): raise SystemExit(f'Kokoro produced no audio for: {j["text"][:60]}')
         os.makedirs(os.path.dirname(os.path.abspath(j['out'])), exist_ok=True)

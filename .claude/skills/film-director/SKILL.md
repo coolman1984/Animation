@@ -3,6 +3,7 @@ name: film-director
 description: Route a film from a concise brief through one proof clip to verified delivery; load departments only as needed.
 ---
 # film-director
+**THE FACTORY first (owner order 2026-12-05):** every new narrated Short/episode goes through `studio/FACTORY.md` — `episodes/<name>/script.json` (with `shots[]` and a `factory` block) → `node studio/studio.mjs factory check|voice|stills|draft|final|pack <name>`. New shot kinds go into `engines/remotion/src/factory/`; caught mistakes become an engine fix + test or a line in `studio/FACTORY_LESSONS.md`. The steps below apply to the frozen engines (old films, kinetic-type ads).
 Operating policy: `studio/WORKFLOW.md`; load only the relevant department via `studio/SKILLS.md`.
 
 

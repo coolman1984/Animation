@@ -12,3 +12,10 @@ Owner order 2026-12-04: "install both" (three.js and Remotion). This folder is i
 - **Proof:** `src/Proof.tsx` — a lit three.js cube with a creeping push-in, 1080×1920, 30 fps, 3 s; rendered in 14 s on the cloud CPU.
 - **Rule:** every value is a function of `useCurrentFrame()`; never clocks, timers or `requestAnimationFrame`.
 - **Animated shorts:** to run `toolkit/claude-animated-shorts/templates/bridge/` as-is, copy it to `src/videos/<name>/`, register its composition in `src/Root.tsx`, and add `@react-three/postprocessing` + `postprocessing` (the upstream used 3.0.4 / 6.37.2). See skill `claude-animated-shorts`.
+
+## THE FACTORY composition (2026-12-05)
+`src/factory/` holds the one composition every new episode renders through (`Factory`, props `{ episode }`; length, shots, captions and the
+mix come from `public/factory/<episode>/plan.json`, which `node studio.mjs factory voice <episode>` writes; that folder is git-ignored).
+Shot kinds: `shots.tsx` (still, plate, number, sketch, title) · overlays: `overlays.tsx` · captions: `captions.tsx` · safe zone and slots: `safe.ts`.
+Render it only through `node studio.mjs factory stills|draft|final <episode>` (the guarded path). Rules: `studio/FACTORY.md`.
+

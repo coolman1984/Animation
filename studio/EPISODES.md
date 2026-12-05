@@ -82,6 +82,15 @@ text/stroke contrast ≥ 7 : 1. Hard warm key, coloured rim, vignette backdrop, 
 Archivo for Latin, both OFL). After rendering it measures the 3D layer's luminance spread and mean and prints a note when it is flat or washed out.
 `make.mjs` renders it on a final build when the film's config has `thumbnail` (the same spec) → `thumbnail-1280x720.png` in the take folder.
 
+## Into THE FACTORY (`FACTORY.md`, `lib/factory.mjs`) — 2026-12-05
+The same `script.json` is the factory's input. Added fields (schema `templates/script.schema.json`):
+- `voice.lead` (s before the first word) and `voice.gap` (a breath between lines; `timeline()` adds them).
+- scene `shots[]`: `{ kind: still|plate|number|sketch|title, src, on (a word of the line) | at (s), move, land, headline, tag, card, sub, note, value, bars }`
+  and an optional `caption` with `/` breaks. Shots after the first cut on a word; they also count as pattern interrupts in `retention()`.
+- top-level `factory`: `assets` (folder, relative to the episode, with CREDITS.md/json), `look` {bg, accent}, `disclaimer`, `sound` {music, beds, cues, duckDb}.
+`node studio.mjs factory check <name>` runs `validateEpisode` + `retention` + the factory gates; `factory voice <name>` runs `buildEpisode` and writes the
+frame plan and mix. Example: `episodes/sugar-heart/`.
+
 ## Downloads (`lib/download.mjs`)
 `setup kokoro` and `setup lipsync` read a `download` list from `capabilities.json` (URL per OS, destination, a check file, licence) and
 fetch into `studio/models/` and `studio/bin/` (both git-ignored); a `.source.json` beside each records URL, licence and date. `.tar.bz2`

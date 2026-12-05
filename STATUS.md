@@ -2,6 +2,8 @@
 
 Updated: 2026-12-05.
 
+**Current scope: DONE — THE FACTORY (owner 2026-12-05: "one production line we agree on and keep improving" → "موافق, merge automatically").** `studio/FACTORY.md` is agreed and `AGENTS.md` sends every new film through it; `node studio.mjs factory check|voice|stills|draft|final|pack <episode>` (`lib/factory.mjs`) drives one Remotion composition (`engines/remotion/src/factory/`). Acceptance: "Sugar and your heart" rebuilt from `episodes/sugar-heart/script.json` alone. Lessons start in `studio/FACTORY_LESSONS.md`. Next (not active): live 3D shot kind, `style_bible.json`, Arabic episodes, forced alignment.
+
 **Current scope: DONE — Guide gaps (owner 2026-12-05: "add them", 4K not now).** Kokoro local English voices (`setup kokoro`, Apache-2.0) with provider fallback and word times; Rhubarb lip-sync (`setup lipsync`, MIT) with `lib/mouth.js` for characters; episode contract `script.json` + retention checks + skill `retention-writer`; 3D 1280×720 thumbnail per episode. Verified on Linux: Kokoro lines, a full English episode build (voice, words, timeline, 187 mouth cues, thumbnail). Not verified: Windows downloads, Arabic example voice, listening review. Details: `studio/CHANGELOG.md` 2026-12-05, `studio/EPISODES.md`.
 
 **Standing order (owner 2026-12-05): merge every branch automatically.** Agents open and merge their own pull requests (`AGENTS.md` "Pull requests and merging"); all open requests and branches ahead of main were merged on 2026-12-05.

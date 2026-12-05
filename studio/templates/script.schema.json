@@ -126,6 +126,10 @@
     },
     "thumbnail": {
       "$ref": "#/$defs/thumbnail"
+    },
+    "factory": {
+      "type": "object",
+      "description": "FACTORY.md production block: assets (folder, relative to the episode), look {bg, accent}, captions, wps, disclaimer, sound {music, beds, cues, duckDb}; checked by lib/factory.mjs"
     }
   },
   "$defs": {
@@ -143,6 +147,18 @@
         "performance": {
           "type": "object",
           "description": "style, pace 0.8-1.25, energy low|mid|high, emphasis [words], pauseAfter, ending"
+        },
+        "lead": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "seconds of picture before the first word (default 0)"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5,
+          "description": "a breath between lines in seconds (default 0; ~0.6 for a calm explainer)"
         },
         "tighten": {
           "description": "dead-air trim per line (default true): false, true, or {threshold (dB, -45), keepEdge (s, 0.08), maxPause (s, 0.6)}",
@@ -327,6 +343,20 @@
             "lighting",
             "cut"
           ]
+        },
+        "shots": {
+          "type": "array",
+          "description": "FACTORY.md shot list: [{kind: still|plate|number|sketch|title, src, on (word) | at (s), move, tag, headline, card, note, sub, value, bars}]; checked by lib/factory.mjs validateFactory()",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "caption": {
+          "type": "string",
+          "description": "optional caption breaks for the factory: the line with '/' where each caption chunk ends"
         },
         "pauseBefore": {
           "type": "number",
