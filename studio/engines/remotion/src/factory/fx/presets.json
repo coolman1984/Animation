@@ -1,0 +1,61 @@
+{
+  "schema": "studio.fx-presets/1",
+  "about": "ONE registry for the FX library (FX.md). Read by the Remotion engine (fx/*.tsx) and by Node (lib/fxedit.mjs, lib/factory.mjs). sfx = house synth in lib/sfx.mjs, played lead frames before the cut.",
+  "transitions": {
+    "cut": { "frames": 0, "sfx": null, "purpose": "the default: content changes, nothing should call attention" },
+    "dissolve": { "frames": 14, "sfx": null, "purpose": "time passing, calm sections" },
+    "whip_pan": { "frames": 12, "sfx": "whoosh", "purpose": "energy between two related shots, on a beat" },
+    "whip_zoom": { "frames": 12, "sfx": "whoosh", "purpose": "push into the next idea, builds and drops" },
+    "exposure_flash": { "frames": 8, "sfx": "impact", "purpose": "the hit: a drop, a reveal, a big name" },
+    "light_leak": { "frames": 18, "sfx": "sweep", "purpose": "warm, emotional or nostalgic change" },
+    "rgb_glitch": { "frames": 8, "sfx": "click", "purpose": "digital/electronic energy on a snare or fill" },
+    "ink_wipe": { "frames": 16, "sfx": "sweep", "purpose": "organic, artistic reveal" },
+    "zoom_through": { "frames": 14, "sfx": "riser", "purpose": "go INSIDE something into the next shot" },
+    "spin": { "frames": 12, "sfx": "whoosh", "purpose": "playful, high-energy change (use rarely)" }
+  },
+  "layers": {
+    "smoke": { "category": "atmosphere", "purpose": "thick rising smoke (stage, fire, mystery)", "defaults": { "opacity": 0.6, "tint": "#9fb4d8" } },
+    "steam": { "category": "atmosphere", "purpose": "light steam (food, cold air, breath)", "defaults": { "opacity": 0.45 } },
+    "haze": { "category": "atmosphere", "purpose": "stage haze/fog: makes light visible, unifies shots", "defaults": { "opacity": 0.3, "tint": "#5a6fa8" } },
+    "leak": { "category": "atmosphere", "purpose": "warm film light leak drifting", "defaults": { "opacity": 0.8, "amount": 0.5 } },
+    "bokeh": { "category": "atmosphere", "purpose": "out-of-focus light discs (night, party, nostalgia)", "defaults": { "opacity": 0.6, "tint": "#ffd9a0" } },
+    "dust": { "category": "atmosphere", "purpose": "dust motes floating in a beam", "defaults": { "opacity": 0.7 } },
+    "sparks": { "category": "atmosphere", "purpose": "sparks/embers rising (fire, pyro, energy)", "defaults": { "opacity": 1 } },
+    "rain": { "category": "atmosphere", "purpose": "rain streaks on glass", "defaults": { "opacity": 0.45 } },
+    "lasers": { "category": "lighting", "purpose": "volumetric laser fan, beat-reactive", "defaults": { "opacity": 0.8, "color": "#00d4ff" } },
+    "godrays": { "category": "lighting", "purpose": "shafts of light through haze", "defaults": { "opacity": 0.7, "color": "#ffe2a8" } },
+    "flare": { "category": "lighting", "purpose": "anamorphic lens flare crossing the frame", "defaults": { "intensity": 1, "color": "#7fc8ff" } },
+    "sweep": { "category": "lighting", "purpose": "specular light sweep over titles/logos", "defaults": { "opacity": 0.75 } },
+    "strobe": { "category": "lighting", "purpose": "beat flash on kicks (drops only)", "defaults": { "amount": 0.35 } }
+  },
+  "typography": {
+    "plain": "clean caption, fade-up (explainers)",
+    "pop": "CapCut pop & bounce: each word springs in as it is spoken",
+    "karaoke": "the line is shown; colour sweeps through the spoken word",
+    "slide_up": "masked slide-up: lines rise from behind an edge (titles)",
+    "slam": "3D slam: a huge word drops from the camera and shakes on landing",
+    "neon": "neon outline whose glow follows the bass"
+  },
+  "filters": {
+    "rgb_split": "chromatic aberration, 2–4 px on hits",
+    "motion_blur": "directional ghost-sample blur at peak speed",
+    "zoom_blur": "radial ghost-sample blur for zooms",
+    "glitch": "digital tear: shifted slices + RGB split",
+    "grade": "black floor + vignette + seeded grain over every shot",
+    "lut": "colour look as a 3D LUT in the final ffmpeg pass (lib/luts.mjs)"
+  },
+  "rhythm": {
+    "pump": "zoom pump 1 → 1.03 on each kick (fxmap kick envelope)",
+    "shake": "micro camera shake on hits, seeded noise",
+    "velocity": "speed ramp around a hit: fast → 0.35× → fast, music never drifts",
+    "beat_drive": "any layer's brightness follows kick | bass | mid | high"
+  },
+  "looks": {
+    "midnight_trance": "cool blue shadows, magenta-cyan highlights, deep contrast (night clubs, trance)",
+    "teal_orange": "blockbuster split: teal shadows, warm skin",
+    "warm_clinical": "soft warm whites, lifted blacks (health, explainers)",
+    "cyber_neon": "saturated cyan/magenta, crushed mids (tech, gaming)",
+    "golden_hour": "warm amber sun, gentle contrast (lifestyle, nostalgia)",
+    "bleach_bypass": "desaturated, hard contrast (drama, war, sport)"
+  }
+}

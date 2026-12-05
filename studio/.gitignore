@@ -31,3 +31,5 @@ studio-engine/films/baker/work/
 bin/
 # Factory plans/assets copied for Remotion by `factory voice` (sources stay in episodes/ and their asset folders).
 engines/remotion/public/factory/
+# FX library working copies (fx edit): sources and maps live in takes/fx/<name>/.
+engines/remotion/public/fx/

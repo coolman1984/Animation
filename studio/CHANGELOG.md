@@ -9,6 +9,15 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — FX library: CapCut / After Effects grade effects in code (`FX.md`)
+- **Library** `engines/remotion/src/factory/fx/`: 10 transitions, 5 kinetic type styles, 6 light effects, 4 filters + 6 LUT looks, 8 atmospheres,
+  rhythm helpers (pump, shake, velocity ramp); one registry `presets.json`; WebGL shaders blended with screen; everything seeded.
+- **Audio + picture pre-pass** `lib/fxmap.mjs`: 3 bands per frame, kick onsets, tempo, beat grid, sections, drop, beat-weighted scene cuts.
+- **Automatic editor** `lib/fxedit.mjs` + `lib/luts.mjs`: `node studio.mjs fx edit|map|catalog|list`; first use on the owner's Trance Plus promo
+  (120 BPM, drop 14.3 s, 16 transitions, ramp + flash on the drop, lasers/sparks in peaks).
+- **Factory:** shots take `transition` and `fx`, captions take a style, the look takes a LUT; voice stage writes the mix's beat map; gates check names.
+- Tests `test/fx.test.mjs` (5). Unverified: text behind subject, real overlay footage (deferred in FX.md §6).
+
 ## 2026-12-05 — Factory polish pass (outside QA 7/10)
 Captions in one lower-third zone, labels and cards at the top, disclaimer 32 px at y 1400 (`safe.ts`); shared finish layer `grade.tsx` (black floor, vignette, seeded grain); default tail 0.3 s; shorts pace target 2.8–3.6 words/s; whooshes on cuts. sugar-heart: care-team line moved on screen, final shot is the real jogging footage, 17.9 s. Lessons 5–8 in `FACTORY_LESSONS.md`.
 

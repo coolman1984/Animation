@@ -3,6 +3,8 @@ name: edit-rhythm
 description: Edit for meaning and musical phrasing, retaining readable holds and exact delivery timing.
 ---
 <!-- generated from .claude/skills by `node studio/studio.mjs agents --sync`; edit the source, not this copy -->
+
+**Beat evidence and FX (2026-12-05):** `node studio/studio.mjs fx map <video>` measures bands, kick onsets, tempo, beat grid, sections, the drop and beat-weighted picture cuts (`lib/fxmap.mjs`); transitions and beat effects come from `studio/FX.md` — speed peaks at the cut, sound 2 frames early, calm sections soft, one big hit on the drop.
 # edit-rhythm
 Operating policy: `studio/WORKFLOW.md`; load only the relevant department via `studio/SKILLS.md`.
 

@@ -19,6 +19,8 @@ import transitionRegistry from '../engines/remotion/src/factory/fx/transitions.j
 import { tokenize } from './wordtime.mjs';
 
 export const STAGES = ['check', 'voice', 'stills', 'draft', 'final', 'pack'];
+// The FX library registry (FX.md): transitions, layers, caption styles and looks a shot or episode may name.
+export const FX = JSON.parse(readFileSync(join(STUDIO, 'engines', 'remotion', 'src', 'factory', 'fx', 'presets.json'), 'utf8'));
 // Shot kinds the engine draws (engines/remotion/src/factory/shots.tsx). `three` is reserved for live 3D (FACTORY.md §6 step 5).
 export const SHOT_KINDS = ['still', 'plate', 'number', 'sketch', 'title'];
 export const PLANNED_KINDS = ['three'];
@@ -73,24 +75,30 @@ export function validateFactory(ep, { assets = null, exists = existsSync, credit
       if (j > 0 && sh?.on === undefined && sh?.at === undefined) errors.push(`${sa}: a later shot needs "on" (a word of the line) or "at" (seconds after the first word)`);
       if (sh?.on !== undefined && !tokenize(s.text).some(w => norm(w) === norm(sh.on))) errors.push(`${sa}: "on": "${sh.on}" is not a word of the line`);
       if (sh?.land !== undefined && !tokenize(s.text).some(w => norm(w) === norm(sh.land))) errors.push(`${sa}: "land": "${sh.land}" is not a word of the line`);
+      if (sh?.transition !== undefined && !FX.transitions[sh.transition?.type]) errors.push(`${sa}: transition.type must be one of ${Object.keys(FX.transitions).join(', ')}`);
+      if (j === 0 && i === 0 && sh?.transition) errors.push(`${sa}: the first shot of the film has nothing to transition from`);
+      for (const l of asArr(sh?.fx)) if (!FX.layers[l?.fx]) errors.push(`${sa}: fx "${l?.fx}" is not in the FX library (${Object.keys(FX.layers).join(', ')})`);
       if (sh?.move !== undefined && !MOVES.includes(sh.move)) errors.push(`${sa}: move must be one of ${MOVES.join(', ')}`);
       if (['still', 'plate'].includes(sh?.kind) && !sh.src) errors.push(`${sa}: ${sh.kind} needs "src" (a file in the episode assets)`);
       if (sh?.kind === 'number' && !String(sh.value || '').trim()) errors.push(`${sa}: number needs "value" (e.g. "×2")`);
       if (sh?.kind === 'number' && !(s.facts || []).length) errors.push(`${sa}: a number on screen needs a fact reference on its scene (source + comparison group)`);
       if (sh?.kind === 'sketch' && !(Array.isArray(sh.bars) && sh.bars.length)) errors.push(`${sa}: sketch needs "bars": [{label, value}]`);
       if (sh?.kind === 'title' && !String(sh.headline || '').trim()) errors.push(`${sa}: title needs "headline"`);
-      if (sh?.fx?.transition && !Object.hasOwn(transitionRegistry, sh.fx.transition)) errors.push(`${sa}: unknown transition "${sh.fx.transition}"`);
-      if (!!sh?.fx?.fromStill !== !!sh?.fx?.toStill) errors.push(`${sa}: WebGL transition needs both fromStill and toStill`);
-      fxAsset(used, sh?.fx?.fromStill, `${sa} FX outgoing plate`);
-      fxAsset(used, sh?.fx?.toStill, `${sa} FX incoming plate`);
-      fxAsset(used, sh?.fx?.depth, `${sa} FX depth map`);
-      if (sh?.fx?.depth && sh.kind !== 'still') errors.push(`${sa}: FX depth needs a still shot`);
-      fxAsset(used, sh?.fx?.overlay, `${sa} FX overlay`);
-      fxAsset(used, sh?.fx?.matte, `${sa} FX matte`);
+      if (sh?.pictureFx?.transition && sh?.transition) errors.push(`${sa}: choose one transition on the cut`);
+      if (sh?.pictureFx?.transition && !Object.hasOwn(transitionRegistry, sh.pictureFx.transition)) errors.push(`${sa}: unknown transition "${sh.pictureFx.transition}"`);
+      if (!!sh?.pictureFx?.fromStill !== !!sh?.pictureFx?.toStill) errors.push(`${sa}: WebGL transition needs both fromStill and toStill`);
+      fxAsset(used, sh?.pictureFx?.fromStill, `${sa} FX outgoing plate`);
+      fxAsset(used, sh?.pictureFx?.toStill, `${sa} FX incoming plate`);
+      fxAsset(used, sh?.pictureFx?.depth, `${sa} FX depth map`);
+      if (sh?.pictureFx?.depth && sh.kind !== 'still') errors.push(`${sa}: FX depth needs a still shot`);
+      fxAsset(used, sh?.pictureFx?.overlay, `${sa} FX overlay`);
+      fxAsset(used, sh?.pictureFx?.matte, `${sa} FX matte`);
       for (const k of ['src', 'bg']) if (sh?.[k]) used.add(sh[k]);
       if (['plate', 'still'].includes(sh?.kind) && /ai|generated|illustration|blender|render/i.test(String(sh.origin || '')) && !sh.tag && !sh.note) warnings.push(`${sa}: ${sh.origin} — label it on screen (tag "Illustration")`);
     });
   });
+  if (f.captions?.style !== undefined && !FX.typography[f.captions.style]) errors.push(`factory.captions.style must be one of ${Object.keys(FX.typography).join(', ')}`);
+  if (f.look?.lut !== undefined && !FX.looks[f.look.lut]) errors.push(`factory.look.lut must be one of ${Object.keys(FX.looks).join(', ')}`);
   const snd = f.sound || {};
   for (const [id, entry] of Object.entries(snd.fxBank || {})) {
     if (!entry || typeof entry.src !== 'string' || !entry.src) errors.push(`FX bank "${id}" needs a source`);
@@ -166,7 +174,8 @@ export function chunkCaptions(ws, { maxWords = RULES.captionWords, fps = 30, hol
   return chunks.map((c, i) => {
     const next = chunks[i + 1];
     const end = next ? Math.min(next[0].start, c.at(-1).end + hold) : c.at(-1).end + hold;
-    return { from: Math.round(c[0].start * fps), to: Math.round(end * fps), text: c.map(wordText).join(' ').replace(/[,.،;:]$/, '') };
+    return { from: Math.round(c[0].start * fps), to: Math.round(end * fps), text: c.map(wordText).join(' ').replace(/[,.،;:]$/, ''),
+      words: c.map(w => ({ w: wordText(w).replace(/[,.،;:]$/, ''), from: Math.round(w.start * fps), to: Math.round(w.end * fps) })) };
   });
 }
 
@@ -206,10 +215,10 @@ export function plan(ep, tl, words = [], { fps = ep.fps || 30, rules = RULES, ba
   }
   const scenes = ep.scenes.map((s, i) => ({ id: s.id, beat: s.beat || null, from: starts[i], voiceFrom: F(tl[i].voiceStart), voiceTo: F(tl[i].end), light: s.lighting?.key || null, color: s.lighting?.color || null }));
   return { ...(ep.factory?.beatTrack ? { beatTrack: ep.factory.beatTrack } : {}), schema: 'studio.factory-plan/1', episode: ep.id || null, fps, ...CANVAS, total, base, safe: SAFE, look: ep.factory?.look || {}, scenes, shots, captions,
-    ...(shots.some(s => s.fx?.typography === 'karaoke_word_sweep') ? {
+    ...(shots.some(s => s.pictureFx?.typography === 'karaoke_word_sweep') ? {
       words: words.map(w => ({ scene: w.scene, text: w.w ?? w.word ?? w.text, from: F(w.start), to: F(w.end) })),
     } : {}),
-    audio: null, sources: (ep.facts || []).map(x => x.source) };
+    audio: null, captionStyle: ep.factory?.captions?.style || 'plain', sources: (ep.facts || []).map(x => x.source) };
 }
 
 // Sound cue times in seconds: on a word (minus picture hit + sound lead), or `at` seconds after the scene's first word, or the scene start.
@@ -225,14 +234,18 @@ export function cueTimes(ep, tl, words, plan_, { rules = RULES } = {}) {
   });
   const bank = ep.factory?.sound?.fxBank || {};
   const attached = plan_.shots.flatMap(shot => {
-    const id = shot.fx?.transition;
+    const id = shot.pictureFx?.transition;
     if (!id || !Object.hasOwn(transitionRegistry, id)) return [];
     const effect = transitionRegistry[id].sound;
     const source = effect && Object.hasOwn(bank, effect) ? bank[effect] : null;
     if (!source?.src) return [];
     return [{ ...source, scene: shot.scene, t: +(Math.max(0, shot.from - rules.soundFrames) / fps).toFixed(3) }];
   });
-  return [...authored, ...attached];
+  // a transition brings its own sound (FX.md law 5) unless the script already put a cue of that sound on that cut
+  const synth = (plan_.shots.filter(sh => sh.transition && sh.transition.sfx !== false && FX.transitions[sh.transition.type]?.sfx).map((sh, i) => ({
+    synth: FX.transitions[sh.transition.type].sfx, scene: sh.scene, auto: 'transition', t: +Math.max(0, (sh.from - rules.hitFrames) / fps).toFixed(3),
+    opts: { vel: 0.16 * (1 + (((i * 37) % 13) - 6) / 100) } })).filter(a => !authored.some(c => c.synth === a.synth && Math.abs(c.t - a.t) < 0.2)));
+  return [...authored, ...attached, ...synth];
 }
 
 // Music/bed ducking under speech as an ffmpeg volume expression: −duckDb inside each voice span, 0.2 s down-ramp, 0.3 s up-ramp.
@@ -335,9 +348,12 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
     for (const m of asArr(ep.factory?.sound?.music)) durations[m.src] = await probeSeconds(join(p.assets, m.src));
     const mix = join(p.out, 'mix.wav');
     await run('ffmpeg', mixArgs(ep, pl, cues, { voice: join(p.audio, 'voiceover.wav'), hits, assets: p.assets, durations }, mix));
+    const { buildFxMap } = await import('./fxmap.mjs');
+    writeFileSync(join(p.out, 'fxmap.json'), JSON.stringify(await buildFxMap(mix, { fps: pl.fps, cuts: false })));
+    pl.fxmap = 'fxmap.json';
     pl.audio = 'mix.wav'; pl.cues = cues.map(({ t, src, synth: sy, scene }) => ({ t, src, synth: sy, scene }));
     writeFileSync(join(p.out, 'plan.json'), JSON.stringify(pl, null, 2));
-    publish(p, c.assets); copyFileSync(mix, join(p.pub, 'mix.wav')); writeFileSync(join(p.pub, 'plan.json'), JSON.stringify(pl));
+    publish(p, c.assets); copyFileSync(mix, join(p.pub, 'mix.wav')); copyFileSync(join(p.out, 'fxmap.json'), join(p.pub, 'fxmap.json')); writeFileSync(join(p.pub, 'plan.json'), JSON.stringify(pl));
     const post = checkEpisode(name, { durations: tl.map(x => +(x.end - x.voiceStart).toFixed(3)) });
     return report(p, 'voice', { ok: true, seconds: +(pl.total / pl.fps).toFixed(2), frames: pl.total, shots: pl.shots.length, captions: pl.captions.length,
       voices: made.voices, notes: made.notes, metrics: post.metrics, warnings: post.warnings });
@@ -373,7 +389,9 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
     await render('Factory', relative(join(STUDIO, 'engines', 'remotion'), out), { REMOTION_PROPS: props, ...(stage === 'draft' ? { REMOTION_SCALE: '0.5' } : {}) });
     if (!existsSync(out)) throw new Error(`render produced no file: ${out}`);
     const fin = join(p.out, `${p.id}-${stage}.mp4`);
-    await run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', join(p.out, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    let lut = '';
+    if (pl.look?.lut) { const { writeCube } = await import('./luts.mjs'); const cube = writeCube(pl.look.lut, join(p.out, `${pl.look.lut}.cube`)); lut = `lut3d=file='${cube.replace(/\\/g, '/').replace(/:/g, '\\:')}':interp=tetrahedral,`; }
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', join(p.out, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', `${lut}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,
       '-c:v', 'libx264', '-preset', stage === 'draft' ? 'veryfast' : 'slow', '-crf', stage === 'draft' ? '23' : '17', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
       '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', fin]);
     rmSync(out, { force: true });
@@ -399,7 +417,7 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
 }
 
 export function creditLines(text, pl, ep) {
-  const used = new Set([...pl.shots.flatMap(s => [s.src, s.bg, s.fx?.fromStill, s.fx?.toStill, s.fx?.matte, s.fx?.overlay, s.fx?.depth]).filter(Boolean), ...asArr(ep.factory?.sound?.music).map(m => m.src), ...asArr(ep.factory?.sound?.beds).map(b => b.src),
+  const used = new Set([...pl.shots.flatMap(s => [s.src, s.bg, s.pictureFx?.fromStill, s.pictureFx?.toStill, s.pictureFx?.matte, s.pictureFx?.overlay, s.pictureFx?.depth]).filter(Boolean), ...asArr(ep.factory?.sound?.music).map(m => m.src), ...asArr(ep.factory?.sound?.beds).map(b => b.src),
     ...asArr(ep.factory?.sound?.cues).map(c => c.src).filter(Boolean), ...asArr(pl.cues).map(c => c.src).filter(Boolean)]);
   return text.split('\n').filter(l => l.startsWith('|') && [...used].some(u => l.includes(u))).map(l => `- ${l.split('|').slice(2).map(x => x.trim()).filter(Boolean).join(' · ')}`);
 }
