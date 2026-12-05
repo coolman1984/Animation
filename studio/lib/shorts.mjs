@@ -12,6 +12,7 @@ import { STUDIO } from './capabilities.mjs';
 import { run } from './render.mjs';
 import { prepareMontage, renderMontage } from './montage.mjs';
 import { runShortCheck } from './shortcheck.mjs';
+import { prepareReel } from './reel.mjs';
 
 export const SHORTS_DIR = join(STUDIO, 'shorts');
 const dirOf = (name) => join(SHORTS_DIR, name), takeOf = (name) => join(STUDIO, 'takes', 'shorts', name);
@@ -27,7 +28,13 @@ export function readBrief(name) {
 export function validateBrief(b) {
   const e = [];
   if (!/^[a-z0-9-]+$/.test(b.name || '')) e.push('name: lowercase letters, digits and dashes');
-  if (!b.clip) e.push('clip is required');
+  if (b.format === 'reel') {
+    const sg = b.reel?.segments || [];
+    if (sg.length < 2) e.push('reel.segments: at least two segments (clip, in, beats)');
+    if (!(b.music?.bpm > 0)) e.push('a reel needs music.bpm (the cut grid)');
+    if (sg.filter((x) => x.drop).length !== 1) e.push('reel: mark exactly one segment "drop": true, with "hit" (seconds in its clip)');
+    sg.forEach((x, i) => { if (!x.clip || !(x.beats > 0) || (!x.drop && !(x.in >= 0))) e.push(`reel.segments[${i}]: clip, beats > 0 and in ≥ 0 (or drop + hit)`); });
+  } else if (!b.clip) e.push('clip is required');
   if (!b.music?.file) e.push('music.file is required (real music: owner-made, CC0 or CC BY; never NC/ND)');
   if (!b.music?.credit) e.push('music.credit is required (title, author, licence, source URL)');
   else if (/\bNC\b|\bND\b|non-?commercial|no-?deriv/i.test(b.music.credit)) e.push('music licence NC/ND is not allowed for a channel');
@@ -55,6 +62,7 @@ export function newShort(name, opt) {
 async function prep(name, log) {
   const b = readBrief(name), errs = validateBrief(b); if (errs.length) throw new Error(`brief:\n- ${errs.join('\n- ')}`);
   mkdirSync(takeOf(name), { recursive: true });
+  if (b.format === 'reel') return { b, p: await prepareReel(b, { name: fxName(name), take: takeOf(name), look: b.look, log }) };
   const p = await prepareMontage(b.paths.clip, b.paths.music, { name: fxName(name), take: takeOf(name), look: b.look, musicDrop: b.music.drop ?? null, bpm: b.music.bpm ?? null,
     hookText: b.text?.hook, endText: b.text?.end, burst: b.paths.burst, sparks: b.paths.sparks, log });
   return { b, p };
@@ -89,7 +97,8 @@ export async function final(name, { render, log = console.log } = {}) {
   if (r.verdict === 'FAIL') throw new Error(`the Shorts gate failed (${r.fails}): fix the plan or the brief; see takes/shorts/${name}/check.json`);
   const { youtubePack } = await import('./youtube.mjs'), pack = await youtubePack(out, { title: b.title || b.text.hook, out: join(takeOf(name), 'pack') });
   const desc = join(pack.out, 'description.txt');
-  writeFileSync(desc, readFileSync(desc, 'utf8').trimEnd() + `\n\nMusic: ${b.music.credit}${b.overlays?.credit ? `\nOverlays: ${b.overlays.credit}` : ''}\n`);
+  // credits: the music, the overlays, and every CC BY source the brief lists (reel clips: one line per creator actually used)
+  writeFileSync(desc, readFileSync(desc, 'utf8').trimEnd() + `\n\nMusic: ${b.music.credit}${b.overlays?.credit ? `\nOverlays: ${b.overlays.credit}` : ''}${(b.credits || []).length ? `\n\n${b.credits.join('\n')}` : ''}\n`);
   log(`final: ${relative(STUDIO, out)} · gate ${r.verdict} ${r.score}/100 · pack ${relative(STUDIO, pack.out)}`);
   return { out, check: r, pack: pack.out };
 }

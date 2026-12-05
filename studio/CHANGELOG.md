@@ -1,5 +1,16 @@
 # CHANGELOG — how the studio evolved
 
+## 2026-12-05 — Reel format: a 30 s Apex Short from many clips (`lib/reel.mjs`)
+- **New:** the Shorts line's `format: "reel"` (`SHORTS.md` §3a). Several clips are cut on the music's beat grid into one spine. The drop clip's hit is solved onto the music's drop, and slow motion uses the original 60 fps frames. Kit sound effects are placed by the plan, with music ducking under the game and CC BY credit lines in the description.
+- **Grok's firing-range v2 review (5/10) built in:**
+  - no flash on the drop (a punch-in instead)
+  - burst 50 % / sparks 60 % masked off the crosshair
+  - game at −2 dB with sidechain ducking
+  - 2× slow motion
+  - the loop returns to the first scene
+- **First reel:** `shorts/apex-30`. Clips are Grok's CC BY Apex pack (11 of 12 used, 7 creators credited), the music is "Skill Test" (CC0), and the sound effects are DAEDAL (CC0) from the media kit.
+- **Inbox:** the free media kit (asked of Codex) was delivered by Grok; Grok also sent the owner's Drive kit and a media guide. A Codex onboarding prompt is in `shared/guides/`.
+
 ## 2026-12-05 — Factory effects
 
 - Added shot-level transitions, atmosphere, title motion, optional depth plates and beat-map motion. Transition sound cues feed the existing Factory audio bus. See [Factory effects](FACTORY_FX.md).

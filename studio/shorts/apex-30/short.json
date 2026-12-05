@@ -1,0 +1,137 @@
+{
+  "schema": "studio.short/1",
+  "name": "apex-30",
+  "format": "reel",
+  "title": "استنى لحد الضربة 🔥 #shorts #apexlegends",
+  "look": "teal_orange",
+  "music": {
+    "file": "music.mp3",
+    "credit": "\"Skill Test\" by HoliznaCC0 — CC0 1.0 — https://freemusicarchive.org/music/holiznacc0/after-dark/skill-test/",
+    "drop": 6.85,
+    "bpm": 140
+  },
+  "text": {
+    "hook": "استنى لحد الضربة",
+    "end": "مين أقوى لقطة؟"
+  },
+  "reel": {
+    "fps": 30,
+    "rampHalf": 15,
+    "segments": [
+      {
+        "clip": "10.mp4",
+        "in": 0.0,
+        "beats": 6,
+        "note": "hook: shots from frame 0, mid-air knock"
+      },
+      {
+        "clip": "03.mp4",
+        "in": 1.7,
+        "beats": 4,
+        "note": "Wraith phase: the world turns white"
+      },
+      {
+        "clip": "01.mp4",
+        "in": 3.9,
+        "beats": 4,
+        "note": "build: close fight in the smoke"
+      },
+      {
+        "clip": "05.mp4",
+        "beats": 9,
+        "drop": true,
+        "hit": 1.97,
+        "ramp": 1.94,
+        "note": "DROP: the Amped sniper hit (88), slowed through the impact"
+      },
+      {
+        "clip": "08.mp4",
+        "in": 0.0,
+        "beats": 6,
+        "note": "Wingman 188 knock (720p)"
+      },
+      {
+        "clip": "09.mp4",
+        "in": 0.9,
+        "beats": 6,
+        "note": "R-99 spray close (720p)"
+      },
+      {
+        "clip": "11.mp4",
+        "in": 0.9,
+        "beats": 6,
+        "ramp": 2.0,
+        "note": "Arenas fight"
+      },
+      {
+        "clip": "06.mp4",
+        "in": 1.2,
+        "beats": 6,
+        "ramp": 2.43,
+        "note": "scoped shots, end game"
+      },
+      {
+        "clip": "01.mp4",
+        "in": 0.0,
+        "beats": 4,
+        "note": "first knock in the smoke"
+      },
+      {
+        "clip": "04.mp4",
+        "in": 0.9,
+        "beats": 4,
+        "note": "doorway ADS hits"
+      },
+      {
+        "clip": "12.mp4",
+        "in": 2.3,
+        "beats": 6,
+        "ramp": 4.0,
+        "note": "final circle elim"
+      },
+      {
+        "clip": "07.mp4",
+        "in": 0.4,
+        "beats": 5,
+        "note": "knock"
+      },
+      {
+        "clip": "10.mp4",
+        "in": 3.5,
+        "beats": 4,
+        "note": "same room as frame 0: the loop closes"
+      }
+    ],
+    "sfx": {
+      "riser": "riser-02.wav",
+      "swell": "reverse-swell-01.wav",
+      "impact": "impact-01.wav",
+      "boom": "sub-boom-01.wav",
+      "glitch": "glitch-01.wav",
+      "whoosh": "whoosh-03.wav",
+      "hit": "impact-02.wav"
+    },
+    "sfxLen": {
+      "riser": 4.305,
+      "swell": 1.652,
+      "whoosh": 1.169
+    }
+  },
+  "overlays": {
+    "burst": "burst.png",
+    "sparks": "sparks.png",
+    "credit": "Grok (original, CC0 1.0)"
+  },
+  "credits": [
+    "Sound effects: DAEDAL (CC0 1.0) — https://daedal.art/",
+    "Gameplay clips are reused under YouTube's Creative Commons Attribution licence (reuse allowed). Apex Legends is owned by Electronic Arts / Respawn Entertainment. This video is not endorsed by or affiliated with EA or its licensors.",
+    "- \"Apex Legend wingman after 1500 hours playing\" by oma420tokita — CC BY — https://www.youtube.com/watch?v=QMTntOo6k34",
+    "- \"【Apex Legends】Solo NG portal kill and wingman\" by VprinceKD — CC BY — https://www.youtube.com/watch?v=49yuxLQ7s1s",
+    "- \"EPIC WINGMAN sQuAd WiPe\" by ABROCKSS — CC BY — https://www.youtube.com/watch?v=SuWbnQ1mf20",
+    "- \"🍋 Sniping ไฮไลต์ Sniper Main - Apex Legends Highlight\" by NutsuruSama — CC BY — https://www.youtube.com/watch?v=zstRCDqh3K0",
+    "- \"Apex Legends wingman+r99\" by webo gaming — CC BY — https://www.youtube.com/watch?v=OqmK08kvByY",
+    "- \"Apex Legends arena wingman\" by Coin-coin le Canapin — CC BY — https://www.youtube.com/watch?v=3ZTxmtjUY1o",
+    "- \"Winning by style (wingman)- Apex Legends\" by ApexMonkey09 — CC BY — https://www.youtube.com/watch?v=KS9US1XSzug"
+  ],
+  "notes": "Clips: Grok's CC BY Apex pack (inbox shared/2026-12-05-apex-clips). SFX: Codex/Grok media kit (DAEDAL CC0). Plan by Claude from the clips' own hits and frames; Grok's spine adjusted (02 is dark in its first second, so the drop is the sniper fire burst)."
+}

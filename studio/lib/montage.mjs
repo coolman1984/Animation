@@ -121,7 +121,7 @@ export function planMontage(srcMap, musMap, { name = 'montage', src, music, widt
 }
 
 /** Sound: music from music_start (fade out over the last 0.6 s), the game's own sound per segment at its real speed (muted inside the ramps), hit sounds. */
-export async function montageSound(spec, video, musicFile, out, { gameGain = -7, sfxGain = -8 } = {}) {
+export async function montageSound(spec, video, musicFile, out, { gameGain = spec.sound.gameGain ?? -7, sfxGain = -8 } = {}) {
   const { SFX, Bus } = await import('./sfx.mjs'), { writeWav } = await import('./audio.mjs'), { masterAudio } = await import('./finish.mjs');
   const fps = spec.fps, dur = spec.total / fps, bus = new Bus(dur + 1);
   const o = { whoosh: { vel: 0.3, dur: 0.45 }, impact: { vel: 0.6, weight: 0.95 }, sweep: { vel: 0.2 }, riser: { vel: 0.22, tail: 0.01 } };
@@ -134,11 +134,18 @@ export async function montageSound(spec, video, musicFile, out, { gameGain = -7,
     parts.push(`[0:a]atrim=${s0.toFixed(3)}:${(s0 + d).toFixed(3)},asetpts=PTS-STARTPTS,aresample=48000${tempo}${mute},adelay=${Math.round(g.at / fps * 1000)}:all=1[g${i}]`); maps.push(`[g${i}]`);
   });
   const fade = Math.max(0, dur - 0.6).toFixed(3);
-  const graph = [...parts, `${maps.join('')}amix=inputs=${maps.length}:normalize=0,volume=${gameGain}dB[game]`,
-    `[1:a]atrim=${spec.music_start}:${(spec.music_start + dur).toFixed(3)},asetpts=PTS-STARTPTS,aresample=48000,afade=t=out:st=${fade}:d=0.6[mus]`,
-    `[2:a]aresample=48000,volume=${sfxGain}dB[sfx]`, `[mus][game][sfx]amix=inputs=3:normalize=0:duration=first[a]`].join(';');
+  // recorded sound effects (licensed kit files, path relative to studio/) placed at t seconds; the music ducks under the game's own
+  // shots when sound.duck is set (sidechain, ~−4 dB on a gunshot: the shots punch through, Grok's review 2026-12-05)
+  const samples = spec.sound.samples || [], sIn = samples.map((x) => ['-i', join(STUDIO, x.file)]).flat();
+  const sMix = samples.map((x, i) => `[${3 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${x.gain ?? -8}dB,adelay=${Math.round(x.t * 1000)}:all=1[s${i}]`);
+  const duck = spec.sound.duck;
+  const graph = [...parts, `${maps.join('')}amix=inputs=${maps.length}:normalize=0,volume=${gameGain}dB${duck ? ',asplit[game][side]' : '[game]'}`,
+    `[1:a]atrim=${spec.music_start}:${(spec.music_start + dur).toFixed(3)},asetpts=PTS-STARTPTS,aresample=48000,afade=t=out:st=${fade}:d=0.6${duck ? '[mus0]' : '[mus]'}`,
+    ...(duck ? ['[mus0][side]sidechaincompress=threshold=0.04:ratio=3:attack=3:release=180:knee=4[mus]'] : []),
+    `[2:a]aresample=48000,volume=${sfxGain}dB[sfx]`, ...sMix,
+    `[mus][game][sfx]${samples.map((_, i) => `[s${i}]`).join('')}amix=inputs=${3 + samples.length}:normalize=0:duration=first[a]`].join(';');
   const pre = out.replace(/\.wav$/, '.pre.wav');
-  await run('ffmpeg', ['-v', 'error', '-y', '-i', video, '-i', musicFile, '-i', hits, '-filter_complex', graph, '-map', '[a]', '-ac', '2', '-c:a', 'pcm_f32le', pre]);
+  await run('ffmpeg', ['-v', 'error', '-y', '-i', video, '-i', musicFile, '-i', hits, ...sIn, '-filter_complex', graph, '-map', '[a]', '-ac', '2', '-c:a', 'pcm_f32le', pre]);
   await masterAudio(pre, out); rmSync(pre, { force: true }); rmSync(hits, { force: true });
   return out;
 }
@@ -190,10 +197,10 @@ export async function prepareMontage(video, musicFile, { name, take, look = 'tea
 }
 
 /** Picture (Remotion `Montage`, optional REMOTION_SCALE for a draft) + sound + the look (LUT at `lutMix`, 0.7 = Grok's review: a full LUT crushed shadows). */
-export async function renderMontage({ spec, take, name }, video, musicFile, { render, look = 'teal_orange', lutMix = 0.7, scale = 1, out } = {}) {
+export async function renderMontage({ spec, take, name, soundSrc }, video, musicFile, { render, look = 'teal_orange', lutMix = 0.7, scale = 1, out } = {}) {
   const raw = join(take, `${name}-picture.mp4`);
   await render('Montage', relative(join(STUDIO, 'engines', 'remotion'), raw), { REMOTION_PROPS: JSON.stringify({ name }), ...(scale !== 1 ? { REMOTION_SCALE: String(scale) } : {}) });
-  const wav = await montageSound(spec, video, musicFile, join(take, `${name}-mix.wav`)), cube = writeCube(look, join(take, `${look}.cube`));
+  const wav = await montageSound(spec, soundSrc || video, musicFile, join(take, `${name}-mix.wav`)), cube = writeCube(look, join(take, `${look}.cube`));
   const lut = `lut3d=file='${cube.replace(/\\/g, '/').replace(/:/g, '\\:')}':interp=tetrahedral`;
   out = out || join(take, `${name}-montage.mp4`);
   await run('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-i', wav,

@@ -16,7 +16,7 @@ export type MontageSpec = { name: string; src: string; width: number; height: nu
   band: { y: number; aspect: number }; srcOf: number[]; hit: number[]; beat: FxMap; ramps: { at: number; h: number }[];
   transitions: (TransitionSpec & { at: number; to?: number })[]; layers: (LayerSpec & { from: number; to: number })[];
   titles: { text: string; from: number; to: number; style: string; pulse?: boolean }[];
-  overlays?: { img: string; from: number; to: number; kind: "burst" | "pop" }[];
+  overlays?: { img: string; from: number; to: number; kind: "burst" | "pop"; opacity?: number; scale?: number; mask?: "edges" }[];
   smooth?: { file: string; from: number; to: number; factor: number }[]; punches?: number[]; fine?: ({ clip: number; k: number } | null)[] };
 // Shorts text band (lib/youtube.mjs SHORTS_SAFE): x 48–888 (the right column is the like/comment buttons), y 288–1248
 const SAFE = { left: 48, top: 300, width: 840 };
@@ -84,9 +84,14 @@ export const Montage: React.FC<Props> = ({ spec }) => {
         const p = (f - o.from) / (o.to - o.from), burst = o.kind === "burst";
         const op = burst ? (1 - p) ** 1.5 * (0.7 + 0.3 * noise1(f * 2.1, 5 + i)) : (1 - p) ** 2;
         // each pop is turned and mirrored differently so repeats never look copied
-        const rot = burst ? 0 : [0, 38, -27, 64, -51][i % 5], flip = !burst && i % 2 ? -1 : 1;
-        return <AbsoluteFill key={`o${i}`} style={{ mixBlendMode: "screen", opacity: op, transform: `translateY(${(spec.band.y - 0.47) * H}px) rotate(${rot}deg) scale(${flip * (burst ? 1 + 0.3 * p : 0.75 + 0.6 * Math.sqrt(p))}, ${burst ? 1 + 0.3 * p : 0.75 + 0.6 * Math.sqrt(p)})` }}>
-          <Img src={staticFile(o.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        const rot = burst ? 0 : [0, 38, -27, 64, -51][i % 5], flip = !burst && i % 2 ? -1 : 1, k = (o.scale ?? 1) * (burst ? 1 + 0.3 * p : 0.75 + 0.6 * Math.sqrt(p));
+        // mask "edges": the centre of the band (crosshair, the hit) stays clean; the light lives at the edges (Grok review 2026-12-05)
+        const ring = "radial-gradient(ellipse 42% 30% at 50% 52.6%, transparent 55%, #000 100%)";
+        const edge = o.mask === "edges" ? { WebkitMaskImage: ring, maskImage: ring } : {};
+        return <AbsoluteFill key={`o${i}`} style={{ mixBlendMode: "screen", opacity: op * (o.opacity ?? 1), ...edge }}>
+          <AbsoluteFill style={{ transform: `translateY(${(spec.band.y - 0.47) * H}px) rotate(${rot}deg) scale(${flip * k}, ${k})` }}>
+            <Img src={staticFile(o.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </AbsoluteFill>
         </AbsoluteFill>;
       })}
       {spec.titles.map((t, i) => (
