@@ -346,7 +346,7 @@
         },
         "shots": {
           "type": "array",
-          "description": "FACTORY.md shot list: [{kind: still|plate|number|sketch|title, src, on (word) | at (s), move, tag, headline, card, note, sub, value, bars, fx (see studio/FACTORY_FX.md)}]; checked by lib/factory.mjs validateFactory()",
+          "description": "FACTORY.md shot list: [{kind: still|plate|number|sketch|title, src, on (word) | at (s), move, tag, headline, card, note, sub, value, bars, fx layers, transition, pictureFx (see studio/FACTORY_FX.md)}]; checked by lib/factory.mjs validateFactory()",
           "items": {
             "type": "object",
             "required": [

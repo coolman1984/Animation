@@ -4,7 +4,7 @@ Owner order (2026-12-05): "the transitions, moving and bouncing type, lights, fi
 that CapCut and the pro programs have — made in code in our repo and used in the production line". This is that library. It lives inside the
 factory engine (`engines/remotion/src/factory/fx/`), so every factory episode and every `fx edit` uses the same code.
 
-**Two libraries, one engine (merged 2026-12-05):** Codex built `FACTORY_FX.md` in parallel (WebGL two-still transitions, ten type presets incl. text behind a matte, depth parallax, licensed sound bank, Python beat/depth prep). Both live in `factory/fx/`: here `shot.fx` is an array of layers and `shot.transition` an object; there `shot.fx` is an options object (it may also carry `layers` from this library). `factory check` accepts both.
+**Two libraries, one engine (merged 2026-12-05):** Codex built `FACTORY_FX.md` in parallel (WebGL two-still transitions, ten type presets incl. text behind a matte, depth parallax, licensed sound bank, Python beat/depth prep). Both live in `factory/fx/`: this library uses `shot.transition` + `shot.fx` (array of layers); Codex's uses `shot.pictureFx` (options object). One transition per cut; `factory check` enforces it.
 
 ## 1. The four mechanisms (why it looks "pro" and not like CSS tweens)
 1. **Light is added, not painted:** atmosphere and light are WebGL fragment shaders (fbm noise, beams, rays) drawn per frame and laid over the

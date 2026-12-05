@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Atmosphere } from './Atmosphere';
+import { Atmosphere } from './ShotAtmosphere';
 import { TypeFx } from './TypeFx';
 import { TransitionCanvas } from './TransitionCanvas';
 import { atmospheres, transitions, typography, type ShotFx } from './presets';

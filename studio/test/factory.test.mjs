@@ -110,7 +110,7 @@ test('factory preserves FX beat maps and attaches only configured transition sou
   const e = ep();
   e.factory.beatTrack = 'beat.json';
   e.factory.sound.fxBank = { whoosh: { src: 'swish.wav', gain: -20 } };
-  e.scenes[0].shots[1].fx = {
+  e.scenes[0].shots[1].pictureFx = {
     transition: 'whip_pan', fromStill: 'prev.jpg', toStill: 'next.jpg', typography: 'karaoke_word_sweep',
   };
   const checked = validateFactory(e);
@@ -122,6 +122,6 @@ test('factory preserves FX beat maps and attaches only configured transition sou
   const [cue] = cueTimes(e, tl, words, p).filter(c => c.src === 'swish.wav');
   assert.equal(cue.t, +((p.shots[1].from - 3) / p.fps).toFixed(3));
   assert.equal(cue.gain, -20);
-  e.scenes[0].shots[1].fx.fromStill = '../elsewhere.jpg';
+  e.scenes[0].shots[1].pictureFx.fromStill = '../elsewhere.jpg';
   assert.match(validateFactory(e).errors.join('\n'), /relative path within assets/);
 });
