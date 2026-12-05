@@ -2,6 +2,8 @@
 
 Updated: 2026-12-05.
 
+**Current scope: DONE — Guide gaps (owner 2026-12-05: "add them", 4K not now).** Kokoro local English voices (`setup kokoro`, Apache-2.0) with provider fallback and word times; Rhubarb lip-sync (`setup lipsync`, MIT) with `lib/mouth.js` for characters; episode contract `script.json` + retention checks + skill `retention-writer`; 3D 1280×720 thumbnail per episode. Verified on Linux: Kokoro lines, a full English episode build (voice, words, timeline, 187 mouth cues, thumbnail). Not verified: Windows downloads, Arabic example voice, listening review. Details: `studio/CHANGELOG.md` 2026-12-05, `studio/EPISODES.md`.
+
 **Standing order (owner 2026-12-05): merge every branch automatically.** Agents open and merge their own pull requests (`AGENTS.md` "Pull requests and merging"); all open requests and branches ahead of main were merged on 2026-12-05.
 
 **Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.

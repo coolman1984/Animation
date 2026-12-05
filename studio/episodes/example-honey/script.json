@@ -1,0 +1,53 @@
+{
+  "$schema": "../../templates/script.schema.json",
+  "schema": "studio.episode/1",
+  "id": "example-honey",
+  "title": "أكل عمره ٣٠٠٠ سنة ولسه بيتاكل",
+  "format": "short",
+  "placement": "reels",
+  "language": "ar",
+  "dialect": "egyptian",
+  "fps": 30,
+  "research": "research.md",
+  "voice": { "provider": "auto", "performance": { "style": "egyptian-commercial", "pace": 1.05, "energy": "high" } },
+  "facts": [
+    { "id": "f1", "claim": "Honey around 3,000 years old found in Egyptian tombs was still preserved", "source": "Smithsonian Magazine 2013, The Science Behind Honey's Eternal Shelf Life" },
+    { "id": "f2", "claim": "Honey has very little water and pulls water out of microbes", "source": "Smithsonian Magazine 2013 (Amina Harris, UC Davis)" },
+    { "id": "f3", "claim": "Honey is acidic and bees add glucose oxidase, which makes hydrogen peroxide", "source": "Smithsonian Magazine 2013" },
+    { "id": "f4", "claim": "Crystallised honey is not spoiled; gentle warming liquefies it", "source": "National Honey Board FAQ, honey.com/faq" }
+  ],
+  "loops": [
+    { "id": "main", "main": true, "question": "إزاي عسل عمره تلات آلاف سنة لسه سليم؟", "opens": "s3", "closes": "s6" },
+    { "id": "home", "question": "طب ليه العسل اللي في بيتك بيجمد؟", "opens": "s5", "closes": "s7" }
+  ],
+  "scenes": [
+    { "id": "s1", "beat": "hook", "text": "فيه أكل عمره تلات آلاف سنة، وتقدر تاكله النهارده.", "emotion": "disbelief",
+      "camera": { "shot": "extreme-close", "move": "push-in", "angle": "low" }, "lighting": { "key": "low-key", "color": "#ffcf7a" },
+      "effects": [{ "type": "music-hit", "on": "تلات" }], "facts": ["f1"] },
+    { "id": "s2", "beat": "escalation", "text": "علماء آثار لقوا جرار عسل في مقابر فرعونية، والعسل كان لسه سليم.", "emotion": "awe",
+      "camera": { "shot": "wide", "move": "dolly", "angle": "eye" }, "lighting": { "key": "god-rays", "color": "#e8b86b" },
+      "effects": [{ "type": "sfx", "name": "stone-door", "on": "مقابر" }], "facts": ["f1"] },
+    { "id": "s3", "beat": "escalation", "text": "مفيش تلاجة، ومفيش مواد حافظة. طب إيه السر؟", "emotion": "curiosity",
+      "camera": { "shot": "medium", "move": "orbit", "angle": "high" }, "lighting": { "key": "rim", "color": "#5ad1ff" },
+      "effects": [{ "type": "text", "on": "السر" }] },
+    { "id": "s4", "beat": "pivot", "pauseBefore": 0.4, "text": "السر مش في العسل نفسه، السر في الحاجة اللي مش موجودة فيه: المية.", "emotion": "surprise",
+      "camera": { "shot": "close", "move": "rack-focus", "angle": "eye" }, "lighting": { "key": "silhouette", "color": "#ffffff" },
+      "effects": [{ "type": "silence", "at": 0 }, { "type": "graphic", "on": "المية" }], "interrupt": "audio", "facts": ["f2"] },
+    { "id": "s5", "beat": "body", "text": "أي ميكروب يقرب من العسل، العسل يشفط منه المية فيموت. وده يفسر حاجة غريبة في مطبخك.", "emotion": "fascination",
+      "camera": { "shot": "extreme-close", "move": "push-in", "angle": "top" }, "lighting": { "key": "neon", "color": "#7cff8a" },
+      "effects": [{ "type": "particles", "on": "ميكروب" }, { "type": "zoom", "on": "يفسر" }], "facts": ["f2"] },
+    { "id": "s6", "beat": "reveal", "text": "وكمان العسل حمضي، والنحل بيحط فيه إنزيم بيطلع مادة شبه المطهر.", "emotion": "satisfaction",
+      "camera": { "shot": "medium", "move": "crane", "angle": "low" }, "lighting": { "key": "high-key", "color": "#ffd21f" },
+      "effects": [{ "type": "graphic", "on": "حمضي" }, { "type": "sfx", "name": "sparkle", "on": "المطهر" }], "facts": ["f3"] },
+    { "id": "s7", "beat": "twist", "pauseBefore": 0.4, "text": "ولو العسل عندك جمد، ده مش بايظ. ده سكر بيتبلور، سخنه شوية ويرجع زي ما كان.", "emotion": "relief",
+      "camera": { "shot": "close", "move": "pull-out", "angle": "dutch" }, "lighting": { "key": "practical", "color": "#ffb347" },
+      "effects": [{ "type": "music-hit", "at": 0 }, { "type": "vfx", "name": "melt", "on": "سخنه" }], "facts": ["f4"] }
+  ],
+  "thumbnail": {
+    "words": "٣٠٠٠ سنة!",
+    "angle": "low",
+    "side": "right",
+    "elements": [{ "kind": "jar", "color": "#e8a317" }, { "kind": "pillar", "color": "#c9b79c" }, { "kind": "crystal", "color": "#fff1b8" }],
+    "palette": { "bg": "#1a1030", "key": "#ffcf7a", "rim": "#5ad1ff", "text": "#ffd21f", "stroke": "#0a0612" }
+  }
+}

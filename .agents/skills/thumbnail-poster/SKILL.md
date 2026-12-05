@@ -31,3 +31,10 @@ Presets: youtube 1280×720, reel 1080×1920, square 1080×1080, title-card 1920�
 `satori@0.63.2` and `@resvg/resvg-js@2.6.2` are both MPL-2.0, installed unmodified by `node studio.mjs setup covers` into `studio/vendor`. MPL file-level copyleft is not triggered.
 The cover-study Arabic PNG (`بكسل بلس`, `استوديو`, `فيلم يُصنع بالكود`) showed joined letters and a right-aligned layout, so Arabic stays on Satori (`SATORI_ARABIC` is `ok`). `--renderer=chromium` uses headless Chromium (`lib/cdp.mjs`), the same browser path as composer stills. `stillAt()` is only the hero-frame grab above.
 MCP tool: `cover_make`. Output stays under `studio/out` or `studio/takes` (never committed).
+
+## Episode thumbnail (3D scene)
+For a narrated episode (`studio/EPISODES.md`) the thumbnail is its own Three.js scene, not a frame: `node studio.mjs thumbnail <episode>` → `takes/<episode>/output/thumbnail.png` (1280×720).
+Spec in `script.json` `thumbnail`: ≤ 3 words, ≤ 3 elements (the first is the hero), a dramatic `angle` (low, high, dutch, hero, top, close), palette with text/stroke contrast ≥ 7 : 1.
+`lib/thumbnail.mjs` lights it with a hard key, a coloured rim and a vignette, fits the words to their half, and measures the 3D layer (luminance spread); a flat result prints a note.
+Needs `node studio.mjs setup gpu`. Models and images must be CC0 or our own (`studio/ASSETS.md`). `make.mjs` also renders it on a final build when `config.thumbnail` holds the spec.
+

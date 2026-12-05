@@ -175,3 +175,7 @@ reused); copyright and licence records stay inside the file. Ship the font's OFL
 | Canyon key art (Cycles, 1600×900) | `web/rave-studio/assets/poster.jpg` | Studio-made render of the same script (`--poster`); no HDRI or photo |
 | Fonts inside `rave-studio.html` | Alexandria (Arabic + Latin), PlexArabic-500, JetBrainsMono-latin from `assets/fonts` | SIL OFL 1.1 (rows above) |
 | Music in the app | built-in generator `web/rave-studio/src/audio/trance.js` | Studio-written synthesis; no samples |
+| Kokoro-82M (sherpa-onnx `kokoro-multi-lang-v1_0` model + voices) | `studio/models/kokoro-multi-lang-v1_0/` by `setup kokoro`, git-ignored, never committed | Apache-2.0 (hexgrad/Kokoro-82M; k2-fsa/sherpa-onnx release). Studio registers English voices only; licence record written beside the files |
+| Rhubarb Lip Sync 1.14.0 binary | `studio/bin/rhubarb/` by `setup lipsync`, git-ignored | MIT (DanielSWolf/rhubarb-lip-sync). Mouth shapes follow the Preston Blair set |
+| Example episode facts | `studio/episodes/example-honey/research.md` | Facts cited from public sources listed in the file; wording is ours |
+| 3D thumbnail jar, floor, lights | `studio/lib/thumbnail.mjs` | Drawn in code (Three.js primitives); imported models must carry their own licence row |

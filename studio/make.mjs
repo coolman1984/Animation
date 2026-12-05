@@ -201,6 +201,8 @@ try {
     if (extras.poster !== null && extras.poster !== undefined) await stillAt(file, Math.min(extras.poster, m.probe.duration - 0.05), join(OUT, extras.posterName)); // poster: 0 is valid (audit B11)
     if (extras.sheet) await contactSheet(file, join(OUT, d === selected[0] ? 'contact-sheet.png' : `contact-sheet-${d.name}.png`));
     if (extras.preview) await webpPreview(file, join(OUT, `${label}-${d.name}-preview.webp`));
+    // Episode thumbnail (EPISODES.md): config.thumbnail = the script.json "thumbnail" spec → one 1280×720 3D still, first delivery of a final build.
+    if (profile === 'final' && cfg.thumbnail && d === selected[0]) { step = 'thumbnail'; log('thumbnail 1280x720'); const { renderThumbnail } = await import('./lib/thumbnail.mjs'); m.thumbnail = (await renderThumbnail(cfg.thumbnail, { out: join(OUT, 'thumbnail-1280x720.png'), language: cfg.language })).metrics; }
     const g = gates(m, { w: dw, h: dh, duration: range ? range[1] - range[0] : d.duration, fps: settings.fps, lufs: cfg.lufs, tp: cfg.tp, fadeOut: range ? Math.max(0, range[1] - (d.duration - (d.fadeOut || 0))) : (d.fadeOut || 0), shareMB: extras.shareMB, holds: (d.holds || (d.segments ? [] : cfg.holds) || []).map(([a, b]) => [a - (range?.[0] || 0), b - (range?.[0] || 0)]),
       darkSpans: (d.segments ? [] : (d.darkSpans || cfg.darkSpans || [])).map(([a, b]) => [a - (range?.[0] || 0), b - (range?.[0] || 0)]) });
     // One finishing checklist for both doors (audit L5): the taste gate and the mix notes ran only for Studio Engine films.
