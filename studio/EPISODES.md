@@ -38,6 +38,7 @@ node studio.mjs setup gpu                            # three.js for the thumbnai
 - **Scene:** `id`, `beat` (hook, promise, escalation, pivot, twist, body, reveal, payoff, cta), `text` (narration), `emotion`,
   `camera` {`shot`, `move`, `angle`}, `lighting` {`key`, `color`}, `effects[]` ({`type`, `on`: a spoken word | `at`: seconds into the scene, `name`}),
   `interrupt`, `pauseBefore` (seconds of silence before the first word), `facts[]`, optional per-scene `voice` / `language`.
+- **Dead air:** every generated line is trimmed (`voice.tighten`, default on: lead/tail to 0.08 s, pauses over 0.6 s squeezed to 0.6 s; `false` keeps raw takes; or `{threshold, keepEdge, maxPause}`).
 - Cross-checks the JSON Schema cannot express: loop and fact ids exist, a loop closes after it opens, an effect's `on` word is in the text.
 - Editors get completion from `"$schema": "../../templates/script.schema.json"`; `test/guide-gaps.test.mjs` keeps the schema and the validator in step.
 

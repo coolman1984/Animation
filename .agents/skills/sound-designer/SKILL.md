@@ -12,6 +12,7 @@ Select character/instrumentation/phrase ending, then tempo. Don't default every 
 lib/music.mjs prepareMusic trims/fades/measures recorded tracks. Example: node studio/lib/music.mjs source.wav output.wav 25 12.
 Record creator, source, rights and paid-social scope in production.assets/sound. No silent padding or automatic looping of short tracks.
 score.mjs writes takes/<film>/{music,sfx,mix}.wav. Declare all external recordings as production assets/cacheInputs.
+Local licensed library (2026-12-05) when Openverse is blocked or has nothing: `node studio.mjs setup sfxlib` once, then `node studio.mjs sfx "whoosh" --local [--loop] --download=<film> --pick=N` (Oculus Audio Pack 01, CC BY 4.0; credit appended).
 Studio Engine films: download with `node studio.mjs sfx "…" --download=<engine film>`, then list the file in the spec's `audio.sounds` (`at` beats or `t` seconds, `gain`, `role: effect | ambience`); the licence comes from `CREDITS.json`. Narration is levelled automatically and must end inside the film.
 Use lib/audio.mjs when original synthesis serves the treatment. Original work still needs an ownership/source record.
 Shot craft.audioCue records the intended sonic event in the same shot plan used by picture. Shared cues synchronize picture and selected accents. No compulsory SFX at every visual event; no fixed SFX ×2.6 rule.

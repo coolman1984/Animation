@@ -560,6 +560,13 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Mouths: `setup lipsync`, then in scene code `mouthPose(cues, t)` / `drawMouth(ctx, pose, …)` from `lib/mouth.js` (browser and Node).
 - Thumbnail: `node studio.mjs thumbnail --words "…" --angle hero|low|dutch --element jar|model:<glb>`; models are scaled to the slot, grounded and centred.
 
+## Shorts kit — 2026-12-05
+- **Dead air:** trim every TTS line before it sets the clock (lead/tail 0.08 s, pauses > 0.6 s → 0.6 s). With ffmpeg `silenceremove`, a long pause keeps
+  `stop_duration + stop_silence`: set both to half the pause you want. Trim the tail by reversing (`areverse,silenceremove=start…,areverse`).
+- **Hand-drawn charts in Remotion:** Rough.js generator → `toPaths()` → SVG paths with `pathLength=1` and `strokeDashoffset = 1 − progress`: draw-on
+  with no measuring; a fixed `seed` keeps strokes still across frames, `seed + floor(frame / 4)` gives a deliberate boil.
+- **Sounds when the web is blocked:** git still works, so a sparse clone of a CC-licensed sound repo is the reliable route (`setup sfxlib`).
+
 ## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
 - **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
   (no baked text); labels, captions and sound go on top in the edit.

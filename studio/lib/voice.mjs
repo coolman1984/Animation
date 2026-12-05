@@ -121,6 +121,20 @@ function ssml(text, lang, d, { voiceName, azure = false } = {}) {
     : `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}">${inner}</speak>`;
 }
 
+// ---------- dead-air trim (owner's guide §3: silence removal) ----------
+// One ffmpeg silenceremove pass per line: lead-in cut to keepEdge, every pause longer than maxPause squeezed to maxPause, tail cut to keepEdge.
+// Pauses up to maxPause (a breath, a dramatic beat) stay exactly as performed; scene gaps come from the timeline (pauseBefore), not from the WAV.
+export function silenceFilter({ threshold = -45, keepEdge = 0.08, maxPause = 0.6 } = {}) {
+  // ffmpeg keeps stop_duration (detection) + stop_silence (kept) of a long pause: split maxPause between them.
+  const th = `${threshold}dB`, half = +(maxPause / 2).toFixed(3);
+  return `silenceremove=start_periods=1:start_threshold=${th}:start_silence=${keepEdge}:stop_periods=-1:stop_duration=${half}:stop_threshold=${th}:stop_silence=${half},` +
+    `areverse,silenceremove=start_periods=1:start_threshold=${th}:start_silence=${keepEdge},areverse`;
+}
+export async function tightenSilence(file, opts = {}) {
+  const tmp = file.replace(/\.wav$/i, '') + '.tight.wav';
+  await run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-af', silenceFilter(opts), '-c:a', 'pcm_s16le', tmp]); renameSync(tmp, file);
+}
+
 // ---------- providers ----------
 async function toWav(src, out) { await run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', out]); rmSync(src, { force: true }); }
 // A cloud voice that never answers must not hang a film (audit R13q): 60 s per request, one retry on a network error or a 5xx/429.
@@ -193,7 +207,7 @@ async function seconds(file) {
 // name an explicit voice are re-run on the next ready voice for their language, and the result records fallbackFrom.
 // Every line also gets <line>.words.json (estimated word times, lib/wordtime.mjs) for captions and cue placement.
 // opts.reg / opts.providers / opts.runners / opts.probe exist so tests can run the whole path without audio engines.
-export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex = loadLexicon(), providers = VOICE_PROVIDERS, runners = PROVIDER_RUN, probe = seconds, words = true } = {}) {
+export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex = loadLexicon(), providers = VOICE_PROVIDERS, runners = PROVIDER_RUN, probe = seconds, words = true, tighten = null } = {}) {
   const errs = validateVoices(reg);
   if (errs.length) throw new Error('voice/voices.json: ' + errs.join('; '));
   const jobs = (Array.isArray(lines) ? lines : [lines]).map(l => {
@@ -224,6 +238,7 @@ export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex 
   // Never probe (or report) a line whose last provider was never run: a stale WAV from an earlier build would pass as new audio.
   if (pending.length) throw new Error(`${pending.map(j => j.id || j.out).join(', ')}: fallback stopped before a provider ran (${pending[0].failed.join(' → ')})`);
   for (const j of jobs) {
+    if (tighten) await tightenSilence(j.out, tighten === true ? {} : tighten);
     j.duration = await probe(j.out);
     if (words) {
       let bounds = null; try { bounds = speechBounds(readFileSync(j.out)); } catch {}

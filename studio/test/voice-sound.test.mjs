@@ -5,7 +5,8 @@ import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as T from '../lib/transcript.mjs';
-import { applyLexicon, direct, validateVoices, checkUse, loadVoices, validateScript } from '../lib/voice.mjs';
+import { applyLexicon, direct, validateVoices, checkUse, loadVoices, validateScript, silenceFilter, tightenSilence } from '../lib/voice.mjs';
+import { execFileSync } from 'node:child_process';
 import { validateSounds, loadSounds, searchSounds } from '../lib/sounds.mjs';
 import { deltaE } from '../lib/color.mjs';
 import { reviewServer } from '../lib/review-server.mjs';
@@ -74,4 +75,15 @@ test('review server: range requests for seeking, notes and approval bound to the
     assert.notEqual(s.approval.sha256, s.sha256, 'a changed export no longer matches its approval');
     assert.equal((await fetch(`${base}/take01/review/api/state?video=../x.mp4`)).status, 404);
   } finally { srv.close(); rmSync(root, { recursive: true, force: true }); }
+});
+
+test('dead-air trim: lead/tail cut to keepEdge, long pauses squeezed to maxPause, short pauses kept', async () => {
+  assert.match(silenceFilter({ maxPause: 0.6 }), /stop_duration=0\.3:.*stop_silence=0\.3/);
+  const dir = mkdtempSync(join(tmpdir(), 'tight-')), f = join(dir, 'l.wav');
+  const sil = (d) => ['-f', 'lavfi', '-i', `anullsrc=r=48000:cl=mono:d=${d}`], tone = (d) => ['-f', 'lavfi', '-i', `sine=f=300:r=48000:d=${d}`];
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...sil(0.5), ...tone(1), ...sil(1.5), ...tone(0.5), ...sil(0.3), ...tone(0.5), ...sil(0.8), '-filter_complex', 'concat=n=7:v=0:a=1', '-c:a', 'pcm_s16le', f]);
+  await tightenSilence(f);
+  const d = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
+  assert.ok(Math.abs(d - (0.08 + 1 + 0.6 + 0.5 + 0.3 + 0.5 + 0.08)) < 0.06, `trimmed to ${d}`);
+  rmSync(dir, { recursive: true, force: true });
 });
