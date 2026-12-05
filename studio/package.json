@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
+    "produce": "node pipeline/studio.mjs",
     "reference": "node reference.mjs",
     "doctor": "node lib/doctor.mjs",
     "test": "node --test --test-skip-pattern=\"local reference|direct media URL|static silent reference|probe duration|real audio|audio deep|motion curves|librosa|ducking|one photo|OTIO|real app capture|review crops\" test/*.test.mjs",
