@@ -329,6 +329,8 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
 
+**Scope DONE — FX library (owner 2026-12-05: "CapCut-level transitions, type, light, smoke, filters, beat animation in code, in the production line").** `studio/FX.md`; engine `factory/fx/`, `lib/fxmap.mjs`, `lib/fxedit.mjs`, `lib/luts.mjs`, `node studio.mjs fx …`; applied to the owner's Trance Plus promo (`takes/fx/trance/trance-fx.mp4`); tests `test/fx.test.mjs` 5/5.
+
 **Scope DONE — "Sugar and your heart" V2 (owner 2026-12-05): recut on billy's visual kit after Grok's review.** `engines/remotion/src/videos/sugar-heart/` (LEDGER there); 25.6 s, YouTube pack PASS; our Blender pipeline kept in `sugar-heart/blender/` as a tool.
 
 **Scope DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
