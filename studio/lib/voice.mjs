@@ -6,6 +6,8 @@
 // Providers (VOICE_PROVIDERS below):
 //   windows  offline, built into Windows (Microsoft Hoda ar-EG, David/Zira en-US …). Drafts and timing.
 //   local    offline sherpa-onnx Piper (ar_JO-kareem) via tools/live.py tts --each. Drafts and timing.
+//   kokoro   offline Kokoro-82M (Apache-2.0 weights, sherpa-onnx runtime) via tools/kokoro_tts.py. English narration,
+//            commercially safe, no key. Opt-in: `node studio.mjs setup kokoro` downloads the model into studio/models.
 //   openai   gpt-4o-mini-tts: `instructions` steer tone, pace and emotion. Needs OPENAI_API_KEY.
 //   elevenlabs  multilingual voices incl. Arabic variants; voice_settings for stability/style. Needs ELEVENLABS_API_KEY.
 //   azure    neural voices incl. ar-EG-SalmaNeural / ar-EG-ShakirNeural with SSML prosody. Needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
@@ -16,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { run } from './render.mjs';
 import { PYTHON, WINDOWS, onPath } from './platform.mjs';
+import { speechBounds, wordsFile, offsetWords } from './wordtime.mjs';
 
 const STUDIO = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const VOICES_FILE = join(STUDIO, 'voice', 'voices.json');
@@ -23,9 +26,18 @@ export const LEXICON_FILE = join(STUDIO, 'voice', 'lexicon.json');
 export const loadVoices = () => JSON.parse(readFileSync(VOICES_FILE, 'utf8'));
 export const loadLexicon = () => JSON.parse(readFileSync(LEXICON_FILE, 'utf8'));
 
+// Kokoro model folders `setup kokoro` may write (full precision first). STUDIO_KOKORO_DIR points at any other copy.
+export const KOKORO_MODELS = ['kokoro-multi-lang-v1_0', 'kokoro-int8-multi-lang-v1_0'];
+export function kokoroDir() {
+  const env = process.env.STUDIO_KOKORO_DIR;
+  if (env && existsSync(join(env, 'voices.bin'))) return env;
+  return KOKORO_MODELS.map(m => join(STUDIO, 'models', m)).find(d => existsSync(join(d, 'voices.bin'))) || null;
+}
+
 export const VOICE_PROVIDERS = {
   windows: { offline: true, ready: () => WINDOWS },
   local: { offline: true, ready: () => existsSync(join(STUDIO, 'models', 'vits-piper-ar_JO-kareem-medium')) },
+  kokoro: { offline: true, ready: () => !!kokoroDir() },
   openai: { offline: false, ready: () => !!process.env.OPENAI_API_KEY },
   elevenlabs: { offline: false, ready: () => !!process.env.ELEVENLABS_API_KEY },
   azure: { offline: false, ready: () => !!(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION) },
@@ -44,14 +56,26 @@ export function validateVoices(reg) {
   }
   return e;
 }
-// Pick a voice: explicit id, else the best ready one for language/dialect (final prefers commercial production quality).
-export function pickVoice({ voice, language, dialect, mode = 'draft', provider = 'auto' }, reg = loadVoices()) {
-  if (voice) { const v = reg.voices.find(x => x.id === voice); if (!v) throw new Error(`unknown voice ${voice} (voice/voices.json)`); return v; }
+// Ready voices for language/dialect, best first (final prefers commercial production quality; drafts prefer offline).
+// `providers` lets tests (and dry runs) say which providers are ready without touching the machine.
+export function voiceCandidates({ language, dialect, mode = 'draft', provider = 'auto', exclude = [] }, reg = loadVoices(), providers = VOICE_PROVIDERS) {
   const rank = { production: 0, good: 1, draft: 2 };
-  const cands = reg.voices.filter(v => v.language === language && (provider === 'auto' || v.provider === provider) && VOICE_PROVIDERS[v.provider].ready() && !v.clone)
-    .sort((a, b) => (mode === 'final' ? rank[a.quality] - rank[b.quality] : 0) + (a.dialect === dialect ? -0.5 : 0) - (b.dialect === dialect ? -0.5 : 0) + (mode === 'draft' ? (VOICE_PROVIDERS[b.provider].offline - VOICE_PROVIDERS[a.provider].offline) : 0));
+  return reg.voices.filter(v => v.language === language && (provider === 'auto' || v.provider === provider) && providers[v.provider]?.ready() && !v.clone && !exclude.includes(v.provider)
+      && (mode !== 'final' || v.commercial))
+    .sort((a, b) => (mode === 'final' ? rank[a.quality] - rank[b.quality] : 0) + (a.dialect === dialect ? -0.5 : 0) - (b.dialect === dialect ? -0.5 : 0) + (mode === 'draft' ? (providers[b.provider].offline - providers[a.provider].offline) : 0));
+}
+// Pick a voice: explicit id, else the best ready one. A named provider that is not ready (Kokoro not set up, key unset)
+// falls back to the best ready voice with a note, unless fallback: false. An explicit voice id never silently changes.
+export function pickVoice({ voice, language, dialect, mode = 'draft', provider = 'auto', fallback = true }, reg = loadVoices(), providers = VOICE_PROVIDERS) {
+  if (voice) { const v = reg.voices.find(x => x.id === voice); if (!v) throw new Error(`unknown voice ${voice} (voice/voices.json)`); return v; }
+  let cands = voiceCandidates({ language, dialect, mode, provider }, reg, providers), note = null;
+  if (!cands.length && provider !== 'auto' && fallback) {
+    cands = voiceCandidates({ language, dialect, mode }, reg, providers);
+    if (cands.length) note = `provider ${provider} not ready for ${language}; fell back to ${cands[0].provider} (${cands[0].id})`;
+  }
+  if (!cands.length && mode === 'final') throw new Error(`no ready commercially cleared voice for ${language}${dialect ? '/' + dialect : ''} (provider ${provider}); see voice/voices.json, API keys or node studio.mjs setup kokoro (English)`);
   if (!cands.length) throw new Error(`no ready voice for ${language}${dialect ? '/' + dialect : ''} (provider ${provider}); see voice/voices.json and API keys`);
-  return cands[0];
+  return note ? { ...cands[0], fallbackNote: note } : cands[0];
 }
 export function checkUse(v, mode) {
   if (v.clone && v.consent?.granted !== true) throw new Error(`${v.id}: cloned voice without recorded consent is refused`);
@@ -126,6 +150,16 @@ const PROVIDER_RUN = {
     for (const [i, j] of jobs.entries()) await toWav(join(dir, 'out', `line_${String(i + 1).padStart(3, '0')}.wav`), j.out);
     rmSync(dir, { recursive: true, force: true });
   },
+  // Batch: one python launch (sherpa-onnx Kokoro) writes every line; speed carries the performance pace.
+  async kokoro(jobs) {
+    const dir = join(tmpdir(), `studio-kokoro-${process.pid}-${Date.now()}`); mkdirSync(dir, { recursive: true });
+    const items = jobs.map((j, i) => ({ text: j.spoken.replace(/\s+/g, ' '), voice: j.v.voiceId, speed: j.d.pace, out: join(dir, `k${i}.wav`) }));
+    writeFileSync(join(dir, 'jobs.json'), JSON.stringify(items));
+    try {
+      await run(PYTHON, [join(STUDIO, 'tools', 'kokoro_tts.py'), join(dir, 'jobs.json')], { env: { ...process.env, ...(kokoroDir() ? { STUDIO_KOKORO_DIR: kokoroDir() } : {}) } });
+      for (const [i, j] of jobs.entries()) await toWav(items[i].out, j.out);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  },
   async openai(jobs) {
     for (const j of jobs) await http('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({ model: j.v.model || 'gpt-4o-mini-tts', voice: j.v.voiceId, input: j.spoken, instructions: j.d.instructions, response_format: 'wav' }) }, j.out);
@@ -148,19 +182,47 @@ async function seconds(file) {
 }
 
 // Generate one or many lines; jobs sharing a provider run as one batch (one process launch for offline providers).
-export async function generate(lines, { mode = 'draft' } = {}) {
-  const reg = loadVoices(), lex = loadLexicon(), errs = validateVoices(reg);
+// Graceful fallback: when a provider's batch FAILS (model broken, python package missing, API down), lines that did not
+// name an explicit voice are re-run on the next ready voice for their language, and the result records fallbackFrom.
+// Every line also gets <line>.words.json (estimated word times, lib/wordtime.mjs) for captions and cue placement.
+// opts.reg / opts.providers / opts.runners / opts.probe exist so tests can run the whole path without audio engines.
+export async function generate(lines, { mode = 'draft', reg = loadVoices(), lex = loadLexicon(), providers = VOICE_PROVIDERS, runners = PROVIDER_RUN, probe = seconds, words = true } = {}) {
+  const errs = validateVoices(reg);
   if (errs.length) throw new Error('voice/voices.json: ' + errs.join('; '));
   const jobs = (Array.isArray(lines) ? lines : [lines]).map(l => {
-    const lang = l.language || 'ar', v = pickVoice({ voice: l.voice, language: lang, dialect: l.dialect, mode, provider: l.provider || 'auto' }, reg);
+    const lang = l.language || 'ar', v = pickVoice({ voice: l.voice, language: lang, dialect: l.dialect, mode, provider: l.provider || 'auto', fallback: l.fallback !== false }, reg, providers);
     checkUse(v, mode);
-    if (!VOICE_PROVIDERS[v.provider].ready()) throw new Error(`${v.id}: provider ${v.provider} is not ready (offline model missing or API key unset)`);
+    if (!providers[v.provider]?.ready()) throw new Error(`${v.id}: provider ${v.provider} is not ready (offline model missing or API key unset)`);
     const out = resolve(l.out); mkdirSync(dirname(out), { recursive: true });
-    return { ...l, lang, v, out, spoken: applyLexicon(l.text, lang, lex), d: direct(l.performance) };
+    return { ...l, lang, v, out, spoken: applyLexicon(l.text, lang, lex), d: direct(l.performance), notes: v.fallbackNote ? [v.fallbackNote] : [], failed: [] };
   });
-  for (const p of [...new Set(jobs.map(j => j.v.provider))]) await PROVIDER_RUN[p](jobs.filter(j => j.v.provider === p));
-  for (const j of jobs) j.duration = await seconds(j.out);
-  return jobs.map(j => ({ id: j.id, file: j.out, duration: j.duration, voice: j.v.id, provider: j.v.provider, text: j.text, spoken: j.spoken, performance: j.performance || null, mode }));
+  let pending = jobs;
+  for (let round = 0; pending.length && round < 4; round++) {
+    const retry = [];
+    for (const p of [...new Set(pending.map(j => j.v.provider))]) {
+      const batch = pending.filter(j => j.v.provider === p);
+      try { await runners[p](batch); } catch (error) {
+        for (const j of batch) {
+          j.failed.push(p);
+          const next = !j.voice && j.fallback !== false && voiceCandidates({ language: j.lang, dialect: j.dialect, mode, exclude: j.failed }, reg, providers)[0];
+          if (!next) throw Object.assign(new Error(`${j.id || j.out}: provider ${p} failed and no other ready voice fits (${error.message.split('\n')[0]})`), { cause: error });
+          j.notes.push(`provider ${p} failed (${error.message.split('\n')[0].slice(0, 160)}); fell back to ${next.provider} (${next.id})`);
+          j.fallbackFrom = j.fallbackFrom || j.v.id; j.v = next; retry.push(j);
+        }
+      }
+    }
+    pending = retry;
+  }
+  for (const j of jobs) {
+    j.duration = await probe(j.out);
+    if (words) {
+      let bounds = null; try { bounds = speechBounds(readFileSync(j.out)); } catch {}
+      j.wordsFile = j.out.replace(/\.wav$/i, '') + '.words.json';
+      writeFileSync(j.wordsFile, JSON.stringify(wordsFile(j.text, j.duration, { engine: j.v.provider, lang: j.lang, bounds, voice: j.v.id }), null, 2));
+    }
+  }
+  return jobs.map(j => ({ id: j.id, file: j.out, duration: j.duration, voice: j.v.id, provider: j.v.provider, language: j.lang, text: j.text, spoken: j.spoken, performance: j.performance || null, mode,
+    ...(j.wordsFile ? { words: j.wordsFile } : {}), ...(j.fallbackFrom ? { fallbackFrom: j.fallbackFrom } : {}), ...(j.notes.length ? { notes: j.notes } : {}) }));
 }
 
 // ---------- film voice script → stems + manifest on the shared timeline ----------
@@ -177,16 +239,20 @@ export function validateScript(script, duration) {
   }
   return e;
 }
-export async function renderScript(film, { mode = 'draft', duration } = {}) {
-  const script = JSON.parse(readFileSync(join(STUDIO, film, 'voice.json'), 'utf8'));
+// Also writes <dir>/words.json: every line's estimated words moved to film time (the guide's words.json: picture code
+// reads word times instead of hand-typed seconds). opts.script / opts.dir let the episode pipeline reuse this.
+export async function renderScript(film, { mode = 'draft', duration, script, dir, ...opts } = {}) {
+  script = script || JSON.parse(readFileSync(join(STUDIO, film, 'voice.json'), 'utf8'));
   const errs = validateScript(script, duration); if (errs.length) throw new Error(errs.join('; '));
-  const dir = join(STUDIO, 'takes', film, 'voice');
-  const res = await generate(script.lines.map(l => ({ ...l, out: join(dir, `${l.id}.wav`) })), { mode });
+  dir = dir || join(STUDIO, 'takes', film, 'voice');
+  const res = await generate(script.lines.map(l => ({ ...l, out: join(dir, `${l.id}.wav`) })), { mode, ...opts });
   const lines = script.lines.map((l, i) => {
     const r = res[i], slot = l.slot ?? ((script.lines[i + 1]?.t ?? duration ?? Infinity) - l.t);
     return { ...r, t: l.t, end: +(l.t + r.duration).toFixed(3), slot: Number.isFinite(slot) ? +slot.toFixed(3) : null, overruns: Number.isFinite(slot) && r.duration > slot + 0.05 };
   });
-  const manifest = { film, mode, lines, note: 'Listen before calling a voice natural; duration and metadata cannot judge performance.' };
+  const filmWords = lines.flatMap(l => (l.words && existsSync(l.words) ? offsetWords(JSON.parse(readFileSync(l.words, 'utf8')).words, l.t, { line: l.id }) : []));
+  writeFileSync(join(dir, 'words.json'), JSON.stringify({ film, wordTiming: 'estimated', words: filmWords }, null, 2));
+  const manifest = { film, mode, lines, words: join(dir, 'words.json'), note: 'Listen before calling a voice natural; duration and metadata cannot judge performance.' };
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
   return manifest;
 }

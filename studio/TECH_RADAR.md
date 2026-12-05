@@ -183,6 +183,15 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 |---|---|---|---|
 | mromidev/claude-animated-shorts (MIT, ~6.2k stars) | 3D-cartoon story shorts: 67 s script formula (one-sentence hook, escalation, snap, deadpan double line, physics-by-analogy, callback), measured style numbers (ink lines, lens blur, camera glides, shadow colours), full three.js + Remotion source and synthesized audio | INTEGRATED: vendored @ e3b817b in `toolkit/claude-animated-shorts/` with wrapper skill. The 38 reference frames and 20 sheets are NOT copied (another channel's frames, study only). Remotion needs a company licence above 3 people, so use the numbers and code in our engine first. Not used in a film yet | owner's YouTube link (video OtbLL6OBNE4, description) |
 
+## Owner's code-driven studio guide: voices, lip-sync, thumbnails — 2026-12-05
+| Technology | What was learned | Decision | Source |
+|---|---|---|---|
+| Kokoro-82M (hexgrad) via sherpa-onnx | 82M-parameter TTS, Apache-2.0 weights; 53 voices in the v1.0 model, English US/UK strongest, no Arabic; int8 ONNX ~130 MB runs on CPU | ADOPTED (EXPERIMENTAL): provider `kokoro`, `setup kokoro`, 4 voices registered. Verified on Linux (two lines in one batch) | huggingface.co/hexgrad/Kokoro-82M (licence apache-2.0), k2-fsa sherpa-onnx Kokoro model page |
+| Rhubarb Lip Sync 1.14.0 | Mouth cues (Preston Blair A–H + X) from audio; PocketSphinx for English, phonetic recognizer for any language; MIT with BSD/MIT/Boost deps; output belongs to the user | ADOPTED (EXPERIMENTAL): `setup lipsync`, `lipsync`, `voice script --lipsync`, `lib/mouth.js` | github.com/DanielSWolf/rhubarb-lip-sync (LICENSE.md read 2026-12-05) |
+| Qwen3-TTS, Chatterbox, NVIDIA Magpie, Orpheus 3B | Commercially usable per the guide; voice cloning, Arabic (Chatterbox, Magpie), emotion tags | WATCH: heavier (PyTorch/GPU). Add an adapter only after a listening comparison on Egyptian Arabic; Orpheus inherits Llama 3.2 terms | owner's guide §3 |
+| XTTS-v2, F5-TTS, VibeVoice, Fish Audio S2 Pro | Non-commercial / research licences | NEVER for monetised work | owner's guide §3 |
+| Real-ESRGAN 4K upscale | 1080p → 4K on the GPU | DEFERRED by the owner (2026-12-05) | owner's guide §6 |
+
 ## SageCut (levantolabs) — 2026-10-27
 | Technology | What was learned | Decision | Source |
 |---|---|---|---|

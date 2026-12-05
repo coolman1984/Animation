@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "studio.episode/1",
+  "title": "Episode script (studio/episodes/<name>/script.json)",
+  "description": "The contract between writing and directing. lib/episode.mjs validateEpisode() is the enforcing check (it also checks cross-references: loop and fact ids, effect words). Guide: docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md; manual: studio/EPISODES.md.",
+  "type": "object",
+  "required": [
+    "schema",
+    "title",
+    "format",
+    "language",
+    "scenes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "studio.episode/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Folder name under studio/takes for renders"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "enum": [
+        "short",
+        "long"
+      ],
+      "description": "short: 3.5-4 words/s, interrupts every 2-4 s, paradox hook < 3 s. long: 2.5-3 words/s, interrupts every 10-20 s, promise confirmed in 15 s, main loop closes in the last quarter."
+    },
+    "placement": {
+      "enum": [
+        "reels",
+        "youtube",
+        "feed",
+        "square"
+      ]
+    },
+    "language": {
+      "enum": [
+        "ar",
+        "en"
+      ]
+    },
+    "dialect": {
+      "type": "string"
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "promise": {
+      "type": "string",
+      "description": "Required for long: what the title and thumbnail promise"
+    },
+    "research": {
+      "type": "string",
+      "description": "Fact sheet file in the episode folder (research.md); written BEFORE the script"
+    },
+    "voice": {
+      "$ref": "#/$defs/voice"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "claim",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "loops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "opens",
+          "closes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "main": {
+            "type": "boolean"
+          },
+          "question": {
+            "type": "string"
+          },
+          "opens": {
+            "type": "string",
+            "description": "scene id"
+          },
+          "closes": {
+            "type": "string",
+            "description": "later scene id"
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "thumbnail": {
+      "$ref": "#/$defs/thumbnail"
+    }
+  },
+  "$defs": {
+    "voice": {
+      "type": "object",
+      "properties": {
+        "voice": {
+          "type": "string",
+          "description": "voice id from studio/voice/voices.json"
+        },
+        "provider": {
+          "type": "string",
+          "description": "auto | windows | local | kokoro | openai | elevenlabs | azure"
+        },
+        "performance": {
+          "type": "object",
+          "description": "style, pace 0.8-1.25, energy low|mid|high, emphasis [words], pauseAfter, ending"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "emotion",
+        "camera",
+        "lighting"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "beat": {
+          "enum": [
+            "hook",
+            "promise",
+            "escalation",
+            "pivot",
+            "twist",
+            "body",
+            "reveal",
+            "payoff",
+            "cta"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Narration (the voice is generated first and becomes the clock)"
+        },
+        "emotion": {
+          "type": "string",
+          "description": "what the viewer should feel"
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "shot",
+            "move"
+          ],
+          "properties": {
+            "shot": {
+              "enum": [
+                "extreme-wide",
+                "wide",
+                "medium",
+                "close",
+                "extreme-close",
+                "over-shoulder",
+                "top",
+                "pov",
+                "insert"
+              ]
+            },
+            "move": {
+              "enum": [
+                "static",
+                "push-in",
+                "pull-out",
+                "orbit",
+                "pan",
+                "tilt",
+                "dolly",
+                "truck",
+                "crane",
+                "handheld",
+                "shake",
+                "whip",
+                "rack-focus"
+              ]
+            },
+            "angle": {
+              "enum": [
+                "eye",
+                "low",
+                "high",
+                "dutch",
+                "top",
+                "worm"
+              ]
+            }
+          }
+        },
+        "lighting": {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "enum": [
+                "high-key",
+                "low-key",
+                "rim",
+                "silhouette",
+                "neon",
+                "natural",
+                "practical",
+                "god-rays",
+                "flash"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "mood": {
+              "type": "string"
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "sfx",
+                  "vfx",
+                  "text",
+                  "graphic",
+                  "shake",
+                  "flash",
+                  "particles",
+                  "zoom",
+                  "music-hit",
+                  "silence"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string",
+                "description": "a word in the scene text: the effect hits when it is spoken"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "description": "seconds after the scene's first word"
+              }
+            }
+          }
+        },
+        "interrupt": {
+          "enum": [
+            "visual",
+            "audio",
+            "graphic",
+            "angle",
+            "lighting",
+            "cut"
+          ]
+        },
+        "pauseBefore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "~0.4 s, before surprises only"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "language": {
+          "enum": [
+            "ar",
+            "en"
+          ]
+        },
+        "dialect": {
+          "type": "string"
+        },
+        "voice": {
+          "$ref": "#/$defs/voice"
+        }
+      }
+    },
+    "thumbnail": {
+      "type": "object",
+      "required": [
+        "words",
+        "angle",
+        "elements"
+      ],
+      "properties": {
+        "words": {
+          "type": "string",
+          "description": "at most 3 words"
+        },
+        "angle": {
+          "enum": [
+            "low",
+            "high",
+            "dutch",
+            "hero",
+            "top",
+            "close"
+          ]
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sphere",
+                  "box",
+                  "cylinder",
+                  "cone",
+                  "torus",
+                  "pillar",
+                  "coin",
+                  "jar",
+                  "crystal",
+                  "arrow",
+                  "model",
+                  "image"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "metal": {
+                "type": "number"
+              },
+              "roughness": {
+                "type": "number"
+              },
+              "src": {
+                "type": "string",
+                "description": "studio-relative .glb/.gltf/.png/.jpg/.webp (CC0 or own assets)"
+              }
+            }
+          }
+        },
+        "palette": {
+          "type": "object",
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "rim": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
 // A wrong command name prints the nearest real ones and exits 2. A failed command prints one line (add --debug for the stack).
 // Films are then built with make.mjs (WORKFLOW.md). Registry: capabilities.json. Architecture: PLATFORM.md.
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { loadRegistry, detect, route, STUDIO } from './lib/capabilities.mjs';
@@ -29,7 +29,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers) or show links (core, pro)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, kokoro, lipsync) or show links (core, pro)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -45,6 +45,8 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
+    ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
+    ['thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]', '1280×720 3D thumbnail scene: dramatic angle, high contrast, ≤ 3 elements, ≤ 3 words (lib/thumbnail.mjs)'],
   ]],
   ['Render, watch and judge', [
     ['build <film> [--profile=draft|review|final] [--range=a:b] [--only=…]', 'the safe way to render: reaps orphans, sizes workers to memory, resumes, logs to takes/<film>/build-full.log'],
@@ -56,7 +58,8 @@ export const HELP = [
   ['Sound and voice', [
     ['sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1]', 'Openverse first (owner rule): free licensed audio with its credit record'],
     ['sounds [category]', 'the house sound library with source and rights'],
-    ['voice [status | say <text> --lang=ar | script <film>]', 'voice studio: providers, one line, a film\'s script (VOICE_STUDIO.md)'],
+    ['voice [status | say <text> --lang=ar | script <film> [--lipsync]]', 'voice studio: providers (Kokoro local English after setup kokoro), one line, a film\'s script + words.json (VOICE_STUDIO.md)'],
+    ['lipsync <audio.wav> [--lang=ar|en] [--dialog="spoken text"] [--out=cues.json]', 'mouth-shape cues with Rhubarb Lip Sync (setup lipsync); lib/mouth.js draws them'],
     ['transcript <pack-folder | transcript.json> [--out=base] [--translation=layer.json --layer=en]', 'captions and edit lists from one transcript'],
     ['captions <video|audio> [--lang=ar|en|auto]', 'local speech-to-text captions (whisper.cpp, faster-whisper, sherpa-onnx)'],
     ['mixcheck <audio|video>', 'clipping, mono fold-down, phone-speaker survival, stereo phase'],
@@ -124,7 +127,7 @@ async function routeCmd(args) {
   console.log('');
 }
 
-function setup(profile) {
+async function setup(profile) {
   const reg = loadRegistry(), p = reg.profiles[profile];
   if (!p) throw usage(`node studio.mjs setup <profile>   profiles: ${Object.keys(reg.profiles).join(', ')}`);
   console.log(`${profile}: ${p.about}`);
@@ -136,6 +139,7 @@ function setup(profile) {
     if (!existsSync(join(STUDIO, 'vendor', 'package.json'))) writeFileSync(join(STUDIO, 'vendor', 'package.json'), JSON.stringify({ name: 'studio-vendor', private: true, description: 'Pinned browser engines served to the composer at /vendor/node_modules. Installed by node studio.mjs setup gpu.' }, null, 2));
     run('npm', ['install', '--no-audit', '--no-fund', ...p.npm], join(STUDIO, 'vendor'));
   }
+  if (p.download) { const { installDownloads } = await import('./lib/download.mjs'); await installDownloads(p); }
   for (const m of p.manual || []) console.log(`  manual: ${m}`);
   console.log('Done. Check with: node studio.mjs caps');
 }
@@ -216,12 +220,14 @@ async function voiceCmd([sub, ...rest], opt) {
     console.log(`${r.file} · ${r.duration}s · ${r.voice} (${r.provider}) · spoken: ${r.spoken}`); return;
   }
   if (sub === 'script') {
-    if (!rest[0]) throw usage('node studio.mjs voice script <film> [--final]');
+    if (!rest[0]) throw usage('node studio.mjs voice script <film> [--final] [--lipsync]');
     const m = await v.renderScript(rest[0], { mode: opt.final ? 'final' : 'draft', duration: opt.duration ? +opt.duration : undefined });
-    for (const l of m.lines) console.log(`${pad(l.id, 8)} t=${pad(l.t, 7)} ${pad(l.duration + 's', 9)} slot ${l.slot ?? '-'}${l.overruns ? '  OVERRUNS: shorten the line' : ''}  ${l.voice}`);
-    console.log(`manifest: takes/${rest[0]}/voice/manifest.json — listen before calling it natural.`); return;
+    for (const l of m.lines) console.log(`${pad(l.id, 8)} t=${pad(l.t, 7)} ${pad(l.duration + 's', 9)} slot ${l.slot ?? '-'}${l.overruns ? '  OVERRUNS: shorten the line' : ''}  ${l.voice}${l.notes ? '  (' + l.notes.join('; ') + ')' : ''}`);
+    console.log(`manifest: takes/${rest[0]}/voice/manifest.json · words: takes/${rest[0]}/voice/words.json — listen before calling it natural.`);
+    if (opt.lipsync) { const { lipsyncScript } = await import('./lib/lipsync.mjs'); const r = await lipsyncScript(m, { dir: join(STUDIO, 'takes', rest[0], 'voice') }); console.log(`lip-sync: ${r.cues.length} mouth cues → ${r.file}`); }
+    return;
   }
-  throw usage('node studio.mjs voice [status] | say <text> --lang=ar|en [--voice=id --provider=… --style=warm --pace=0.95 --final] | script <film> [--final]');
+  throw usage('node studio.mjs voice [status] | say <text> --lang=ar|en [--voice=id --provider=kokoro|… --style=warm --pace=0.95 --final] | script <film> [--final] [--lipsync]');
 }
 async function transcriptCmd(src, opt) {
   if (!src) throw usage('node studio.mjs transcript <pack-folder | transcript.json> [--out=base] [--translation=layer.json --layer=en]');
@@ -589,6 +595,49 @@ async function agentsCmd(opt) {
   process.exitCode = door.ok ? 0 : 1;
 }
 
+// Lip-sync one audio file (lib/lipsync.mjs, Rhubarb Lip Sync, MIT).
+async function lipsyncCmd(file, opt) {
+  if (!file) throw usage('node studio.mjs lipsync <audio.wav> [--lang=ar|en] [--dialog="spoken text"] [--out=cues.json]');
+  if (!existsSync(file)) throw new Error(`no such file: ${file}`);
+  const L = await import('./lib/lipsync.mjs');
+  const r = await L.lipsync(file, { lang: opt.lang || 'en', dialog: typeof opt.dialog === 'string' ? opt.dialog : undefined, out: opt.out });
+  console.log(`${r.cues.length} mouth cues (${r.recognizer}) → ${r.file}`);
+  console.log(`shapes: ${Object.entries(r.stats).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(' · ')}`);
+}
+
+// Episode contract (EPISODES.md): check = schema + retention report; build = voice → words → lip-sync → thumbnail.
+async function episodeCmd([sub, name], opt) {
+  const E = await import('./lib/episode.mjs');
+  if (!['check', 'build'].includes(sub) || !name) throw usage('node studio.mjs episode check|build <name | folder> [--voice --lipsync --thumbnail --final]');
+  if (sub === 'check') {
+    const { ep, file, dir } = E.loadEpisode(name), errs = E.validateEpisode(ep);
+    if (errs.length) { console.log(`${file}: ${errs.length} problem(s)`); for (const x of errs) console.log(`  ✗ ${x}`); process.exitCode = 1; return; }
+    if (ep.research && !existsSync(join(dir, ep.research))) console.log(`  ✗ research file ${ep.research} is missing (research first)`);
+    const r = E.retention(ep);
+    console.log(`${ep.title} — ${ep.format}, ${r.metrics.scenes} scenes, ~${r.metrics.duration}s (${r.metrics.timing}), ${r.metrics.words} words, ${r.metrics.loops} open loops, ${r.metrics.interrupts} interrupts (longest gap ${r.metrics.longestGap}s)`);
+    for (const w of r.warnings) console.log(`  ! [${w.rule}]${w.at !== undefined ? ` ${w.at}s` : ''} ${w.message}`);
+    if (!r.warnings.length) console.log('  ✓ retention rules hold (estimated timing; re-check after the voice exists)');
+    return;
+  }
+  const all = !opt.voice && !opt.lipsync && !opt.thumbnail;
+  const made = await E.buildEpisode(name, { voice: all || !!opt.voice, lipsync: !!opt.lipsync, thumbnail: all || !!opt.thumbnail, mode: opt.final ? 'final' : 'draft' });
+  for (const [k, f] of Object.entries(made.outputs)) console.log(`${pad(k, 10)} ${f}`);
+  for (const n of made.notes || []) console.log(`note: ${n}`);
+  for (const w of made.retention.warnings) console.log(`  ! [${w.rule}] ${w.message}`);
+}
+
+async function thumbnailCmd(src, opt) {
+  if (!src) throw usage('node studio.mjs thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]');
+  const E = await import('./lib/episode.mjs'), { renderThumbnail } = await import('./lib/thumbnail.mjs');
+  let spec, language, id;
+  if (src.endsWith('.json')) { const j = JSON.parse(readFileSync(src, 'utf8')); spec = j.thumbnail || j; language = j.language; id = j.id || src.replace(/.*[\\/]|\.json$/g, ''); }
+  else { const { ep } = E.loadEpisode(src); spec = ep.thumbnail; language = ep.language; id = ep.id || src; }
+  if (!spec) throw new Error('no thumbnail spec (script.json "thumbnail")');
+  const r = await renderThumbnail(spec, { out: opt.out ? resolve(opt.out) : join(STUDIO, 'takes', id, 'output', 'thumbnail.png'), language });
+  console.log(`${r.width}x${r.height} → ${r.file}  (contrast ${r.metrics.contrast}, ${r.metrics.words} words, ${r.metrics.elements} elements)`);
+  for (const n of r.notes) console.log(`note: ${n}`);
+}
+
 // One table: the dispatcher, the help and test/frontdoor.test.mjs all read it, so a command can no longer exist without help.
 export const COMMANDS = {
   caps: () => caps(),
@@ -618,6 +667,9 @@ export const COMMANDS = {
   sfx: (a) => sfxCmd(pos(a).join(' '), flags(a)),
   sounds: async (a) => { const { searchSounds } = await import('./lib/sounds.mjs'); for (const s of searchSounds(pos(a)[0] || '')) console.log(`${pad(s.id, 20)}${pad(s.category, 11)}${pad(s.kind, 7)}${s.use}  [${s.rights}]`); },
   cover: async (a) => (await import('./lib/covers.mjs')).coverCli(pos(a)[0], flags(a)),
+  lipsync: (a) => lipsyncCmd(pos(a)[0], flags(a)),
+  episode: (a) => episodeCmd(pos(a), flags(a)),
+  thumbnail: (a) => thumbnailCmd(pos(a)[0], flags(a)),
 };
 
 // Returns the exit code. A failed command prints ONE line an agent (or the owner) can act on; --debug or STUDIO_DEBUG=1 adds the stack.

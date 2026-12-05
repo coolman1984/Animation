@@ -100,6 +100,7 @@ let allOk = true;
 const unchecked = []; // checks that could not run: listed in the verdict, never silently counted as passed
 // Optional music map (production.musicMap): musical descriptions of cuts/moments in the review gallery.
 let music = null;
+let thumbnailDone = false;
 if (production.plan?.musicMap && existsSync(join(ROOT, production.plan.musicMap))) {
   try { music = loadMusicMap(join(ROOT, production.plan.musicMap)); } catch (error) { log('music map unusable:', error.message); }
 }
@@ -186,6 +187,8 @@ for (const d of selected) {
     m.share = await probe(share);
   }
   if (profile === 'final' && Number.isFinite(d.poster)) await stillAt(file, d.poster, join(OUT, `poster-${d.name}.jpg`)); // poster: 0 is valid (audit B11)
+  // Episode thumbnail (EPISODES.md): config.thumbnail = the script.json "thumbnail" spec → one 1280×720 3D still per final build.
+  if (profile === 'final' && cfg.thumbnail && !thumbnailDone) { thumbnailDone = true; log('thumbnail 1280x720'); const { renderThumbnail } = await import('./lib/thumbnail.mjs'); m.thumbnail = (await renderThumbnail(cfg.thumbnail, { out: join(OUT, 'thumbnail-1280x720.png'), language: cfg.language })).metrics; }
   if (profile === 'final' && d.name === 'bumper6') await webpPreview(file, join(OUT, `${label}-bumper6-preview.webp`));
   const g = gates(m, { w: dw, h: dh, duration: range ? range[1] - range[0] : d.duration, fps: settings.fps, lufs: cfg.lufs, tp: cfg.tp, fadeOut: range ? Math.max(0, range[1] - (d.duration - (d.fadeOut || 0))) : (d.fadeOut || 0), shareMB: d.shareMB || cfg.shareMB, holds: (d.holds || (d.segments ? [] : cfg.holds) || []).map(([a, b]) => [a - (range?.[0] || 0), b - (range?.[0] || 0)]),
     darkSpans: (d.segments ? [] : (d.darkSpans || cfg.darkSpans || [])).map(([a, b]) => [a - (range?.[0] || 0), b - (range?.[0] || 0)]) });

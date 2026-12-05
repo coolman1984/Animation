@@ -50,6 +50,9 @@ Architecture and engine choice: PLATFORM.md. Before choosing an engine run `node
 | Real app capture only | screen-actor, studio-clock | recorded actions + verified read-back |
 | Delivery / encoding | platform-delivery, ffmpeg-master | make --profile=final |
 | Final visual critique | qa-judge | exported frames AND motion/audio playback |
+| A narrated episode (Short or 10+ min): research, script.json, hook / open loops / interrupts, voice-first timing | retention-writer, voice-director | EPISODES.md, lib/episode.mjs, templates/script.schema.json, episodes/example-honey, `node studio.mjs episode check\|build <name>` |
+| Talking character mouths from the voice | voice-director, motion-composer | lib/lipsync.mjs (Rhubarb, `setup lipsync`), lib/mouth.js (parseCues, mouthPose, drawMouth, mouthPath), `node studio.mjs lipsync <wav>` |
+| Episode thumbnail as a 3D scene (≤ 3 words, ≤ 3 elements, dramatic angle) | thumbnail-poster | lib/thumbnail.mjs, `node studio.mjs thumbnail <episode>` (needs `setup gpu`) |
 | Cover art | thumbnail-poster | selected hero frame (`stillAt` in lib/finish.mjs) or a generated card (`node studio.mjs cover`, lib/covers.mjs, examples/cover-study) |
 | Motion Canvas as an optional isolated engine (editor render; no headless CLI) | — | studio/engines/motion-canvas, lib/engines.mjs (`config.engine` name motion-canvas prints the editor steps and exits 2) |
 | A new reusable lesson | post-mortem | append only a useful discovery |
