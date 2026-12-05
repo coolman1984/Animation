@@ -16,6 +16,14 @@ Owner order: add what the Arabic guide has and the studio lacked (4K upscaling n
 - **Downloads:** `lib/download.mjs` (per-OS URL, check file, licence record; bz2 without bzip2 via Python).
 Verified on Linux: Kokoro two lines (4.06 s, 1.14 s); full `episode build --voice --lipsync --thumbnail` on an English copy of the example (7 lines, 28.8 s voiceover, 104 words, 187 mouth cues, 1280×720 thumbnail, contrast 0.79); `test/guide-gaps.test.mjs` 13 tests. Not verified: Windows setup downloads, the Arabic example's voice (needs Windows Hoda or Azure), a film that draws mouths, a listening review.
 
+## 2026-12-05 — "Sugar and your heart" V2: recut on billy's visual kit after Grok's review
+
+Grok scored the first final 7/10 and advised against publishing (the "sandpaper" picture sold a wrong mechanism, the ending over-promised).
+The owner then asked for world-class graphics and, after seeing billy's kit, said "billy's work is enough — learn to do like him".
+The Short is recut on billy's plates and edit plan: heart key art from frame 0, artery cutaway → blood flow (original Blender), ×2 over the softened
+heart, real footage for the habits, a clean takeaway; new VO, quieter heart, no beeps, no flashes. 25.6 s, every YouTube check PASS.
+Our own Blender pipeline (bpy 4.5 wheel + Cycles CPU, BodyParts3D heart) works here and stays in `sugar-heart/blender/` as a tool.
+
 ## 2026-12-05 — "Sugar and your heart": 30 s English Short, final with real media (sugar-heart)
 
 Owner order: a 30 s Short on how high blood sugar harms the heart, real photos, real sounds, a very human English voice; "start with a quick draft and the free voice".

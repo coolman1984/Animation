@@ -1,8 +1,6 @@
-// "Sugar and your heart" — 30 s YouTube Short (1080×1920, 30 fps), V2 (2026-12-05, after Grok's review and the owner's "graphics are weak").
-// 1 hook: heart key art → the real anatomical heart (Blender, BodyParts3D) · 2 artery cutaway (billy's plate) → plaque narrowing over time (Blender) ·
-// 3 the nerves dim, the rhythm skips (Blender) · 4 ×2 over the blood flow (CDC: people with diabetes vs without) · 5 real footage: plate, movement ·
-// 6 "Check your number" on the real meter photo. Hard cuts, no flashes. Timing from timing.json (tools/build_audio.py).
-// Blender plates: blender/shots.py → takes/sugar-heart/plates → public/sugar-heart/plates (not in git). Credits: public/sugar-heart/CREDITS.md.
+// "Sugar and your heart" — YouTube Short (1080×1920, 30 fps, ~26 s), V2 (2026-12-05) cut on billy's visual kit and edit plan (Inbox shared/2026-12-05-sugar-heart/visual-upgrade):
+// 1 heart key art from the first frame · 2 artery cutaway → blood flow (billy's Blender plates, "medical illustration") · 3 ×2 over the softened heart (CDC) ·
+// 4 real footage: plate, movement · 5 takeaway on the warm walk. Hard cuts, no flashes, no sugar inside the body. Timing from timing.json (tools/build_audio.py).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
@@ -90,18 +88,12 @@ const Caption: React.FC<{ f: number }> = ({ f }) => {
   }
   return null;
 };
-const Tag: React.FC<{ text: string; top?: number; color?: string }> = ({ text, top = 300, color = "rgba(255,255,255,.75)" }) => (
-  <div style={{ position: "absolute", top, left: 70, fontFamily: "Geist", fontSize: 30, letterSpacing: 4, textTransform: "uppercase", color }}>{text}</div>
-);
 
 const Tag: React.FC<{ text: string; top?: number; color?: string }> = ({ text, top = 300, color = "rgba(255,255,255,.8)" }) => (
   <div style={{ position: "absolute", top, left: 105, fontFamily: "Geist", fontSize: 28, letterSpacing: 4, textTransform: "uppercase", color, textShadow: "0 2px 10px rgba(0,0,0,.7)" }}>{text}</div>
 );
 const BG = "radial-gradient(ellipse at 50% 40%, #2a0a1e 0%, #12040c 70%)";
 /** one Blender plate frame (540×960 PNG with alpha, shown at 1080×1920) */
-const Plate: React.FC<{ shot: string; n: number }> = ({ shot, n }) => (
-  <AbsoluteFill style={{ background: BG }}><Img src={staticFile(`sugar-heart/plates/${shot}/${String(n).padStart(4, "0")}.png`)} style={{ width: "100%", height: "100%" }} /></AbsoluteFill>
-);
 const Video: React.FC<{ src: string; rate?: number; from?: number; style?: React.CSSProperties }> = ({ src, rate = 1, from = 0, style }) => (
   <AbsoluteFill style={{ background: "#000" }}><OffthreadVideo src={staticFile(src)} playbackRate={rate} startFrom={from} muted style={{ width: "100%", height: "100%", objectFit: "cover", ...style }} /></AbsoluteFill>
 );
@@ -128,44 +120,39 @@ const CamAim: React.FC<{ cam: [number, number, number]; look: [number, number, n
   const { camera } = useThree(); camera.position.set(...cam); camera.lookAt(...look); camera.updateMatrixWorld(); return null;
 };
 
+const Still: React.FC<{ src: string; k: number; filter?: string }> = ({ src, k, filter }) => (
+  <AbsoluteFill style={{ background: "#12040c", overflow: "hidden" }}><Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${k})`, filter }} /></AbsoluteFill>
+);
 export const SugarHeart: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS, sc = sceneAt(f), lf = f - S[sc], ts = lf / FPS, len = (S[sc + 1] ?? T.total) - S[sc];
   const p = pulse(t);
   let scene: React.ReactNode = null, overlay: React.ReactNode = null;
-  if (sc === 0) {
-    if (lf < 78) {
-      const k = 1.02 + 0.03 * (lf / 78) + 0.006 * p;
-      scene = <AbsoluteFill style={{ background: "#1c0614", overflow: "hidden" }}><Img src={staticFile("sugar-heart/v2/hero.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${k})` }} /></AbsoluteFill>;
-      overlay = <div style={{ position: "absolute", top: 250, left: 105, width: 870, fontFamily: "Inter", fontWeight: 800, fontSize: 64, lineHeight: 1.08, color: "#fff", letterSpacing: -1.5, opacity: clamp(ts / 0.25), textShadow: "0 3px 18px rgba(0,0,0,.6)" }}>What high blood sugar does to your <span style={{ color: "#ff8a7a" }}>heart</span></div>;
-    } else { scene = <Plate shot="A" n={Math.min(155, lf)} />; overlay = <Tag text="Coronary arteries feed the heart muscle" top={250} />; }
-  } else if (sc === 1) {
-    if (lf < 90) { scene = <Sequence from={S[1]} layout="none"><Video src="sugar-heart/v2/cutaway.mp4" /></Sequence>; overlay = <Tag text="Medical illustration" top={250} />; }
-    else { scene = <Plate shot="B" n={Math.min(155, lf)} />; overlay = <><Tag text="Over the years · illustration" top={250} /><Tag text="Plaque" top={1240} color="#ffd38a" /></>; }
-  } else if (sc === 2) {
-    const dmg = ss(lf / (len * 0.8));
-    scene = <Plate shot="C" n={Math.min(109, lf)} />;
-    overlay = <><Tag text="Heart nerves · illustration" top={250} /><Ecg t={t} broken={dmg} color={dmg > 0.4 ? "#ff6b6b" : "#5ce1c6"} /></>;
-  } else if (sc === 3) {
-    scene = <><Sequence from={S[3]} layout="none"><Video src="sugar-heart/v2/flow.mp4" rate={0.52} style={{ filter: "blur(10px) brightness(.45) saturate(1.1)", transform: "scale(1.08)" }} /></Sequence>
+  if (sc === 0) {          // hook: the heart from the first frame, 2 % push, a faint beat
+    scene = <Still src="sugar-heart/v2/hero.jpg" k={1.0 + 0.02 * (lf / len) + 0.005 * p} />;
+    overlay = <><div style={{ position: "absolute", top: 230, left: 105, width: 870, fontFamily: "Inter", fontWeight: 800, fontSize: 66, lineHeight: 1.08, color: "#fff", letterSpacing: -1.5, textShadow: "0 3px 18px rgba(0,0,0,.6)" }}>What high blood sugar does to your <span style={{ color: "#ff8a7a" }}>heart</span></div>
+      <Tag text="Illustration" top={1450} color="rgba(255,255,255,.55)" /></>;
+  } else if (sc === 1) {   // over time: artery cutaway, then the flow inside (billy's Blender plates)
+    scene = lf < 82 ? <Sequence from={S[1]} layout="none"><Video src="sugar-heart/v2/cutaway.mp4" /></Sequence> : <Sequence from={S[1] + 82} layout="none"><Video src="sugar-heart/v2/flow.mp4" /></Sequence>;
+    overlay = <Tag text={lf < 82 ? "Medical illustration · artery" : "Medical illustration · blood flow"} top={230} />;
+  } else if (sc === 2) {   // ×2 card over the softened heart
+    scene = <><Still src="sugar-heart/v2/hero.jpg" k={1.12 + 0.03 * (lf / len)} filter="blur(14px) brightness(.4)" />
       <AbsoluteFill><Stage cam={[0, 0, 7.5 - 0.6 * ss(lf / len)]}><Times2 t={ts} /></Stage></AbsoluteFill></>;
-    overlay = <><Tag text="People with diabetes" top={330} />
-      <div style={{ position: "absolute", top: 1240, width: "100%", textAlign: "center", fontFamily: "Inter", fontWeight: 800, fontSize: 54, color: "#fff", opacity: clamp((ts - 1.2) / 0.4) }}>heart disease or stroke</div>
-      <div style={{ position: "absolute", top: 1320, width: "100%", textAlign: "center", fontFamily: "Geist", fontSize: 28, color: "rgba(255,255,255,.7)", opacity: clamp((ts - 1.4) / 0.4) }}>vs. people without diabetes · Source: CDC</div></>;
-  } else if (sc === 4) {
-    if (lf < 58) { scene = <Sequence from={S[4]} layout="none"><Video src="sugar-heart/v2/meal.mp4" from={6} /></Sequence>; overlay = <Habit text="A balanced plate" t={ts} />; }
-    else { scene = <Sequence from={S[4] + 58} layout="none"><Video src="sugar-heart/v2/move.mp4" from={10} /></Sequence>; overlay = <Habit text="Move in ways that suit you" t={(lf - 58) / FPS} />; }
-  } else {
-    scene = <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}><Img src={staticFile("sugar-heart/meter.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + 0.04 * (lf / len)})`, filter: "brightness(.62)" }} /></AbsoluteFill>;
-    overlay = <><div style={{ position: "absolute", top: 300, left: 105, width: 870, fontFamily: "Inter", fontWeight: 900, fontSize: 92, lineHeight: 1.02, color: "#fff", letterSpacing: -2.5, opacity: clamp(ts / 0.3), textShadow: "0 4px 22px rgba(0,0,0,.6)" }}>Check your number.</div>
-      <div style={{ position: "absolute", top: 520, left: 105, fontFamily: "Inter", fontWeight: 700, fontSize: 52, color: "#ff8a7a", opacity: clamp((ts - 1.2) / 0.3), textShadow: "0 3px 16px rgba(0,0,0,.6)" }}>Talk to your doctor.</div>
-      <div style={{ position: "absolute", top: 1420, left: 105, width: 870, fontFamily: "Geist", fontSize: 24, color: "rgba(255,255,255,.75)" }}>Not medical advice · Sources: CDC, NIDDK</div></>;
+    overlay = <>
+      <div style={{ position: "absolute", top: 1240, width: "100%", textAlign: "center", fontFamily: "Inter", fontWeight: 800, fontSize: 54, color: "#fff", opacity: clamp((ts - 1.0) / 0.4) }}>the risk of heart disease</div>
+      <div style={{ position: "absolute", top: 1320, width: "100%", textAlign: "center", fontFamily: "Geist", fontSize: 28, color: "rgba(255,255,255,.7)", opacity: clamp((ts - 1.2) / 0.4) }}>vs. people without diabetes · Source: CDC</div></>;
+  } else if (sc === 3) {   // real life: the plate, then movement
+    if (lf < 90) { scene = <Sequence from={S[3]} layout="none"><Video src="sugar-heart/v2/meal.mp4" /></Sequence>; overlay = <Habit text="A balanced plate" t={ts} />; }
+    else { scene = <Sequence from={S[3] + 90} layout="none"><Video src="sugar-heart/v2/move.mp4" /></Sequence>; overlay = <Habit text="Move in ways that suit you" t={(lf - 90) / FPS} />; }
+  } else {                 // takeaway on the warm walk, ends clean
+    scene = <Still src="sugar-heart/v2/walk.jpg" k={1.02 + 0.03 * (lf / len)} />;
+    overlay = <div style={{ position: "absolute", top: 1450, left: 105, width: 870, fontFamily: "Geist", fontSize: 24, color: "rgba(255,255,255,.75)", opacity: clamp((ts - 2.6) / 0.4) }}>Not medical advice · Source: CDC, “Diabetes and Your Heart”</div>;
   }
   return (
     <AbsoluteFill style={{ background: "#12040c" }}>
       {scene}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)" }} />
       {overlay}
-      {sc !== 5 ? <Caption f={f} /> : null}
+      <Caption f={f} />
     </AbsoluteFill>
   );
 };

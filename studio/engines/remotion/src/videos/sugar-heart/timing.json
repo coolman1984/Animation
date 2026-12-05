@@ -1,21 +1,19 @@
 {
  "fps": 30,
- "total": 832,
+ "total": 769,
  "scenes": [
   0,
-  156,
-  312,
-  422,
-  596,
-  715
+  110,
+  274,
+  414,
+  618
  ],
  "lineEnds": [
-  154,
-  310,
-  420,
-  594,
-  713,
-  792
+  100,
+  263,
+  403,
+  607,
+  715
  ],
  "beats": [
   0.12,
@@ -23,70 +21,61 @@
   1.938,
   2.847,
   3.756,
-  4.665,
-  5.575,
-  6.478,
-  7.368,
-  8.246,
-  9.111,
-  9.965,
-  10.808,
-  11.64,
-  12.462,
-  13.273,
-  14.075,
-  14.868,
-  15.652,
-  16.427,
-  17.194,
-  17.953,
-  18.704,
-  19.447,
-  20.183,
-  21.12,
-  22.058,
-  22.995,
-  23.933,
-  24.87,
-  25.808,
-  26.745
+  4.664,
+  5.557,
+  6.436,
+  7.302,
+  8.156,
+  8.997,
+  9.827,
+  10.646,
+  11.453,
+  12.251,
+  13.039,
+  13.817,
+  14.755,
+  15.692,
+  16.63,
+  17.567,
+  18.505,
+  19.442,
+  20.38,
+  21.317,
+  22.255,
+  23.192,
+  24.13,
+  25.067
  ],
  "lines": [
   {
    "line": 0,
-   "text": "High blood sugar can quietly damage the blood vessels your heart depends on.",
+   "text": "High blood sugar doesn't just affect your energy.",
    "start": 0.35,
-   "end": 5.131
+   "end": 3.32
   },
   {
    "line": 1,
-   "text": "Over time, it harms the vessel walls, and fatty plaque can build up and narrow them.",
-   "start": 5.451,
-   "end": 10.344
+   "text": "Over time, it can damage the blood vessels and nerves that help your heart work.",
+   "start": 3.92,
+   "end": 8.767
   },
   {
    "line": 2,
-   "text": "It can also damage the nerves that help control your heart.",
-   "start": 10.664,
-   "end": 13.984
+   "text": "People with diabetes have about twice the risk of heart disease.",
+   "start": 9.367,
+   "end": 13.434
   },
   {
    "line": 3,
-   "text": "That's why people with diabetes are twice as likely to have heart disease or a stroke.",
-   "start": 14.304,
-   "end": 19.809
+   "text": "The good news? Managing blood sugar and staying active can help protect your heart over time.",
+   "start": 14.034,
+   "end": 20.238
   },
   {
    "line": 4,
-   "text": "Managing your blood sugar can help lower that risk over time.",
-   "start": 20.129,
-   "end": 23.765
-  },
-  {
-   "line": 5,
-   "text": "Check your number. Talk to your doctor.",
-   "start": 24.085,
-   "end": 26.407
+   "text": "Work with your care team on targets that are right for you.",
+   "start": 20.838,
+   "end": 23.819
   }
  ]
 }

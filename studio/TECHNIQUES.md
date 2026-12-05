@@ -560,6 +560,17 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Mouths: `setup lipsync`, then in scene code `mouthPose(cues, t)` / `drawMouth(ctx, pose, …)` from `lib/mouth.js` (browser and Node).
 - Thumbnail: `node studio.mjs thumbnail --words "…" --angle hero|low|dutch --element jar|model:<glb>`; models are scaled to the slot, grounded and centred.
 
+## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
+- **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
+  (no baked text); labels, captions and sound go on top in the edit.
+- **Picture must not teach a wrong mechanism:** no sugar cubes or grains inside the body, no "sandpaper", no artery that heals on screen after a
+  meal or a walk. Tag every 3D shot "Medical illustration"; give the comparison group for every risk number (vs. people without diabetes) and the
+  source link in the description.
+- **Endings:** finish on the takeaway picture; no separate 3-second logo/end-card tail. Hard cuts, no white flashes; heartbeat/music under the voice;
+  no alarm-style monitor beeps.
+- **Blender in the cloud box:** `bpy` 4.5 wheel needs Python 3.11 (`uv python install 3.11`); EEVEE needs a GPU/EGL, so Cycles CPU: 16 spp + OIDN at
+  540×960 ≈ 7 s/frame on 4 cores (a full 30 s Short ≈ 1.5 h). Render only the frames the edit uses; prefer short plates.
+
 ## Cartoon story Shorts — the author's video, extra rules (owner's summary, 2026-12-05; `docs/studio/ANIMATED-SHORTS-VIDEO.md`)
 - **Pull the original audio track** of a reference before transcribing: YouTube may serve an automatic dub (German, etc.) by default.
 - **Analyse at full 30 fps** (contact sheets of 60 frames = 2 s), never a few sampled stills: the quality lives in micro-moves of camera, light and cuts.
