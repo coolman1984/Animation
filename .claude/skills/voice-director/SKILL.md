@@ -19,8 +19,11 @@ Department guide: `studio/VOICE_STUDIO.md`. Shares the film clock with picture (
    - Write `<film>/voice.json` lines at film times, each with a `performance` (style, pace, energy, emphasis, pauseAfter, ending) that follows the emotional arc.
    - Add product names and acronyms to `voice/lexicon.json`.
    - Drafts: `node studio.mjs voice script <film>` (offline Windows Hoda ar-EG / David en-US, or Piper).
+   - Free local English narration that is cleared for commercial use: Kokoro (`node studio.mjs setup kokoro`, provider `kokoro`, voices `kokoro-*` in voices.json; Apache-2.0). It has no Arabic. A named provider that is not ready, or a batch that fails, falls back to the next ready voice and the manifest says so (`notes`, `fallbackFrom`); an explicit `voice` id never changes.
+   - Every line gets `<line>.words.json` and the script gets `words.json` on the film clock (estimated word times inside the real speech span; run `align` or `captions` for frame-exact hits).
    - Final: a commercially cleared voice from `voice/voices.json` (Azure ar-EG neural for native Egyptian, OpenAI or ElevenLabs when keys exist), run with `--final`.
 5. **Fit:** the manifest flags `overruns`. `fitToSlot` tempo-fits ±8 % at most; beyond that, rewrite the line shorter.
+5b. **Talking characters:** `node studio.mjs setup lipsync` once, then `voice script <film> --lipsync` (or `lipsync <wav>`): Rhubarb Lip Sync (MIT) writes mouth cues; film.js draws them with `lib/mouth.js` (`parseCues`, `mouthPose`, `drawMouth` / `mouthPath`). Arabic uses the phonetic recognizer.
 6. **Mix:**
    - Run `mixScript(manifest, { music, out })` (voice at film time + sidechain ducking), then `masterAudio`.
    - Then `node studio.mjs mixcheck` (clipping, mono, phone speaker, phase).

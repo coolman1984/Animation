@@ -19,3 +19,6 @@ Preflight checks missing assets, evidence references, timeline gaps and basic co
 and let it breathe. Scripture, quotes and poems word for word from a public-domain or owner-supplied text; never invent a quote or pin
 words on a real person. Give every shot a different place, scale or light (wide landscape ↔ close figure, day ↔ night, warm ↔ cool), keep the
 caption band (upper third on reels) clear of the subject, and draw big simple shapes with strong value contrast — the brush adds the texture.
+
+**Narrated episodes (Shorts or 10+ minute videos):** write `studio/episodes/<name>/script.json` (scene text, emotion, camera, lighting, effects) with the `retention-writer` skill, research first. `node studio.mjs episode check <name>` validates it; the voice then sets every scene's time.
+

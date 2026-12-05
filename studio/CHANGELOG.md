@@ -5,6 +5,16 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — Guide gaps: Kokoro voices, lip-sync, episode contract, 3D thumbnail
+
+Owner order: add what the Arabic guide has and the studio lacked (4K upscaling not now). Added:
+- **Local narrator voices:** provider `kokoro` in `lib/voice.mjs` (Kokoro-82M, Apache-2.0, through sherpa-onnx; `tools/kokoro_tts.py`), `setup kokoro` downloads the model into `models/`, four English voices in `voice/voices.json`. Graceful fallback when a provider is not ready or a batch fails (`fallbackFrom`, `notes`); `final` only picks cleared voices.
+- **Word times:** `lib/wordtime.mjs`; every generated line writes `<line>.words.json` and `voice script` writes film-time `words.json` (estimated inside the measured speech span, transcript-compatible).
+- **Lip-sync:** `lib/lipsync.mjs` (Rhubarb Lip Sync 1.14.0, MIT; `setup lipsync` downloads the release into `bin/`), `lib/mouth.js` (cues → shape, smoothed pose, canvas and SVG mouths, film-clock merge), `node studio.mjs lipsync`, `voice script --lipsync`.
+- **Episode contract:** `lib/episode.mjs`, `templates/script.schema.json`, `episodes/example-honey/` (research first), `node studio.mjs episode check|build` → voiceover, words, timeline from the real voice, lip-sync, thumbnail; retention rules measured (hook, promise, nested loops, interrupts, fluff, pace, pauses). Skill `retention-writer`; `EPISODES.md`.
+- **3D thumbnail:** `lib/thumbnail.mjs`, `node studio.mjs thumbnail`, and `make.mjs` renders `config.thumbnail` on a final build.
+- **Downloads:** `lib/download.mjs` (per-OS URL, check file, licence record; bz2 without bzip2 via Python).
+Verified on Linux: Kokoro two lines (4.06 s, 1.14 s); full `episode build --voice --lipsync --thumbnail` on an English copy of the example (7 lines, 28.8 s voiceover, 104 words, 187 mouth cues, 1280×720 thumbnail, contrast 0.79); `test/guide-gaps.test.mjs` 13 tests. Not verified: Windows setup downloads, the Arabic example's voice (needs Windows Hoda or Azure), a film that draws mouths, a listening review.
 
 ## 2026-12-05 — "Sugar and your heart": 30 s English Short, final with real media (sugar-heart)
 

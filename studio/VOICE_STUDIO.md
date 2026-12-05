@@ -10,7 +10,9 @@ VOICE & SOUND DIRECTOR (skill voice-director)
  ├ Transcript editor    lib/transcript.mjs (canonical transcript, corrections log, fillers, repeats, cut points, search)
  ├ Translation          transcript layers (kind: translation) — the original words are never replaced
  ├ Subtitle engine      SRT · WebVTT · ASS · TXT · JSON · bilingual SRT (RTL marks per line)
- ├ AI voice engine      lib/voice.mjs generate() — providers windows | local | openai | elevenlabs | azure, lexicon, performance map
+ ├ AI voice engine      lib/voice.mjs generate() — providers windows | local | kokoro | openai | elevenlabs | azure, lexicon, performance map, fallback
+ ├ Word times           lib/wordtime.mjs — <line>.words.json + film-time words.json for every generated line (estimated, real speech span)
+ ├ Lip-sync             lib/lipsync.mjs (Rhubarb Lip Sync, MIT) → mouth cues; lib/mouth.js draws them in film.js
  ├ Dubbing              transcript → translation → adaptation layer → voice → fitToSlot → mixScript
  ├ Dialogue cleanup     lib/dialogue.mjs polish (high-pass, denoise, de-ess, compression), stitch (click-free jump cuts)
  ├ Music / SFX          score.mjs + lib/audio.mjs / lib/sfx.mjs, sounds/library.json, cue sheet (production.json cues)
@@ -74,10 +76,15 @@ One asset drives editing, subtitles, captions, search, translation, dubbing, wor
 |---|---|---|---|
 | windows (Microsoft Hoda ar-EG, David/Zira en-US) | yes | native Egyptian, robotic | animatics, timing, internal drafts |
 | local (Piper ar_JO kareem via sherpa-onnx) | yes | Levantine accent | deterministic scratch |
+| kokoro (Kokoro-82M via sherpa-onnx, `setup kokoro`) | yes | none (English US/UK only) | free, commercially safe English narration (Apache-2.0), no key |
 | azure (ar-EG-SalmaNeural / ShakirNeural) | no | native Egyptian neural voices, SSML prosody | production Egyptian narration |
 | openai (gpt-4o-mini-tts) | no | good MSA; dialect via instructions (listen) | expressive direction by instructions |
 | elevenlabs (multilingual v2) | no | Arabic variants incl. Egyptian | expressive production voices |
 
+- **Kokoro (local, free, commercial).** `node studio.mjs setup kokoro` installs sherpa-onnx and downloads the int8 Kokoro-82M model (~130 MB) into `studio/models` (git-ignored). Voices `kokoro-heart-en-us`, `kokoro-michael-en-us`, `kokoro-emma-en-gb`, `kokoro-george-en-gb`. One python launch renders every line (`tools/kokoro_tts.py`). English only: the model has no Arabic. Verified on Linux 2026-12-05 (two lines, 4.06 s and 1.14 s).
+- **Fallback.** A named provider that is not ready (`provider: kokoro` before setup) uses the best ready voice for the language and records a note. A batch that fails (package missing, API down) re-runs those lines on the next ready voice; the result keeps `fallbackFrom` and `notes`. An explicit `voice` id never changes silently, and `fallback: false` turns this off. `final` only considers commercially cleared voices.
+- **Word times.** Every generated line gets `<line>.words.json` (`{ engine, lang, words: [{ w, start, end, conf }], wordTiming: 'estimated' }`), the same shape `lib/transcript.mjs fromLive()` reads. `voice script` also writes `takes/<film>/voice/words.json` on the film clock. For frame-exact hits, align the line (`captions` / `tools/live.py align`).
+- **Lip-sync.** `voice script <film> --lipsync` or `lipsync <wav>` (after `setup lipsync`) → Rhubarb cues; see `EPISODES.md`.
 - Cloud adapters are written to the public REST APIs and stay **unverified until run with a key**. Set `OPENAI_API_KEY`, `ELEVENLABS_API_KEY`, or `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`.
 - The studio never requires the cloud. `auto` picks offline voices for drafts and the best cleared voice for `final`.
 - Specialist Egyptian providers in the 2026 market (SILMA, Munsit, Lahajati) are on the radar (`TECH_RADAR.md`). Add an adapter only after a listening comparison.
