@@ -44,3 +44,20 @@ test('absolute paths, traversal, and symlinks outside the episode are rejected',
     await assert.rejects(inside(ep,'link.txt'),/escapes episode/);
   }
 });
+
+import {editorialReport} from '../pipeline/editorial.mjs';
+test('editorial review distinguishes a first-frame question and a sourced statistic from decorative edits',()=>{
+  const scenes=['open','why','number','hope','end'].map((id,i)=>({id,startFrame:i*120,events:[],
+    shots:[{asset:'art'+i,motion:'none',startFrame:0,endFrame:120}]}));
+  scenes[0].events.push({type:'callout',treatment:'hook',localFrame:0,text:'What happens to your heart?'});
+  scenes[2].events.push({type:'callout',treatment:'stat',context:'vs people without diabetes'});
+  const plan={fps:30,format:'short',seconds:20,scenes,allWords:[{startMs:220,endMs:18900}],assets:Object.fromEntries(scenes.map((s,i)=>['art'+i,{sha256:String(i)}]))};
+  const story={beats:{hook:'open',mechanism:'why',stakes:'number',hope:'hope',action:'end'},question:'What happens to your heart?',subject:'Clear heart silhouette',contrast:'Cool explanation then warm outdoors',stat:{factId:'risk',comparedWith:'vs people without diabetes'}};
+  const facts=[{id:'risk',source:'https://example.com/fact'}];
+  assert.deepEqual(editorialReport(plan,story,facts).review,[]);
+  scenes[0].events[0].localFrame=5;
+  scenes[2].events[0].context='';
+  scenes[1].shots[0].asset='art0';
+  plan.seconds=23;
+  assert.match(editorialReport(plan,story,facts).review.join('|'),/frame 0.*comparison group.*two seconds.*repeats/);
+});

@@ -5,6 +5,7 @@ import {isAbsolute, relative, resolve, sep} from 'node:path';
 import {validateEpisode, retention} from '../lib/episode.mjs';
 import {tokenize} from '../lib/wordtime.mjs';
 import {run} from '../lib/render.mjs';
+import {editorialReport} from './editorial.mjs';
 
 export const RATE = 48000;
 export const PROFILES = {
@@ -71,7 +72,7 @@ export function captionCues(words) {
   function flush() { if(group.length){cues.push({start:group[0].startMs/1000,end:group.at(-1).endMs/1000,text:group.map(x=>x.word).join(' ')});group=[];} }
   for (const word of words) {
     const old=group.at(-1), candidate=[...group,word].map(x=>x.word).join(' ');
-    if(old && (word.scene!==old.scene || word.startMs-old.endMs>400 || candidate.length>35 || group.length>=6 || word.endMs-group[0].startMs>3300)) flush();
+    if(old && (word.scene!==old.scene || word.startMs-old.endMs>400 || candidate.length>35 || group.length>=5 || word.endMs-group[0].startMs>3300)) flush();
     group.push(word);
     if(/[.!?؟]$/.test(word.word) && group.length>2) flush();
   }
@@ -158,7 +159,10 @@ export async function compile(folder,{format,allowDemo=false}={}) {
     need(Array.isArray(config.events??[]),`${s.id}: events must be an array`);
     const events=(config.events||[]).map(e=>{
       need(isObj(e)&&['sfx','callout'].includes(e.type),`${s.id}: unsupported timed event`);
-      const local=ref(e.on,e.type);const frame=toFrame(local);
+      const treatment=e.treatment??'default';
+      need(['default','hook','label','stat'].includes(treatment),`${s.id}: unknown callout treatment`);
+      need(e.atStart!==true||(e.type==='callout'&&['hook','label'].includes(treatment)&&!e.on),`${s.id}: first-frame callouts must be hooks or labels without a word anchor`);
+      const local=e.atStart===true?0:ref(e.on,e.type);const frame=toFrame(local);
       need(frame<frames,`${s.id}: event outside scene`);
       if(e.type==='sfx'){asset(e.asset,new Set(['audio']),s.id);const gain=e.gain??-12;
         need(Number.isFinite(gain)&&gain>=-60&&gain<=0,`${s.id}: SFX gain must be -60..0dB`);
@@ -166,7 +170,8 @@ export async function compile(folder,{format,allowDemo=false}={}) {
       }
       const count=Math.round((e.duration??1.5)*fps);
       need(typeof e.text==='string'&&e.text.trim()&&e.text.length<=44&&!/[\r\n]/.test(e.text)&&Number.isFinite(count)&&count>0,`${s.id}: invalid callout (one line, ≤44 characters)`);
-      return {type:'callout',text:e.text,localFrame:frame,endFrame:Math.min(frames,frame+count),frame:nextFrame+frame,timeMs:ms((start+local)/RATE)};
+      if(treatment==='stat')need(e.text.length<=10&&typeof e.context==='string'&&e.context.trim()&&e.context.length<=78&&!/[\r\n]/.test(e.context),`${s.id}: statistic needs a short numeral and readable comparison context`);
+      return {type:'callout',text:e.text,treatment,context:e.context??null,localFrame:frame,endFrame:Math.min(frames,frame+count),frame:nextFrame+frame,timeMs:ms((start+local)/RATE)};
     });
     const captionsInPicture=events.filter(e=>e.type==='callout').sort((a,b)=>a.localFrame-b.localFrame);
     need(captionsInPicture.every((e,i)=>!i||e.localFrame>=captionsInPicture[i-1].endFrame), `${s.id}: callouts share one caption lane and may not overlap`);
@@ -187,10 +192,18 @@ export async function compile(folder,{format,allowDemo=false}={}) {
   if(manifest.thumbnail)asset(manifest.thumbnail,new Set(['image']),'thumbnail');
   const font=manifest.font??null;
   if(font)asset(font,new Set(['font']),'font');
-  if(scenes.some(s=>s.events.some(e=>e.type==='callout')))need(font,'timed callouts need a declared font');
+  if(manifest.burnCaptions||scenes.some(s=>s.events.some(e=>e.type==='callout')))need(font,'callouts and burned captions need a declared font');
   const chapters=scenes.filter(s=>s.chapter!==null);
   need(chapters.every(s=>typeof s.chapter==='string'&&s.chapter.length<=90&&s.chapter.trim()&&!/[\r\n]/.test(s.chapter)), 'chapter labels must be short single lines');
-  return {schema:'studio.compiled/1',title:ep.title,format,language:ep.language,demo:!!manifest.demo,fps,profile,root,seconds,frames:nextFrame,samplesPerFrame,scenes,assets,allWords,font,
+  const plan={schema:'studio.compiled/1',title:ep.title,format,language:ep.language,demo:!!manifest.demo,fps,profile,root,seconds,frames:nextFrame,samplesPerFrame,scenes,assets,allWords,font,
     timingWarnings,retention:retention(ep,{durations:scenes.map(s=>s.n/RATE)}), thumbnail:manifest.thumbnail??null,
-    captions:captionCues(allWords),research:ep.research??'research.md'};
+    captions:captionCues(allWords),burnCaptions:manifest.burnCaptions===true,research:ep.research??'research.md'};
+  plan.editorial=editorialReport(plan,manifest.editorial,ep.facts);
+  const audition=manifest.voiceReview;
+  const speechHashes=new Set(scenes.map(s=>assets[s.voice].sha256));
+  if(!isObj(audition)||typeof audition.reviewer!=='string'||!audition.reviewer.trim()||
+     !Array.isArray(audition.voiceSha256)||[...speechHashes].some(h=>!audition.voiceSha256.includes(h))||
+     audition.naturalPacing!==true||audition.pronunciation!==true||audition.rights!==true)
+    plan.editorial.review.push('Voice audition approval missing for these exact recordings; listen dry to the opener and the difficult words before release.');
+  return plan;
 }

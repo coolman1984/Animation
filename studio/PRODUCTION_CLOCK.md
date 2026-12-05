@@ -59,3 +59,19 @@ npm run produce -- build /path/to/new-long-demo --allow-demo --out=/path/to/new-
 ```
 
 These fixtures contain a test tone, not narration, and deliberately repeat color plates. They are only for checking mux, clock drift, profile geometry, and duration. The long fixture is 10 minutes 20 seconds. Do not post either result.
+
+## Editorial review: don't mistake export checks for a compelling video
+
+The most effective changes in [the reviewed Sugar & Heart recut](https://github.com/coolman1984/Animation/pull/58) were editorial, not technical. Show a recognizable subject and one short question in the first frame; answer it in stages. Give the meaningful number a real shot with the comparison group beside it. Use a distinct look when moving from explanation to real-life action; finish on the action, not a branded tail.
+
+In `production.json`, set `burnCaptions: true` for short phrase captions alongside the sidecars, and add an `editorial` object:
+- `question`, `subject`, `contrast`: one question, what the first frame must show, and where visual contrast comes from.
+- `beats`: named scene IDs for `hook`, `mechanism`, `stakes`, `hope` (Shorts), `action`.
+- `stat`: optional `{factId, comparedWith}` linking the key number to the sourced fact and on-screen comparator.
+- `holds`: only intentional exceptions longer than five seconds, recorded as `{scene,asset,reason}`.
+
+A scene can show a frame-zero question with `{type:"callout",treatment:"hook",atStart:true,text:"One opening question?",duration:3}`. A statistic uses `{type:"callout",treatment:"stat",text:"×2",context:"vs people without diabetes",on:{word:"twice"},duration:3}`. Use `treatment:"label"` with `atStart:true` for readable illustration labels. The report flags missing hooks, repeated adjacent shots, uncontextualized statistics, late narration, unexplained long holds, and post-voice dead time. These flags are editorial actions, not findings about actual audience-retention curves. If a hold earns its time, explain why. Review the **frame-zero still** and the burned-caption layout on a phone; do not use auto-QA as a substitute for a good cut.
+
+**Voice casting precedes the full render.** Make a dry 5–10-second audition for each language; a listener checks the exact opening and the hardest words for register, natural phrasing, pronunciation and pacing. Record the approved performer or checkpoint and confirm their rights. AI can sound natural, but a synthetic take is not a human recording. Do not try to fix an unnatural performance by pushing compression or a louder bed. Once approved, record at native pace, align again, and add music/effects after the score-free spoken take works.
+
+In the manifest, record a human audition review for the exact narration WAVs: `voiceReview: {reviewer, voiceSha256: [ ... ], naturalPacing: true, pronunciation: true, rights: true}`. Changing the voice or its WAV invalidates this approval and requires review again.

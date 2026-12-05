@@ -42,7 +42,7 @@ export async function main(argv){
   }
   const p=await compile(folder,{allowDemo:v['allow-demo']});
   const result={schema:p.schema,title:p.title,language:p.language,format:p.format,demo:p.demo,width:p.profile.width,height:p.profile.height,
-    fps:p.fps,duration:p.seconds,frames:p.frames,scenes:p.scenes,retention:p.retention,timingWarnings:p.timingWarnings};
+    fps:p.fps,duration:p.seconds,frames:p.frames,scenes:p.scenes,retention:p.retention,editorial:p.editorial,timingWarnings:p.timingWarnings};
   if(cmd==='check'){console.log(JSON.stringify(result,null,2));return;}
   if(!v.out)throw Error(`${cmd} needs --out for a fresh output directory`);
   const dest=resolve(v.out);
@@ -51,6 +51,7 @@ export async function main(argv){
   await mkdir(dest); // Fresh run: never clobber review evidence or a previous export.
   await json(join(dest,'timeline.json'),result);
   await json(join(dest,'words.json'),p.allWords);
+  await json(join(dest,'editorial.json'),p.editorial);
   if(cmd==='review'){await review(p,dest);console.log(`Preflight sheets: ${join(dest,'qa')}`);return;}
   const done=await build(p,dest,{log:console.log});console.log(JSON.stringify(done,null,2));
 }

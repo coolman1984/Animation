@@ -31,8 +31,16 @@ async function stillInput(a,sh,t) {
   const max=Math.max(0,a.duration-0.12);
   return ['-ss',f(Math.min(max,sh.seek+t)),'-i',a.path];
 }
-function drawtext(file,size,x,y,enable='1') {
-  return `drawtext=fontfile=font.ttf:textfile=${file}:expansion=none:text_shaping=1:fontsize=${size}:fontcolor=0xFFF5EF:x=${x}:y=${y}:shadowcolor=black@0.92:shadowx=3:shadowy=3:enable='${enable}'`;
+function wrap(text,n){
+  const lines=[];let line='';
+  for(const word of text.trim().split(/\s+/u)){
+    if(line&&(line+' '+word).length>n){lines.push(line);line=word;}
+    else line=line?line+' '+word:word;
+  }
+  if(line)lines.push(line);return lines.join('\n');
+}
+function drawtext(file,size,x,y,enable='1',opts='') {
+  return `drawtext=fontfile=font.ttf:textfile=${file}:expansion=none:text_shaping=1:fontsize=${size}:fontcolor=0xFFF5EF:x=${x}:y=${y}:line_spacing=7:shadowcolor=black@0.95:shadowx=3:shadowy=3:enable='${enable}'${opts}`;
 }
 async function renderShot(plan,sc,sh,out,work,idx) {
   const {width:w,height:h}=plan.profile, fps=plan.fps,n=sh.endFrame-sh.startFrame,a=asset(plan,sh.asset),still=a.kind==='image';
@@ -41,13 +49,40 @@ async function renderShot(plan,sc,sh,out,work,idx) {
   let vf=frameFilter(sh,w,h,still,n,fps);
   if(!still)vf+=`,tpad=stop_mode=clone:stop_duration=${f(sh.hold?n/fps:1/fps)}`;
   const items=sc.events.filter(e=>e.type==='callout'&&e.localFrame<sh.endFrame&&e.endFrame>sh.startFrame);
+  const portrait=plan.format==='short',margin=Math.round(w*(portrait?.104:.10));
   for(let j=0;j<items.length;j++){
     const e=items[j],name=`text-${idx}-${j}.txt`;
-    await writeFile(join(work,name),e.text);
     const a0=Math.max(0,e.localFrame-sh.startFrame),b0=Math.min(n,e.endFrame-sh.startFrame)-1;
-    vf+=`,${drawtext(name,Math.round(w*0.050),Math.round(w*0.092),Math.round(h*(plan.format==='short'?0.70:0.80)),`between(n,${a0},${b0})`)}`;
+    const enable=`between(n,${a0},${b0})`;
+    if(e.treatment==='stat'){
+      await writeFile(join(work,name),e.text);
+      const where=Math.round(h*.31),font=Math.round(w*.25),center=Math.round(w*(portrait?.455:.5));
+      // Arrival happens on the narrated word; visual sizing rises smoothly without a flash.
+      vf+=`,${drawtext(name,`'${font}*(0.82+0.18*(1-cos(PI*min(max((n-${a0})/9,0),1)))/2)'`,`${center}-text_w/2`,where,enable)}`;
+      const cmp=`compare-${idx}-${j}.txt`;
+      await writeFile(join(work,cmp),wrap(e.context,portrait?31:47));
+      vf+=`,${drawtext(cmp,Math.round(w*(portrait?.038:.029)),`${center}-text_w/2`,Math.round(h*.47),enable)}`;
+    } else{
+      const hook=e.treatment==='hook',label=e.treatment==='label';
+      await writeFile(join(work,name),wrap(e.text,portrait?(hook?23:31):45));
+      vf+=`,${drawtext(name,Math.round(w*(portrait?(hook?.065:label?.034:.047):(hook?.052:label?.023:.033))),margin,Math.round(h*((hook||label)?(portrait?.117:.09):(portrait?.70:.79))),enable)}`;
+    }
   }
-  await ff([...args,'-vf',vf,'-frames:v',String(n),...videoArgs(w,h,fps),out],work);
+  if(plan.burnCaptions){
+    const g0=sc.startFrame+sh.startFrame,g1=sc.startFrame+sh.endFrame;
+    const timeIndex=s=>Math.ceil(s*fps-1e-8);
+    const cues=plan.captions.filter(c=>timeIndex(c.end)>g0&&timeIndex(c.start)<g1);
+    for(const [j,c] of cues.entries()){
+      const start=Math.max(0,timeIndex(c.start)-g0),end=Math.min(n,timeIndex(c.end)-g0)-1;
+      if(end<start)continue;
+      const name=`caption-${idx}-${j}.txt`,center=Math.round(w*(portrait?.455:.5));
+      await writeFile(join(work,name),wrap(c.text,portrait?25:48));
+      vf+=`,${drawtext(name,Math.round(w*(portrait?.057:.031)),`${center}-text_w/2`,Math.round(h*(portrait?.59:.78)),`between(n,${start},${end})`)}`;
+    }
+  }
+  const filter=`filter-${idx}.txt`;
+  await writeFile(join(work,filter),vf);
+  await ff([...args,'-filter_script:v',filter,'-frames:v',String(n),...videoArgs(w,h,fps),out],work);
   const s=(await streamData(out)).streams.find(x=>x.codec_type==='video');
   if(+s?.nb_frames!==n)throw Error(`${sc.id}/${sh.asset}: decoded frame count ${s?.nb_frames} not ${n}; inspect plate length`);
 }
@@ -168,6 +203,6 @@ export async function build(plan,out,{log=()=>{}}={}){
   await ff(['-i',t?.path??posterBase,'-vf',`scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1280:720:(ow-iw)/2:(oh-ih)/2:${fillColor}`,...imageOutput,join(out,'thumbnail.jpg')]);
   const credits=Object.entries(plan.assets).map(([id,a])=>`- ${clean(id)}: ${clean(a.creator)} | ${clean(a.license)} | ${clean(a.source)}`);
   await writeFile(join(out,'CREDITS.md'),`# Asset credits\n\n${credits.join('\n')}\n`);
-  const delivery={status:'review-required',technical:'pass',demo:plan.demo,releaseBlocks:[...plan.timingWarnings,...(blackSpans.length?['unexpected dark frames detected; inspect picture-qc.json']:[]),...(oddFreezes.length?['unexpected frozen spans detected; inspect picture-qc.json']:[]),...(plan.demo?['demo material']:[])],sha256:await sha256(output),info,sound,frames:plan.frames,review:'Inspect all shots, listen to the export, verify claims and licenses, and approve the exact video hash. Nothing is uploaded.'};
+  const delivery={status:'review-required',technical:'pass',demo:plan.demo,releaseBlocks:[...plan.timingWarnings,...plan.editorial.review,...(blackSpans.length?['unexpected dark frames detected; inspect picture-qc.json']:[]),...(oddFreezes.length?['unexpected frozen spans detected; inspect picture-qc.json']:[]),...(plan.demo?['demo material']:[])],sha256:await sha256(output),info,sound,frames:plan.frames,review:'Inspect all shots, listen to the export, verify claims and licenses, and approve the exact video hash. Nothing is uploaded.'};
   await json(join(out,'delivery.json'),delivery);return delivery;
 }
