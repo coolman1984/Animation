@@ -2,6 +2,8 @@
 
 Updated: 2026-12-05.
 
+**Documentation (2026-12-05):** added the Arabic [code-driven video studio guide](docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text, formatting only). Linked from the handbook and `docs/studio/PROJECTS.md`. Docs only; no studio code changed.
+
 **Current scope: DONE — First Arabic cartoon Short "the bridge" (owner 2026-12-05).** `engines/remotion/src/videos/bridge-ar/` (LEDGER there): upstream MIT picture, our Arabic script, offline male voice (Edge blocked here), Arabic captions, remapped march/SFX; render via `node studio.mjs remotion BridgeAr`, pack via `youtube --fix`.
 
 **Previous scope: DONE — The animated-shorts video learned (owner 2026-12-05).** The owner's summary of the author's video kept in `docs/studio/ANIMATED-SHORTS-VIDEO.md`; new rules in TECHNIQUES/CRAFT; our camera-motion measure had the video's slow-push blind spot and was fixed (per-second thresholds, checked on synthetic zooms). Not verified: the video itself (YouTube blocked here). Details: `studio/CHANGELOG.md` 2026-12-05.

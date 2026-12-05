@@ -68,6 +68,10 @@ The studio's vertical delivery was built for Meta Reels; nothing modelled YouTub
 
 Evidence: `node --test test/youtube.test.mjs` 5/5 (one encodes a real 2 s clip and fixes its loudness to −14 LUFS); CLI run on a 40 s landscape test clip: 3 valid chapters, fixed copy −14 LUFS. `aixhr --format=shorts --stage=stills`: the text gate refused the reel layout (CTA pill, host names, comparison cards under the Shorts UI) — the format works and a reel is not automatically a Short. `npm test`: 189 tests, 170 pass, 0 fail, 19 skipped.
 Not verified: a Short rendered final and posted; the real YouTube app overlay; YouTube's own loudness behaviour; Arabic captions upload.
+## 2026-12-05 — Arabic code-driven studio guide (docs only)
+
+Owner order: put the Arabic guide on the Animation repo. Added [`docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md`](../docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text kept; Markdown headings, lists and code spans only), and linked it from the root handbook and `docs/studio/PROJECTS.md`. Documentation only; no studio code or pipeline changes. Not verified: none of the guide's proposed tools were installed or run in this change.
+
 ## 2026-12-04 — claude-animated-shorts vendored (DONE)
 Owner order (a YouTube video, "get this tool and put it on the Animation repo"): Mr omi's free Claude skill, MIT, from the video description.
 - **Vendored** into `studio/toolkit/claude-animated-shorts/` @ e3b817b (SKILL.md, README, STYLE_BIBLE, 7 reports, `templates/` source, LICENSE): wrapper skill
