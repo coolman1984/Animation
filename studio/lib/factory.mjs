@@ -15,6 +15,7 @@ import { join, resolve, dirname, relative } from 'node:path';
 import { STUDIO } from './capabilities.mjs';
 import { run } from './render.mjs';
 import { loadEpisode, validateEpisode, retention, timeline, estimateDurations, buildEpisode } from './episode.mjs';
+import transitionRegistry from '../engines/remotion/src/factory/fx/transitions.json' with { type: 'json' };
 import { tokenize } from './wordtime.mjs';
 
 export const STAGES = ['check', 'voice', 'stills', 'draft', 'final', 'pack'];
@@ -51,6 +52,16 @@ export function validateFactory(ep, { assets = null, exists = existsSync, credit
   const f = ep?.factory;
   if (!f || typeof f !== 'object') return { errors: ['factory: add a "factory" block (assets, look, sound): FACTORY.md'], warnings };
   const used = new Set();
+  const fxData = new Set();
+  const fxAsset = (set, value, label) => {
+    if (value === undefined) return;
+    if (typeof value !== 'string' || !/^[\w./-]+$/.test(value) || value.startsWith('/') || value.split('/').includes('..')) {
+      errors.push(`${label}: expected a relative path within assets`);
+      return;
+    }
+    set.add(value);
+  };
+  fxAsset(fxData, f.beatTrack, 'beatTrack');
   (ep.scenes || []).forEach((s, i) => {
     const at = `scene ${s?.id || i + 1}`;
     const shots = s?.shots;
@@ -68,22 +79,34 @@ export function validateFactory(ep, { assets = null, exists = existsSync, credit
       if (sh?.kind === 'number' && !(s.facts || []).length) errors.push(`${sa}: a number on screen needs a fact reference on its scene (source + comparison group)`);
       if (sh?.kind === 'sketch' && !(Array.isArray(sh.bars) && sh.bars.length)) errors.push(`${sa}: sketch needs "bars": [{label, value}]`);
       if (sh?.kind === 'title' && !String(sh.headline || '').trim()) errors.push(`${sa}: title needs "headline"`);
+      if (sh?.fx?.transition && !Object.hasOwn(transitionRegistry, sh.fx.transition)) errors.push(`${sa}: unknown transition "${sh.fx.transition}"`);
+      if (!!sh?.fx?.fromStill !== !!sh?.fx?.toStill) errors.push(`${sa}: WebGL transition needs both fromStill and toStill`);
+      fxAsset(used, sh?.fx?.fromStill, `${sa} FX outgoing plate`);
+      fxAsset(used, sh?.fx?.toStill, `${sa} FX incoming plate`);
+      fxAsset(used, sh?.fx?.depth, `${sa} FX depth map`);
+      if (sh?.fx?.depth && sh.kind !== 'still') errors.push(`${sa}: FX depth needs a still shot`);
+      fxAsset(used, sh?.fx?.overlay, `${sa} FX overlay`);
+      fxAsset(used, sh?.fx?.matte, `${sa} FX matte`);
       for (const k of ['src', 'bg']) if (sh?.[k]) used.add(sh[k]);
       if (['plate', 'still'].includes(sh?.kind) && /ai|generated|illustration|blender|render/i.test(String(sh.origin || '')) && !sh.tag && !sh.note) warnings.push(`${sa}: ${sh.origin} — label it on screen (tag "Illustration")`);
     });
   });
   const snd = f.sound || {};
+  for (const [id, entry] of Object.entries(snd.fxBank || {})) {
+    if (!entry || typeof entry.src !== 'string' || !entry.src) errors.push(`FX bank "${id}" needs a source`);
+    else fxAsset(used, entry.src, `FX bank "${id}"`);
+  }
   for (const b of [...asArr(snd.music), ...asArr(snd.beds)]) if (b?.src) used.add(b.src); else errors.push('sound: every music/bed entry needs "src"');
   for (const c of asArr(snd.cues)) {
     if (!c?.src && !c?.synth) errors.push('sound cue needs "src" (a file) or "synth" (lib/sfx.mjs: impact, softHit, riser, whoosh, sweep, ui, click)');
     if (c?.src) used.add(c.src);
     if (!(ep.scenes || []).some(s => s.id === c?.scene)) errors.push(`sound cue: "scene" must name a scene id (got ${c?.scene})`);
   }
-  if (assets) for (const u of used) if (!exists(join(assets, u))) errors.push(`asset missing: ${u} (in ${assets})`);
+  if (assets) for (const u of [...used, ...fxData]) if (!exists(join(assets, u))) errors.push(`asset missing: ${u} (in ${assets})`);
   if (credits !== null) for (const u of used) if (!credits.includes(u) && !credits.includes(u.replace(/.*\//, ''))) errors.push(`no credit for ${u}: add it to CREDITS.json / CREDITS.md in the assets folder (licence + creator)`);
   // honesty + pace
   for (const s of ep.scenes || []) for (const w of OVERPROMISE) if (` ${String(s.text).toLowerCase()} `.includes(w)) errors.push(`scene ${s.id}: "${w}" over-promises (honesty rule): say what the source says`);
-  return { errors, warnings, assets: [...used] };
+  return { errors, warnings, assets: [...new Set([...used, ...fxData])] };
 }
 
 export function checkEpisode(name, { durations } = {}) {
@@ -182,14 +205,17 @@ export function plan(ep, tl, words = [], { fps = ep.fps || 30, rules = RULES, ba
     captions = captions.flatMap(c => (c.to <= a || c.from >= b ? [c] : c.from < a ? [{ ...c, to: a }] : []));
   }
   const scenes = ep.scenes.map((s, i) => ({ id: s.id, beat: s.beat || null, from: starts[i], voiceFrom: F(tl[i].voiceStart), voiceTo: F(tl[i].end), light: s.lighting?.key || null, color: s.lighting?.color || null }));
-  return { schema: 'studio.factory-plan/1', episode: ep.id || null, fps, ...CANVAS, total, base, safe: SAFE, look: ep.factory?.look || {}, scenes, shots, captions,
+  return { ...(ep.factory?.beatTrack ? { beatTrack: ep.factory.beatTrack } : {}), schema: 'studio.factory-plan/1', episode: ep.id || null, fps, ...CANVAS, total, base, safe: SAFE, look: ep.factory?.look || {}, scenes, shots, captions,
+    ...(shots.some(s => s.fx?.typography === 'karaoke_word_sweep') ? {
+      words: words.map(w => ({ scene: w.scene, text: w.w ?? w.word ?? w.text, from: F(w.start), to: F(w.end) })),
+    } : {}),
     audio: null, sources: (ep.facts || []).map(x => x.source) };
 }
 
 // Sound cue times in seconds: on a word (minus picture hit + sound lead), or `at` seconds after the scene's first word, or the scene start.
 export function cueTimes(ep, tl, words, plan_, { rules = RULES } = {}) {
   const fps = plan_.fps;
-  return asArr(ep.factory?.sound?.cues).map((c) => {
+  const authored = asArr(ep.factory?.sound?.cues).map((c) => {
     const i = ep.scenes.findIndex(s => s.id === c.scene), sc = plan_.scenes[i];
     let t = sc.from / fps;
     if (c.on !== undefined) { const w = findWord(wordsOf(words, c.scene), c.on); if (w) t = w.start - (rules.hitFrames + rules.soundFrames) / fps; }
@@ -197,6 +223,16 @@ export function cueTimes(ep, tl, words, plan_, { rules = RULES } = {}) {
     else if (c.shot !== undefined) { const sh = plan_.shots.filter(x => x.scene === c.scene)[c.shot]; if (sh) t = sh.from / fps; }
     return { ...c, t: +Math.max(0, t).toFixed(3) };
   });
+  const bank = ep.factory?.sound?.fxBank || {};
+  const attached = plan_.shots.flatMap(shot => {
+    const id = shot.fx?.transition;
+    if (!id || !Object.hasOwn(transitionRegistry, id)) return [];
+    const effect = transitionRegistry[id].sound;
+    const source = effect && Object.hasOwn(bank, effect) ? bank[effect] : null;
+    if (!source?.src) return [];
+    return [{ ...source, scene: shot.scene, t: +(Math.max(0, shot.from - rules.soundFrames) / fps).toFixed(3) }];
+  });
+  return [...authored, ...attached];
 }
 
 // Music/bed ducking under speech as an ffmpeg volume expression: −duckDb inside each voice span, 0.2 s down-ramp, 0.3 s up-ramp.
@@ -363,8 +399,8 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
 }
 
 export function creditLines(text, pl, ep) {
-  const used = new Set([...pl.shots.flatMap(s => [s.src, s.bg]).filter(Boolean), ...asArr(ep.factory?.sound?.music).map(m => m.src), ...asArr(ep.factory?.sound?.beds).map(b => b.src),
-    ...asArr(ep.factory?.sound?.cues).map(c => c.src).filter(Boolean)]);
+  const used = new Set([...pl.shots.flatMap(s => [s.src, s.bg, s.fx?.fromStill, s.fx?.toStill, s.fx?.matte, s.fx?.overlay, s.fx?.depth]).filter(Boolean), ...asArr(ep.factory?.sound?.music).map(m => m.src), ...asArr(ep.factory?.sound?.beds).map(b => b.src),
+    ...asArr(ep.factory?.sound?.cues).map(c => c.src).filter(Boolean), ...asArr(pl.cues).map(c => c.src).filter(Boolean)]);
   return text.split('\n').filter(l => l.startsWith('|') && [...used].some(u => l.includes(u))).map(l => `- ${l.split('|').slice(2).map(x => x.trim()).filter(Boolean).join(' · ')}`);
 }
 

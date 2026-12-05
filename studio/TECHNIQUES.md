@@ -1,5 +1,7 @@
 # TECHNIQUES — reusable recipes with numbers
 
+For soundtrack-led effects and prepare-once depth/retiming utilities, see [Factory effects](FACTORY_FX.md).
+
 Field-tested in `showreel/` and `showreel2/`. Each: what it is → how → watch out. Code references are real files/functions.
 Your film may use none of them; they are tools, not a house style.
 

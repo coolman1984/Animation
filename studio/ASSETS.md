@@ -1,5 +1,7 @@
 # ASSETS — every outside file and its licence
 
+Factory screen overlays, mattes and transition sounds are episode assets. [Factory effects](FACTORY_FX.md) documents the asset keys and the four generated colour looks.
+
 | Asset | Where | Licence / origin |
 |---|---|---|
 | El Messiri (variable) | `assets/fonts/ElMessiri.ttf` | SIL OFL 1.1 — `assets/fonts/OFL-ElMessiri.txt` (google/fonts) |
