@@ -53,6 +53,22 @@ node studio.mjs shorts check  <name>   # the gate again on the final
 - **Outputs:** `takes/shorts/<name>/`: `montage.json`, `stills.jpg`, `<name>.mp4`, `check.json`, `pack/`.
 - **Hand edits:** edit `montage.json`, then put an empty `montage.locked` beside it to keep your changes.
 
+## 3a. Reel: a ~30 s Short from many clips (`format: "reel"`, `lib/reel.mjs`, 2026-12-05)
+One clip is too thin for a 30 s trend edit (Grok's review of firing-range v2: 5/10). A reel cuts several action clips on the music's beat grid.
+- **The brief** (`shorts/<name>/short.json`, written by hand, example `shorts/apex-30`):
+  - `format: "reel"`, `music.bpm` (the cut grid) and `music.drop`.
+  - `reel.segments`: `{ clip, in, beats, ramp? }` in order. Exactly one segment has `drop: true` and `hit` (seconds in its clip). Its in-point is solved so the hit lands on the music's drop.
+  - `reel.sfx`: recorded kit files in `source/` (riser and swell end on the drop; impact and boom on it; whoosh on whips and ramps; hit on ramps). `credits`: CC BY lines appended to the description.
+- **The spine:** every segment trimmed, re-timed to 30 fps (all keyframes), scaled to 1920×1080 with its game sound, joined. It is the montage's source, so `Montage.tsx`, the sound mix and the gate are unchanged. The square band shows the centre 1080×1080 at 1:1, which also crops stream overlays and date marks at the clip's sides.
+- **Slow motion from the original clip:** 60 fps sources give real frames at half speed. 30 fps sources fall back to optical flow (2×, not 3×: Grok saw warping on fast pans).
+- **Review rules built in:**
+  - No flash transition on the drop: the game's own hit flash is already there, and a flash on top whited out the frame. The drop gets a punch-in instead.
+  - The burst is at 50 %, 5 frames, masked to the edges. Sparks are at 60 %, scale 0.6, 8 frames, also masked: the crosshair stays clean.
+  - The music ducks under the game sound (sidechain), and the game sits at −2 dB, so shots punch through.
+  - The last segment returns to the first clip's scene, so the loop closes.
+- **Cuts count for pacing** in the gate (`spec.cuts`).
+- **Commands:** the same stages (`shorts stills|draft|final|check <name>`); `shorts new` stays single-clip.
+
 ## 4. The gate (`lib/shortcheck.mjs`)
 - **Checks:**
   - `hook-text`, `first-frame`, `first-second-motion`
@@ -71,6 +87,6 @@ node studio.mjs shorts check  <name>   # the gate again on the final
 
 ## 6. Next (not active)
 - **Subject-tracking reframe** (Resolve Smart Reframe): a full-bleed crop that follows motion from `motionmap`.
-- **Formats beyond `hype`:** split-screen (story + satisfying gameplay), countdown (top 3), before/after, reaction with a facecam.
+- **Formats beyond `hype` and `reel`:** split-screen (story + satisfying gameplay), countdown (top 3), before/after, reaction with a facecam.
 - **Text behind the subject** (needs a person matte).
 - **Spoken Shorts:** auto captions in the Shorts line for clips with speech.

@@ -18,8 +18,8 @@ export function checkShort(spec, m) {
   const all = m.diff ? m.diff.reduce((a, b) => a + b, 0) / m.diff.length : 0;
   add('first-second-motion', first >= 0.6 * all, `${first.toFixed(3)} vs film ${all.toFixed(3)}`, '≥ 60 % of the film\'s average motion', 'warn');
   add('length', m.duration >= 8 && m.duration <= 60, `${m.duration.toFixed(1)} s`, '8–60 s (trend sweet spot 12–35 s)', m.duration > 180 ? 'fail' : 'warn');
-  // pacing: an event (transition, ramp, overlay, title in, strong footage hit) at least every 2.5 s
-  const ev = [0, ...(spec.transitions || []).map((t) => t.at), ...(spec.ramps || []).map((r) => r.at), ...(spec.overlays || []).map((o) => o.from), ...(spec.punches || []),
+  // pacing: an event (cut, transition, ramp, overlay, title in, strong footage hit) at least every 2.5 s
+  const ev = [0, ...(spec.cuts || []), ...(spec.transitions || []).map((t) => t.at), ...(spec.ramps || []).map((r) => r.at), ...(spec.overlays || []).map((o) => o.from), ...(spec.punches || []),
     ...(spec.titles || []).map((t) => t.from), ...(spec.hit || []).flatMap((h, f) => (h >= 0.6 ? [f] : [])), spec.total].sort((a, b) => a - b);
   let gap = 0; for (let i = 1; i < ev.length; i++) gap = Math.max(gap, ev[i] - ev[i - 1]);
   add('pacing', gap <= 2.5 * fps, `longest stretch without a change ${(gap / fps).toFixed(2)} s`, '≤ 2.5 s', gap > 3.5 * fps ? 'fail' : 'warn');

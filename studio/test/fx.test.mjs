@@ -181,3 +181,26 @@ test('shorts gate + brief: Grok review rules and research rules are enforced', (
   assert.deepEqual(validateBrief({ name: 'x', clip: 'c.mp4', music: { file: 'm.mp3', credit: 'a — CC0' } }), []);
   assert.ok(validateBrief({ name: 'X y', clip: 'c', music: { file: 'm', credit: 'Song — CC BY-NC' } }).length === 2);
 });
+
+// REEL (SHORTS.md §3a): segments cut on the beat grid, the drop segment's hit solved onto the music drop, ramps inside their segment,
+// no flash on the drop, overlays masked off the crosshair, music ducked under the game, CC BY credits carried by the brief.
+import { timeSegments, planReel } from '../lib/reel.mjs';
+test('reel: cuts on the beat grid, the hit lands on the drop, ramps and overlays obey the review rules', () => {
+  const beat = 60 / 140, segs = [{ clip: 'a', in: 0, beats: 12 }, { clip: 'b', in: 1, beats: 9, drop: true, hit: 2, ramp: 1.95 }, { clip: 'c', in: 0.5, beats: 6, ramp: 1.5 }, { clip: 'a', in: 3, beats: 4 }];
+  const t = timeSegments(segs, { fps: FPS, beat, drop: 6.85 });
+  t.forEach((s, i) => { if (i) assert.equal(s.at, Math.round(segs.slice(0, i).reduce((x, y) => x + y.beats, 0) * beat * FPS), 'every cut on a whole beat'); });
+  assert.equal(Math.round((t[1].at + (2 - t[1].in) * FPS)), Math.round(6.85 * FPS), 'the drop clip\'s hit lands on the music drop');
+  assert.throws(() => timeSegments([{ clip: 'a', in: 0, beats: 20 }, { clip: 'b', beats: 2, drop: true, hit: 1 }], { fps: FPS, beat, drop: 6.85 }), /does not fall inside/);
+  const total = t.at(-1).at + t.at(-1).frames, zeros = (k) => Array(k).fill(0);
+  const src = { fps: FPS, frames: total, kick: zeros(total), kicks: [] }, mus = { fps: FPS, bpm: 140, kick: zeros(2000), kicks: [], bands: { low: zeros(2000), mid: zeros(2000), high: zeros(2000) } };
+  const brief = { name: 'x', music: { bpm: 140, drop: 6.85 }, text: { hook: 'h', end: 'e' }, reel: { segments: segs, sfx: { hit: 'i.wav', whoosh: 'w.wav' } } };
+  const s = planReel(brief, src, mus, { name: 'x', burst: true, sparks: true });
+  assert.equal(s.total, total); assert.deepEqual(s.cuts, t.slice(1).map((x) => x.at));
+  assert.ok(!s.transitions.some((x) => Math.abs(x.at - s.drop) <= 6), 'no flash or transition on the drop (the game hit is the flash)');
+  assert.ok(s.punches.includes(s.drop), 'a punch-in on the drop instead');
+  for (const r of s.ramps) assert.equal(s.srcOf[r.at], r.at, 'a ramp passes its centre on the clock');
+  assert.ok(s.overlays.every((o) => o.mask === 'edges' && o.opacity <= 0.6 && o.to - o.from <= 8), 'overlays small, short, off the crosshair');
+  assert.equal(s.sound.duck, true); assert.ok(s.sound.samples.every((x) => x.file.startsWith('shorts/x/source/')));
+  assert.deepEqual(validateBrief({ name: 'x', format: 'reel', music: { file: 'm', credit: 'a — CC0', bpm: 140 }, reel: { segments: segs } }), []);
+  assert.ok(validateBrief({ name: 'x', format: 'reel', music: { file: 'm', credit: 'a — CC0' }, reel: { segments: [segs[0]] } }).length >= 2);
+});
