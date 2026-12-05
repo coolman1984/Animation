@@ -583,6 +583,12 @@ ceiling −1.5 dBTP) and copies the picture stream. Shorts: render with `--forma
 - Velocity ramp `u + c·sin(2πu)/2π` keeps both ends on the clock: a slow-mo drop that never drifts from the music.
 - LUT looks are generated `.cube` files (`lib/luts.mjs`), applied in ffmpeg with `lut3d=interp=tetrahedral` before the BT.709 encode.
 
+## Resolve + After Effects tools in code (2026-12-05, `FX.md` §2b–c)
+- Colour per act with `shot.grade` (lift/gamma/gain wheels as one SVG feComponentTransfer chain); film-wide node via `look.grade` → .cube.
+- Glow/halation = luminance key → blur → tint → screen, one filter per shot: AI and Blender shots read as one filmed world.
+- AE moves are keyframes with named bezier easings (`keys.ts`); Trim Paths need strokes in pixel space (non-scaling strokes break dash maths).
+- A beating clip gets `pulse` so the heartbeat sound lands on its lub frames; cut on lub frames.
+
 ## Medical explainer Shorts — what billy's kit taught (2026-12-05, sugar-heart V2)
 - **Restrained documentary beats decoration:** one beautiful heart from frame 0 (≤ 2 % push), a readable cutaway, then real life. Plates are clean
   (no baked text); labels, captions and sound go on top in the edit.

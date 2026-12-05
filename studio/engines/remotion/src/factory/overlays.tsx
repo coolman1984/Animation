@@ -15,7 +15,7 @@ export const Tag: React.FC<{ text: string; top?: number; dim?: boolean }> = ({ t
     color: dim ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.8)", textShadow: "0 2px 10px rgba(0,0,0,.7)" }}>{text}</div>
 );
 export const Note: React.FC<{ text: string; t: number; delay?: number }> = ({ text, t, delay = 0 }) => (
-  <div style={{ position: "absolute", top: SLOT.note.top, left: SAFE.left, width: SAFE_W, fontFamily: "Geist", fontSize: 32, lineHeight: 1.25, color: "rgba(255,255,255,.85)",
+  <div style={{ position: "absolute", top: SLOT.note.top, left: SAFE.left, width: SAFE_W, fontFamily: "Geist", fontSize: 34, lineHeight: 1.25, color: "rgba(255,255,255,.85)",
     textShadow: "0 2px 10px rgba(0,0,0,.7)", opacity: clamp01((t - delay) / 0.4) }}>{text}</div>
 );
 export const Card: React.FC<{ text: string; label?: string; accent: string; t: number }> = ({ text, label = "Daily habits", accent, t }) => (
@@ -29,7 +29,7 @@ export const Card: React.FC<{ text: string; label?: string; accent: string; t: n
 export const Sub: React.FC<{ lines: string[]; t: number; delay?: number }> = ({ lines, t, delay = 1.0 }) => (
   <div style={{ position: "absolute", top: SLOT.sub.top, left: SAFE.left, width: SAFE_W, textAlign: "center" }}>
     {lines.map((l, i) => (
-      <div key={i} style={{ fontFamily: i ? "Geist" : "Inter", fontWeight: i ? 500 : 800, fontSize: i ? 28 : 54, color: i ? "rgba(255,255,255,.7)" : "#fff",
+      <div key={i} style={{ fontFamily: i ? "Geist" : "Inter", fontWeight: i ? 500 : 800, fontSize: i ? 34 : 54, color: i ? "rgba(255,255,255,.7)" : "#fff",
         marginTop: i ? 24 : 0, opacity: clamp01((t - delay - 0.2 * i) / 0.4), textShadow: shadow }}>{l}</div>
     ))}
   </div>

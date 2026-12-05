@@ -1,9 +1,9 @@
 // Spoken-word captions from the plan (chunks made from words.json by lib/factory.mjs), in the caption slot.
-// Style (factory.captions.style, presets.json "typography"): plain (fade-up) · pop (CapCut bounce) · karaoke (colour sweep) · slide_up (masked rise) · slam (drop-in) · neon (glow on the bass).
+// Style (factory.captions.style, presets.json "typography"): plain (fade-up) · pop (CapCut bounce) · karaoke (colour sweep) · slide_up (masked rise) · slam (drop-in) · neon (glow on the bass) · typewriter / cascade (After Effects text animators).
 import React from "react";
 import { Sequence, useCurrentFrame } from "remotion";
 import { SAFE, SAFE_W, SLOT, clamp01 } from "./safe";
-import { KaraokeSweep, MaskedSlideUp, NeonPulse, PopWords, Slam } from "./fx/typography";
+import { Cascade, KaraokeSweep, MaskedSlideUp, NeonPulse, PopWords, Slam, Typewriter } from "./fx/typography";
 import { FxMap, bassAt } from "./fx/rhythm";
 import type { Plan } from "./types";
 
@@ -16,6 +16,7 @@ export const Captions: React.FC<{ plan: Plan; map?: FxMap | null }> = ({ plan, m
     return <Sequence from={c.from} durationInFrames={c.to - c.from} layout="none">
       {style === "pop" ? <PopWords words={words} accent={plan.look.accent} {...place} /> : style === "karaoke" ? <KaraokeSweep words={words} accent={plan.look.accent} {...place} />
         : style === "slide_up" ? <MaskedSlideUp text={c.text} {...place} /> : style === "slam" ? <Slam text={c.text} {...place} size={60} />
+        : style === "typewriter" ? <Typewriter words={words} accent={plan.look.accent} {...place} /> : style === "cascade" ? <Cascade words={words} {...place} />
         : style === "neon" ? <NeonPulse text={c.text} accent={plan.look.accent} drive={bassAt(map, f)} {...place} /> : null}
     </Sequence>;
   }

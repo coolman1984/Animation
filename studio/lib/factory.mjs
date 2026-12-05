@@ -78,6 +78,10 @@ export function validateFactory(ep, { assets = null, exists = existsSync, credit
       if (sh?.transition !== undefined && !FX.transitions[sh.transition?.type]) errors.push(`${sa}: transition.type must be one of ${Object.keys(FX.transitions).join(', ')}`);
       if (j === 0 && i === 0 && sh?.transition) errors.push(`${sa}: the first shot of the film has nothing to transition from`);
       for (const l of asArr(sh?.fx)) if (!FX.layers[l?.fx]) errors.push(`${sa}: fx "${l?.fx}" is not in the FX library (${Object.keys(FX.layers).join(', ')})`);
+      for (const f of asArr(sh?.filters)) if (!FX.picture[f?.fx] || f.fx.startsWith('_') || f.fx === 'grade') errors.push(`${sa}: filter "${f?.fx}" is not a picture effect (${Object.keys(FX.picture).filter(k => !k.startsWith('_') && k !== 'grade').join(', ')})`);
+      if (sh?.grade !== undefined) for (const k of Object.keys(sh.grade || {})) if (!(k in FX.picture.grade.defaults) && k !== 'offset' && k !== 'mix') errors.push(`${sa}: grade.${k} is not a wheel (lift, gamma, gain, offset, contrast, pivot, sat, temp, tint, mix)`);
+      if (sh?.pulse !== undefined && !(sh.pulse?.bpm > 20 && sh.pulse.bpm < 220)) errors.push(`${sa}: pulse needs "bpm" (the heartbeat on screen, e.g. 60)`);
+      if ((sh?.start !== undefined || sh?.loop !== undefined) && sh?.kind !== 'plate') errors.push(`${sa}: start/loop only apply to a plate`);
       if (sh?.move !== undefined && !MOVES.includes(sh.move)) errors.push(`${sa}: move must be one of ${MOVES.join(', ')}`);
       if (['still', 'plate'].includes(sh?.kind) && !sh.src) errors.push(`${sa}: ${sh.kind} needs "src" (a file in the episode assets)`);
       if (sh?.kind === 'number' && !String(sh.value || '').trim()) errors.push(`${sa}: number needs "value" (e.g. "×2")`);
@@ -194,7 +198,8 @@ export function plan(ep, tl, words = [], { fps = ep.fps || 30, rules = RULES, ba
       let from = starts[i];
       if (j > 0) {
         const w = sh.on !== undefined ? findWord(ws, sh.on) : null;
-        from = w ? F(w.start) - rules.hitFrames : sh.at !== undefined ? F(tl[i].voiceStart + sh.at) : prev + 1;
+        // at ≥ 0: seconds after the scene's first word; at < 0: seconds before the scene ends (a loop bridge that must finish the film)
+        from = w ? F(w.start) - rules.hitFrames : sh.at !== undefined ? (sh.at < 0 ? sceneEnd + F(sh.at) : F(tl[i].voiceStart + sh.at)) : prev + 1;
         from = Math.min(sceneEnd - 1, Math.max(prev + 1, from));
       }
       const { kind, on, at, land, ...props } = sh;
@@ -230,6 +235,7 @@ export function cueTimes(ep, tl, words, plan_, { rules = RULES } = {}) {
     if (c.on !== undefined) { const w = findWord(wordsOf(words, c.scene), c.on); if (w) t = w.start - (rules.hitFrames + rules.soundFrames) / fps; }
     else if (c.at !== undefined) t = tl[i].voiceStart + c.at;
     else if (c.shot !== undefined) { const sh = plan_.shots.filter(x => x.scene === c.scene)[c.shot]; if (sh) t = sh.from / fps; }
+    if (c.plus !== undefined) t += Number(c.plus);   // e.g. a splash 2 s into a shot
     return { ...c, t: +Math.max(0, t).toFixed(3) };
   });
   const bank = ep.factory?.sound?.fxBank || {};
@@ -245,7 +251,17 @@ export function cueTimes(ep, tl, words, plan_, { rules = RULES } = {}) {
   const synth = (plan_.shots.filter(sh => sh.transition && sh.transition.sfx !== false && FX.transitions[sh.transition.type]?.sfx).map((sh, i) => ({
     synth: FX.transitions[sh.transition.type].sfx, scene: sh.scene, auto: 'transition', t: +Math.max(0, (sh.from - rules.hitFrames) / fps).toFixed(3),
     opts: { vel: 0.16 * (1 + (((i * 37) % 13) - 6) / 100) } })).filter(a => !authored.some(c => c.synth === a.synth && Math.abs(c.t - a.t) < 0.2)));
-  return [...authored, ...attached, ...synth];
+  // a heart beating on screen (shot.pulse): a heartbeat synth on every lub frame of the clip (Grok's beat-timing JSON: lub 2, dub 8 at 60 bpm)
+  const pulses = plan_.shots.filter(sh => sh.pulse && sh.pulse.sfx !== false).flatMap(sh => {
+    const per = (60 / sh.pulse.bpm) * fps, lub = sh.pulse.lub ?? 2, dub = sh.pulse.dub ?? lub + 6, out = [];
+    const off = Math.round((sh.start ?? 0) * fps);   // a trimmed clip: lub frames counted from the clip's own frame 0
+    for (let k = Math.ceil((off - lub) / per); ; k++) {
+      const f = sh.from + Math.round(k * per + lub) - off; if (f >= sh.from + sh.dur) break; if (f < sh.from) continue;
+      out.push({ synth: 'heartbeat', scene: sh.scene, auto: 'pulse', t: +(f / fps).toFixed(3), opts: { vel: (sh.pulse.vel ?? 0.45) * (1 + (((k * 37) % 9) - 4) / 100), gap: (dub - lub) / fps } });
+    }
+    return out;
+  });
+  return [...authored, ...attached, ...synth, ...pulses];
 }
 
 // Music/bed ducking under speech as an ffmpeg volume expression: −duckDb inside each voice span, 0.2 s down-ramp, 0.3 s up-ramp.
@@ -390,8 +406,11 @@ export async function runStage(stage, name, { render, log = console.log, mode = 
     if (!existsSync(out)) throw new Error(`render produced no file: ${out}`);
     const fin = join(p.out, `${p.id}-${stage}.mp4`);
     let lut = '';
-    if (pl.look?.lut) { const { writeCube } = await import('./luts.mjs'); const cube = writeCube(pl.look.lut, join(p.out, `${pl.look.lut}.cube`)); lut = `lut3d=file='${cube.replace(/\\/g, '/').replace(/:/g, '\\:')}':interp=tetrahedral,`; }
-    await run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', join(p.out, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', `${lut}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,
+    if (pl.look?.lut || pl.look?.grade) { const { writeCube, writeGradeCube } = await import('./luts.mjs'); const cube = pl.look.lut ? writeCube(pl.look.lut, join(p.out, `${pl.look.lut}.cube`)) : writeGradeCube(pl.look.grade, join(p.out, 'grade.cube')); lut = `lut3d=file='${cube.replace(/\\/g, '/').replace(/:/g, '\\:')}':interp=tetrahedral,`; }
+    // final sound: the mix mastered two-pass to −14 LUFS / −1.5 dBTP and re-measured (one-pass loudnorm left v3 at −15 LUFS; lesson 11)
+    const { masterAudio } = await import('./finish.mjs'), mastered = join(p.out, 'mix-master.wav');
+    if (stage !== 'draft') await masterAudio(join(p.out, 'mix.wav'), mastered);
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', stage !== 'draft' ? mastered : join(p.out, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-vf', `${lut}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,
       '-c:v', 'libx264', '-preset', stage === 'draft' ? 'veryfast' : 'slow', '-crf', stage === 'draft' ? '23' : '17', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
       '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', fin]);
     rmSync(out, { force: true });

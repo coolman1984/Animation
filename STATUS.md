@@ -331,6 +331,8 @@ Not verified: Motion Canvas reel render was not run. There is no headless Motion
 
 ## Closed scopes (newest first; evidence in `studio/STATUS_HISTORY.md` and `studio/CHANGELOG.md`)
 
+**Scope DONE — Resolve + After Effects tools and sugar-heart v3 (owner 2026-12-05).** `studio/FX.md` §2b–c; `fx/resolve.tsx`, `fx/aftereffects.tsx`, `fx/keys.ts`, `fx/picture.tsx`; sugar-heart re-cut on Grok's HQ pack (`takes/sugar-heart/factory/sugar-heart-final.mp4`, delivered to Inbox `shared/2026-12-05-sugar-heart/final/`).
+
 **Scope DONE — FX library (owner 2026-12-05: "CapCut-level transitions, type, light, smoke, filters, beat animation in code, in the production line").** `studio/FX.md`; engine `factory/fx/`, `lib/fxmap.mjs`, `lib/fxedit.mjs`, `lib/luts.mjs`, `node studio.mjs fx …`; applied to the owner's Trance Plus promo (`takes/fx/trance/trance-fx.mp4`); tests `test/fx.test.mjs` 5/5.
 
 **Scope DONE — "Sugar and your heart" V2 (owner 2026-12-05): recut on billy's visual kit after Grok's review.** `engines/remotion/src/videos/sugar-heart/` (LEDGER there); 25.6 s, YouTube pack PASS; our Blender pipeline kept in `sugar-heart/blender/` as a tool.

@@ -32,3 +32,24 @@ export function cubeText(name, size = 33) {
   return lines.join('\n') + '\n';
 }
 export function writeCube(name, file, size = 33) { writeFileSync(file, cubeText(name, size)); return file; }
+
+// A Resolve-style primary grade (the same maths as engines/remotion/src/factory/fx/resolve.tsx GradeNode) baked into a cube, so a whole film
+// can carry one colourist's node in the final pass: factory.look.grade = { lift, gamma, gain, offset, contrast, pivot, sat, temp, tint }.
+const pick = (v, i, d) => (v === undefined ? d : Array.isArray(v) ? v[i] : v);
+export function gradeFn(g = {}) {
+  const k = 1 + (g.contrast ?? 0), pv = g.pivot ?? 0.435, t = g.temp ?? 0, n = g.tint ?? 0, S = g.sat ?? 1;
+  const chan = [0, 1, 2].map((i) => {
+    const wb = [1 + 0.1 * t + 0.03 * n, 1 - 0.06 * n, 1 - 0.12 * t + 0.03 * n][i], lift = pick(g.lift, i, 0) + pick(g.offset, i, 0), gain = pick(g.gain, i, 1) * wb;
+    return { a: gain - lift, e: 1 / Math.max(0.05, pick(g.gamma, i, 1)), o: lift };
+  });
+  return (r, gg, b) => {
+    const c = [r, gg, b].map((x, i) => { const y = cl(pv + (x - pv) * k); return cl(chan[i].a * Math.pow(y, chan[i].e) + chan[i].o); });
+    return sat(c, S).map(cl);
+  };
+}
+export function gradeCubeText(spec, size = 33) {
+  const f = gradeFn(spec), lines = ['TITLE "grade"', `LUT_3D_SIZE ${size}`, 'DOMAIN_MIN 0 0 0', 'DOMAIN_MAX 1 1 1'];
+  for (let b = 0; b < size; b++) for (let g = 0; g < size; g++) for (let r = 0; r < size; r++) lines.push(f(r / (size - 1), g / (size - 1), b / (size - 1)).map(v => v.toFixed(5)).join(' '));
+  return lines.join('\n') + '\n';
+}
+export function writeGradeCube(spec, file, size = 33) { writeFileSync(file, gradeCubeText(spec, size)); return file; }

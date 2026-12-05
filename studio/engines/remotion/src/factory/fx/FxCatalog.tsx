@@ -5,7 +5,9 @@ import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remoti
 import PRESETS from "./presets.json";
 import { Transition, TransitionKind } from "./transitions";
 import { FxLayer } from "./layers";
-import { KaraokeSweep, MaskedSlideUp, NeonPulse, PopWords, Slam } from "./typography";
+import { Cascade, KaraokeSweep, MaskedSlideUp, NeonPulse, PopWords, Slam, Typewriter } from "./typography";
+import { PictureFx } from "./picture";
+import { kf, wiggle } from "./keys";
 import { GlitchSlices, MotionBlur, RGBSplit, ZoomBlur } from "./filters";
 import { noise1 } from "./noise";
 import { Grade } from "../grade";
@@ -33,6 +35,14 @@ const items: Item[] = [
   { cat: "filter", name: "motion_blur", node: (f) => <MotionBlur dx={140 * Math.abs(Math.sin(f / 10))}><Pic i={1} /></MotionBlur> },
   { cat: "filter", name: "zoom_blur", node: (f) => <ZoomBlur amount={0.15 * Math.abs(Math.sin(f / 10))}><Pic i={2} /></ZoomBlur> },
   { cat: "filter", name: "glitch", node: (f) => <GlitchSlices amount={f % 20 < 8 ? 1 : 0} frame={f}><Pic i={3} /></GlitchSlices> },
+  { cat: "aftereffects", name: "typewriter", node: () => <><Dark /><Typewriter text="Your heart is counting." size={84} accent="#ff8a7a" /></> },
+  { cat: "aftereffects", name: "cascade", node: () => <><Dark /><Cascade text="Every single beat" size={96} /></> },
+  { cat: "aftereffects", name: "keys + wiggle", node: (f) => { const x = kf<number>(f, [[0, -380], [22, 0, "expoOut"], [44, 0], [58, 380, "expoIn"]]);
+    return <><Dark /><div style={{ position: "absolute", left: 540 - 90 + x + wiggle(f, 30, 3, 8, 2), top: 860 + wiggle(f, 30, 3, 8, 5), width: 180, height: 180, borderRadius: 40, background: "#ff8a7a",
+      transform: `rotate(${wiggle(f, 30, 2, 6, 9)}deg)` }} /></>; } },
+  ...Object.keys(PRESETS.picture).filter((k) => !k.startsWith("_")).map((name, i): Item => ({ cat: `${(PRESETS.picture as any)[name].category} picture`, name, node: (f) =>
+    name === "grade" ? <PictureFx grade={{ lift: [0.02, 0, -0.02], gamma: [1.05, 1, 0.95], gain: [1.1, 1.02, 0.9], contrast: 0.15, sat: 1.15, temp: 0.4, mix: f < 30 ? 0 : 1 }} frame={f} dur={ITEM}><Pic i={i} /></PictureFx>
+      : <PictureFx filters={[{ fx: name }]} frame={f} dur={ITEM} drive={kick(f)}><Pic i={i} /></PictureFx> })),
   { cat: "rhythm", name: "pump + shake", node: (f) => <AbsoluteFill style={{ transform: `translate(${noise1(f, 1) * 4 * kick(f)}px, ${noise1(f, 2) * 4 * kick(f)}px) scale(${1 + 0.04 * kick(f)})` }}><Pic i={4} /></AbsoluteFill> },
 ];
 export const FX_CATALOG_TOTAL = items.length * ITEM;
