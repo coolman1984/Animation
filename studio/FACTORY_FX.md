@@ -1,5 +1,7 @@
 # Factory effects
 
+See also [FX.md](FX.md): the second library in the same engine (`shot.transition`, `fx` as an array of beat-driven layers, caption styles, code-made LUT looks, `node studio.mjs fx edit|catalog` for an existing video). An options object here may carry `layers` from that library.
+
 The Factory reads optional `fx` settings from the shot in `script.json`. The shot clock still comes from the existing episode plan. For soundtrack-driven work, the beat map must be cut to that same timeline. Use `factory.beatTrack` to attach it.
 
 ```json
