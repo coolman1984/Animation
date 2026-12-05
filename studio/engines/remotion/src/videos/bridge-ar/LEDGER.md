@@ -29,3 +29,10 @@ Script lines say only these facts ("قبل مئتي سنة تقريبا" = 1831)
 ## Known limits
 - Voice is Levantine/MSA Piper quality, not Egyptian and not studio grade: swap for Edge/ElevenLabs on the owner's PC by replacing `voice.wav` and re-running build_audio with the new line lengths.
 - Story and picture are the upstream author's example film retold in Arabic; credit Mr omi in the description. Next shorts should be our own stories.
+
+## 15-second cut — delivered (2026-12-05)
+Owner: "make 15 seconds only, 30 fps" (the full 77 s render needs ~1.5 h on the cloud CPU; stopped on the owner's word).
+- `BridgeAr15`: sections 1, 7, 8 (hook → snap and fall → the shallow-river twist), own shorter lines in `voice/script-15.txt`, exactly 450 frames.
+- Render: 450 frames via `node studio.mjs remotion BridgeAr15` (~2.2 s/frame); mux; `youtube --fix` (−13.8 LUFS, −2.3 dBTP); re-encoded to yuv420p BT.709
+  (Remotion's h264 came out yuvj420p / bt470bg: the pack flagged it). Every pack check PASS; contact sheet 1 frame/s checked by eye.
+- File (not in git): `studio/out/bridge-ar/bridge-ar-15s.mp4`, 20 MB. The 77 s cut is ready to render the same way.

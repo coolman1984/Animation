@@ -18,7 +18,8 @@ Owner order: "make the first cartoon Short about the bridge story, in Arabic, wi
   draws nothing (blank frames); pinned 3.0.4 (+ `postprocessing` 6.39.6 for three 0.186). `render.mjs` gained `REMOTION_STILLS`, `REMOTION_SCALE`,
   `REMOTION_FRAMES`, `REMOTION_PROPS` and browser error logging.
 - Openverse first: blocked here (api.openverse.org 403) — recorded; the synth fallback applies.
-Evidence: 13 QA stills (one per section), a 60-frame full-size test (2.2 s/frame on the cloud CPU), the final render + YouTube pack (see LEDGER).
+Evidence: 13 QA stills (one per section), a 60-frame full-size test (2.2 s/frame on the cloud CPU). Delivered: the owner's 15 s cut `BridgeAr15`
+(450 frames, every YouTube pack check PASS after a yuv420p/BT.709 re-encode — Remotion's h264 is yuvj420p/bt470bg by default). The 77 s cut is not rendered yet.
 Not verified: the voice by ear (no speakers in the cloud); the Kenney props (kenney.nl blocked) are missing.
 
 ## 2026-12-05 — The animated-shorts video: documented, learned, one tool fixed
