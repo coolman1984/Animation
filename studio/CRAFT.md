@@ -254,9 +254,26 @@ The owner's supplied visual references now guide composition, imagery, type and 
   and the tool waits forever (Lighthouse hung > 5 min; async `spawn` finished in ~30 s). Same rule for any child that calls back.
 - Prefer our own small route over a heavy dependency when the idea is simple (FFmpeg for srcset images, CDP for vitals, Three.js for
   involute gears), and keep the heavy tool as an optional profile for the cases it really owns (exact CAD, AI stems, AI upscaling).
+## 2026-11-06 — Prompt library, hero motions and the one-day site (lessons)
+1. **A non-scaling stroke dashes on screen, not in path units:** `pathLength="1"` with `vector-effect: non-scaling-stroke` left the pen nib
+   ~50 px behind the drawn line on desktop. Measure the path in screen pixels and drive both the dash and the marker from that distance.
+2. **A broad descendant rule styles the marker too:** `.line svg { inset: 0; width: 100% }` and `.line path { fill: none }` stretched and emptied
+   the nib that lived in the same box; it was invisible, not missing. Scope rules to the line (`svg:not(.nib)`), give a marker its own fill.
+3. **Check what a vendored subset exports before importing from it:** the Three.js subset has no `Group`; the page silently fell back to its still
+   SVG on every device, which looked "fine". A fallback that hides a failure needs one screenshot where the 3D must be on.
+4. **Clip shots of one section hide fixed and sticky bars:** a sticky header covered the title in every section screenshot.
+5. **Direction belongs to the whole widget:** a timeline whose labels read right-to-left and whose playhead ran left-to-right contradicted itself.
+6. **Test the classic fake first:** a phone rule demanding nine characters missed `555-0123`, the most common placeholder of all.
 
 ## Improvement pass — 2026-11-11 (owner: "improve this app in all ways")
 - **A gate only protects the pages it is run on.** The web check existed and the gallery was "checked in Chromium", yet every specimen failed the check once it was actually run on them. "I looked at it" is not a measurement: run `web audit --dir --page` on every page the owner will open, and say which pages were measured.
 - **Probe a tool the way a tired agent uses it:** no arguments, a typo, a missing file, a number as text, a flag without its value. Each of those reached a stack trace, a silent success or a half-written folder. The cheapest robustness test is a loop of wrong commands.
 - **Feed the checker a broken input before trusting it.** One wrong number (`beats: 4000000000`) passed lint and froze the critic; a string where a list belongs crashed it. A checker that reads unvalidated input must refuse a broken structure by name, and bound every loop it runs on a number it was given.
 - **Fix a contrast failure without changing the design's character:** move the token the smallest step that passes on its hardest ground, and split "accent as fill" from "accent as text". Compare the before and after screenshots; if the page reads as a different brand, the step was too big.
+
+## YouTube layer — 2026-12-04 (owner: "YouTube videos and Shorts at the big channels' level")
+- **A reel is not a Short.** The same 1080×1920 canvas carries different app chrome: YouTube's action buttons sit on the right and its channel/caption row higher than Meta's. `aixhr`'s reel cut failed the `shorts` text gate on its CTA, host names and cards. Recompose per placement (`shorts: {}` overrides), never re-post a reel export as a Short.
+- **Measure the look you envy, in numbers, before touching code** (claude-animated-shorts, 2026-12-04). The bridge short went from "flat, pastel, cheap" to close to its reference by seven measured reports (luma percentiles, chroma, line px, blur px, px/frame) and a verifier scoring eight areas, not by adjectives. The biggest "cheap" tell was fast camera snaps without blur; the cure was glides plus creeping push-ins.
+- **Check the measuring tool before trusting its "no".** The author's first camera tracker said the camera held still in 80 % of frames; a finer analysis showed a slow push-in in 65 %. Our own `tools/reference_motion.py` had the same blind spot: its per-pair 0.7 % zoom test called a 0.15 %/frame push a pan and missed 0.1 %/frame entirely (synthetic zoom clips, 2026-12-05). Thresholds are now per second, and a still frame is reported as a hold. The same video found by measuring 38 heads that the eye had it backwards (the reference heads were the rounder ones). Feed every measure a clip whose answer you know.
+- **Several agents: split the files, not only the jobs** (isolated copies, one owner per file, merge file by file).
+- **A blank frame with no error is a timing bug, not a broken scene** (bridge-ar, 2026-12-05). Turning the post chain off showed the world drew fine; the composer simply did not exist yet on the one frame Remotion advances. Bisect by switching layers off before reading code.

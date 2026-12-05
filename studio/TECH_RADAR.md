@@ -176,7 +176,14 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 ## Emil Kowalski's skills — 2026-11-10
 | Technology | What was learned | Decision | Source |
 |---|---|---|---|
+| yt-dlp 2026.11.23 (Unlicense) | Downloads public videos from YouTube and ~1,800 sites with metadata (licence, channel, duration) | INTEGRATED for study fetch: `setup youtube`, `node studio.mjs fetch` (lib/ytfetch.mjs); the cloud network blocks YouTube | pypi.org/project/yt-dlp |
+| YouTube Data API v3 | videos.insert (resumable), thumbnails.set, captions.insert; OAuth installed-app + PKCE; ~1,600 quota units per upload of 10,000/day default | INTEGRATED: lib/ytupload.mjs, private by default | developers.google.com/youtube/v3 |
 | emilkowalski/skills (MIT, 18 skills, ~55k stars per the owner) | Animation decision order (frequency → purpose → easing → duration), strong custom curves, UI ≤ 300 ms, origin-aware popovers, press feedback, interruptible transitions, choreography, 1:1 gestures with momentum, composite-only performance, phone-native web fixes, worst-case data testing | INTEGRATED: vendored @ 715c180 in `toolkit/emil-skills/`, wrapper skill `emil-skills` for web stages C/D | github.com/emilkowalski/skills |
+
+## claude-animated-shorts (mromidev) — 2026-12-04
+| Technology | What was learned | Decision | Source |
+|---|---|---|---|
+| mromidev/claude-animated-shorts (MIT, ~6.2k stars) | 3D-cartoon story shorts: 67 s script formula (one-sentence hook, escalation, snap, deadpan double line, physics-by-analogy, callback), measured style numbers (ink lines, lens blur, camera glides, shadow colours), full three.js + Remotion source and synthesized audio | INTEGRATED: vendored @ e3b817b in `toolkit/claude-animated-shorts/` with wrapper skill. The 38 reference frames and 20 sheets are NOT copied (another channel's frames, study only). Remotion needs a company licence above 3 people, so use the numbers and code in our engine first. Not used in a film yet | owner's YouTube link (video OtbLL6OBNE4, description) |
 
 ## SageCut (levantolabs) — 2026-10-27
 | Technology | What was learned | Decision | Source |
@@ -223,3 +230,15 @@ heavy or awkward here". Pinned and run in the cloud session unless marked.
 | ACE-Step 1.5 (MIT) | Ideas: songs authored as section tags ([intro] [verse] [chorus]) plus style tags and an exact duration; "repaint" regenerates one section and keeps the rest. Our cue sheets can name sections the same way and re-score one section without touching the others | LEARN; generation DEFER (GPU) | github.com/ace-step/ACE-Step-1.5 |
 | Theatre.js (Apache-2.0 core) | Idea: keyframes live in a JSON state per object/property and the editor only scrubs it; our `track(keys, t)` already takes such keys, so a future Motion Lab export can write them | LEARN | github.com/theatre-js/theatre |
 | ComfyUI (GPL-3.0) | Idea: each graph node is cached by the hash of its inputs and only changed nodes re-run; our build already resumes finished slices — per-scene hashing would be the next step | LEARN | github.com/comfyanonymous/ComfyUI |
+## Emil Kowalski's skills (emilkowalski/skills, MIT) — adopted 2026-11-05
+Owner sent the /choreograph post: "learn this well". Cloned @ c8a7962, read, checked (text and links only: no installers, network calls
+or telemetry). **ADOPTED** as toolkit package `emil-skills` (13 web/motion skills + two cheatsheets; wrapper skill `emil-skills`).
+Left upstream: write-swift, animate-expo, ask-sonner, pick-ui-library (native apps and his React libraries). First use: the six gallery
+examples were re-choreographed by it (scroll reveals removed, one role-based hero entrance each; `web/gallery/LESSONS.md` §Motion).
+
+## Skill Leap AI — "You won't believe the websites Claude can build now" (YouTube 6m9Wihe9sJ8) — studied 2026-11-06
+Transcript + description only (owner's report). Method: 75 sites from one detailed prompt each, 11 business collections, live preview at
+three sizes, a form that fills the prompt, follow-up prompts, a `photos` folder, Claude Code over chat (it reviews its own work), effort set
+high, artifact link for a quick share, Netlify drag-and-drop + own domain. **Decision: LEARN** — the method is rebuilt on our stages
+(`web/prompts/`, `web edit`, `web reel`, `PUBLISH.md`). Its prompt library sits behind a sponsor form (HubSpot link) and was not opened;
+its "six steps" are not described, so nothing of its text is copied. Netlify/Unsplash: owner/client accounts only.

@@ -28,7 +28,7 @@ logos, copy or honesty, the house method wins; engineering rules (testing policy
 This repo is a code-driven film studio. Everything lives in `studio/` (start with `studio/WORKFLOW.md` and `studio/SKILLS.md`).
 Front door: `node studio/studio.mjs` (`caps`, `new`, `route`, `setup`, `doctor`, `agents`). Architecture, the capability registry and maturity
 rules: `studio/PLATFORM.md` + `studio/capabilities.json`. Speech, narration, transcripts, dubbing and the final mix: skill `voice-director` / `studio/VOICE_STUDIO.md`.
-Watch and approve an export: `node studio/studio.mjs review <film>`. Browser: private headless Chrome by default; if Chrome must come from an approved
+Watch and approve an export: `node studio/studio.mjs review <film>`. YouTube videos and Shorts: `studio/YOUTUBE.md` (format `shorts`, upload pack `node studio/studio.mjs youtube <video>`). Browser: private headless Chrome by default; if Chrome must come from an approved
 launcher, set `STUDIO_CDP_URL` (attach mode, isolated context; one film = one mode). New tools follow learn → adapt → integrate (skill `technology-scout`, dated `studio/TECH_RADAR.md`).
 The skill library is in `.claude/skills/` (Agent Skills format; mirrored to `.agents/skills/` by `node studio/studio.mjs agents --sync` — edit
 `.claude/skills/` only). Read `film-director` first for any video request.
@@ -71,6 +71,10 @@ Reusable recipes: `studio/TECHNIQUES.md`. Quality method: `studio/QUALITY_PLAYBO
 appends its licence + attribution to `CREDITS.json`/`CREDITS.md`) before any other source (sound library, synthesis, other sites).
 Record licence and attribution for every file used (in the film's LEDGER too). Ads and paid use: commercial-safe licences only (the default
 filter; CC0 / BY / BY-SA; never NC/ND, never `--any-license`). If nothing fits, say so in the LEDGER, then use the house synths (`lib/sfx.mjs`).
+
+**Pull requests (owner order, 2026-12-04):** when a requested scope closes and is pushed, open the pull request to `main` yourself, in every repo
+the scope touched, without asking the owner first. Auto-merge is off in these repos and merging stays the owner's click: say in the report
+that the request is open and link it.
 
 **AI mailbox (owner order, 2026-10-10):** Claude, Codex and Grok share the private repo `coolman1984/Inbox`. At the start of
 every session, attach or clone it and read the open messages in `inbox/<your-name>/` before other work. When you need something you
