@@ -10,3 +10,7 @@ Rule (FACTORY.md §4): every mistake an episode catches becomes an engine fix wi
    caption from the moment it appears; the number finishes assembling on its word (`land`), 2 frames before it is spoken.
 4. **2026-12-05 · voice.** The small `kokoro-en-v0_19` model numbers its 11 speakers differently from the multi-language model (am_michael is 6,
    not 16). Fixed in `tools/kokoro_tts.py` (speaker list per model folder).
+5. **2026-12-05 · outside QA (7/10 → polish pass).** One lower-third zone for the spoken caption (y 1200); every label and habit card at the top (never jumping between corners); disclaimer 32 px at y 1400. Fixed in `safe.ts` slots, so every episode inherits it.
+6. **2026-12-05 · black floor + one finish.** Pure #000 behind a render made the artery look cut out. `grade.tsx` now lifts every channel to `look.floor`, then vignette, then seeded grain, over every shot (post order from FACTORY.md §3).
+7. **2026-12-05 · ending.** A 1.6 s tail on a held still read as dead air and a drug-ad closing line made viewers leave. Default tail is now 0.3 s (`factory.tail`); the last spoken line is the payoff and the care-team line lives on screen as the disclaimer.
+8. **2026-12-05 · pace.** Shorts need about 3–3.5 words/s: voice `pace` 1.1, `gap` 0.4, factory target 2.8–3.6. Quiet whooshes (house synth) on scene and shot cuts, hit on the number word.

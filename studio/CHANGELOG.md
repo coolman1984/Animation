@@ -5,6 +5,9 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — Factory polish pass (outside QA 7/10)
+Captions in one lower-third zone, labels and cards at the top, disclaimer 32 px at y 1400 (`safe.ts`); shared finish layer `grade.tsx` (black floor, vignette, seeded grain); default tail 0.3 s; shorts pace target 2.8–3.6 words/s; whooshes on cuts. sugar-heart: care-team line moved on screen, final shot is the real jogging footage, 17.9 s. Lessons 5–8 in `FACTORY_LESSONS.md`.
+
 ## 2026-12-05 — THE FACTORY: one production line (owner: "one factory we agree on and keep improving" → "موافق")
 
 - **Agreed line:** `FACTORY.md` (six stages with gates), `FACTORY_LESSONS.md` (numbered lessons), `AGENTS.md` now sends every new film there;

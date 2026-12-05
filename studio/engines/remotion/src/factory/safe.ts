@@ -4,11 +4,12 @@ export const SAFE_W = SAFE.right - SAFE.left;
 // Fixed text slots inside the safe zone: every overlay uses one, so a stills sheet never finds text under the UI.
 export const SLOT = {
   headline: { top: SAFE.top + 10 },            // big title, top
-  tag: { top: SAFE.top + 10 },                 // small label, top (when no headline)
-  caption: { top: 1010 },                      // spoken words, centre-low
-  card: { top: 1240 },                         // label card
-  sub: { top: 1240 },                          // lines under a number
-  note: { top: SAFE.bottom - 50 },             // small bottom line (disclaimer, "Illustration")
+  tag: { top: SAFE.top + 10 },                 // small label, top: ONE place for every label (no label ever jumps to the bottom)
+  tagUnderHeadline: { top: 400 },              // the same label when a headline already holds the top
+  card: { top: SAFE.top + 10 },                // label card, top (the picture's hero keeps the centre)
+  caption: { top: 1200 },                      // spoken words: the one clean lower-third zone (2 lines end at ~1360)
+  sub: { top: 1200 },                          // lines under a number take the caption's zone, never stack on it
+  note: { top: 1400 },                         // disclaimer / source line, 32 px, never in the bottom 420 px
 } as const;
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smoother = (x: number) => { const u = clamp01(x); return u * u * u * (u * (u * 6 - 15) + 10); };

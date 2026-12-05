@@ -51,7 +51,7 @@ test('timeline: voice.lead before the first word and voice.gap between lines', (
 
 test('plan: scenes start 0.25 s before their first word, cut-on-word lands 2 frames early, number lands on its word, sub replaces the caption', () => {
   const e = ep(), tl = timeline(e, [1.2, 1.2]), p = plan(e, tl, words);
-  assert.equal(p.total, Math.round((3.2 + RULES.tail) * 30));
+  assert.equal(p.total, Math.round((3.2 + 0.3) * 30));
   assert.deepEqual(p.scenes.map(s => s.from), [0, Math.round((2.0 - 0.25) * 30)]);
   const [s0, s1, s2] = p.shots;
   assert.equal(s1.from, Math.round(1.02 * 30) - 2, 'plate cut on "heart"');
