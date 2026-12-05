@@ -92,7 +92,8 @@ test('review server: only its own page may write notes or approvals', async () =
     assert.equal((await approve({ origin: 'https://evil.example' })).status, 403);
     assert.equal(existsSync(join(root, 'take01', 'v.mp4.review.json')), false, 'a forged approval writes nothing');
     assert.equal((await fetch(`${base}/take01/review/api/approve?video=take01/v.mp4`)).status, 405, 'approval is a POST');
-    assert.equal((await approve({ origin: base })).status, 200);
+    assert.equal((await approve({ origin: base })).status, 403, 'no session token: refused');
+    assert.equal((await approve({ origin: base, 'content-type': 'application/json', 'x-review-token': srv.token })).status, 200);
     const tail = await fetch(`${base}/take01/v.mp4`, { headers: { range: 'bytes=-5000' } });
     assert.equal(tail.status, 206); assert.equal((await tail.arrayBuffer()).byteLength, 1000);
   } finally { srv.close(); rmSync(root, { recursive: true, force: true }); }

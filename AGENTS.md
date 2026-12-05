@@ -57,13 +57,15 @@ Do not load PROMPT_STUDIO.md or all skills for routine work. Record unknown mode
 **Testing policy (owner order, 2026-10-03; overrides any other instruction to run test suites):** slow checks cost the owner
 real time and tokens. NEVER run `npm run test:render`, `npm run test:all`, full `make` builds or other multi-minute checks to
 verify a code change. Check an edit with the one relevant test file (`node --test test/<file>.test.mjs`, optionally
-`--test-name-pattern`) or one direct command; `npm test` (= quick suite) is the most you run routinely. Slow suites and
+`--test-name-pattern`) or one direct command; `npm test` (= quick suite) is the most you run routinely. After editing a module listed in
+`studio/tsconfig.json`, also run `npm run typecheck` in `studio/` (seconds; `npm install` once first). Slow suites and
 real builds run ONLY while producing a real video the owner asked for, once, before delivery. Never re-run a slow suite to "confirm".
 On this Windows machine every process launch costs ~1 s, so even "small" commands add up: batch work.
 **Rendering rule:** run every film render through `node studio/studio.mjs build <film> …` in the background. It sizes workers to real memory
 headroom (this machine's fixed page file allows 1 worker today), reaps browsers left by crashes, resumes finished slices and logs everything to
 `takes/<film>/build-full.log`. Never pass `--workers` above the planner; never run a second render or another browser job while one is running:
-memory exhaustion here kills the host session too.
+memory exhaustion here kills the host session too. Since 2026-11-09 the studio enforces this with a lock (`takes/.studio-lock.json`; a stale one is cleared by `node studio/studio.mjs cleanup`),
+and renders are cut into 4 s slices so a crashed build resumes with any worker count.
 
 Documentation is part of done: when a scope closes, update `STATUS.md`, `studio/CHANGELOG.md`, `studio/CRAFT.md`, `studio/TECHNIQUES.md`,
 `studio/ASSETS.md`, the film's `LEDGER.md` and every skill whose advice changed, in the same commit. `npm test` (`test/docs.test.mjs`) checks the checkable parts.
@@ -76,6 +78,8 @@ Reusable recipes: `studio/TECHNIQUES.md`. Quality method: `studio/QUALITY_PLAYBO
 appends its licence + attribution to `CREDITS.json`/`CREDITS.md`) before any other source (sound library, synthesis, other sites).
 Record licence and attribution for every file used (in the film's LEDGER too). Ads and paid use: commercial-safe licences only (the default
 filter; CC0 / BY / BY-SA; never NC/ND, never `--any-license`). If nothing fits, say so in the LEDGER, then use the house synths (`lib/sfx.mjs`).
+Studio Engine films: `--download=<engine film>` saves into `studio-engine/films/<film>/assets/sfx/`; place the file with `audio.sounds` in the spec
+(its licence is read from `CREDITS.json`, and a final build refuses a sound without one).
 
 **Pull requests and merging (owner orders 2026-12-04, 2026-12-05):** when a requested scope closes and is pushed, open the pull request to `main`
 yourself, in every repo the scope touched, and **merge it yourself** without asking the owner ("merge everything from any branch automatically,

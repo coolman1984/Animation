@@ -84,7 +84,7 @@ export function plan(brief = {}) {
 const mediaOf = (site) => [site.brand?.logo, site.shareImage, ...(Array.isArray(site.sections) ? site.sections : []).flatMap((s) => [s?.image, ...(Array.isArray(s?.items) ? s.items : []).map((it) => it?.image)])].filter((p) => typeof p === 'string' && p);
 export const safeMedia = (p) => /^https:\/\//.test(p) || (!/^([a-z]+:|\/|\\)/i.test(p) && !p.split(/[\\/]/).includes('..'));
 // links a visitor can follow: in-page anchors, web, mail, phone, WhatsApp/SMS deep links and relative pages. Never script or data URLs.
-export const safeHref = (h) => typeof h === 'string' && h.trim() !== '' && !/[\u0000-\u001f]/.test(h) && (/^(#|https?:\/\/|mailto:|tel:|sms:|whatsapp:)/i.test(h.trim()) || !/^[a-z][a-z0-9+.-]*:/i.test(h.trim()));
+export const safeHref = (h) => typeof h === 'string' && h.trim() !== '' && !/[\u0000-\u001f]/.test(h) && !h.trim().startsWith('//') && (/^(#|https?:\/\/|mailto:|tel:|sms:|whatsapp:)/i.test(h.trim()) || !/^[a-z][a-z0-9+.-]*:/i.test(h.trim()));
 // what each section must carry to render as a complete block (an empty <h2></h2> or the word "undefined" is never acceptable on a page)
 const NEEDS = { hero: ['title'], problem: ['title', 'text'], features: ['title'], steps: ['title'], ring: ['title'], faq: ['title'], cta: ['title', 'cta'], quote: ['text'] };
 const ITEM_NEEDS = { features: ['title'], steps: ['title', 'text'], ring: ['title'], faq: ['q', 'a'], stats: ['label'] };
@@ -99,6 +99,28 @@ export function designRecord(siteDir) {
   const missing = ['## A.', '## B.', '## C.', '## D.'].filter((h) => !md.includes(h));
   const errors = [...(left ? [`DESIGN.md: ${left} ‹…› placeholder(s) left`] : []), ...missing.map((h) => `DESIGN.md: section "${h}" missing`)];
   return { ok: !errors.length, errors };
+}
+
+// Links (audit B7): only web, mail, phone, in-page and relative targets; never javascript: or data:.
+// What each section type must say, so no empty <h2></h2> or <p></p> reaches a page (audit B7).
+const REQUIRED = { hero: ['title'], problem: ['title', 'text'], features: ['title'], steps: ['title'], ring: ['title'], faq: ['title'], cta: ['title', 'cta'], quote: ['text'] };
+const ITEM_REQUIRED = { features: ['title', 'text'], steps: ['title', 'text'], ring: ['title'], faq: ['q', 'a'], stats: ['label'] };
+// Pixel size from the file header (PNG, JPEG, GIF, WebP, SVG), so width/height attributes keep the real shape (audit B7).
+export function imageSize(buf, name = '') {
+  try {
+    if (buf[0] === 0x89 && buf[1] === 0x50) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    if (buf.toString('ascii', 0, 3) === 'GIF') return { w: buf.readUInt16LE(6), h: buf.readUInt16LE(8) };
+    if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+      const k = buf.toString('ascii', 12, 16);
+      if (k === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+      if (k === 'VP8L') { const b = buf.readUInt32LE(21); return { w: 1 + (b & 0x3fff), h: 1 + ((b >> 14) & 0x3fff) }; }
+      if (k === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (buf[0] === 0xff && buf[1] === 0xd8) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xff) { i++; continue; } const m = buf[i + 1], len = buf.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) }; i += 2 + len; } }
+    if (/\.svg$/i.test(name)) { const t = buf.toString('utf8', 0, 4000), vb = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(t), w = /\swidth="([\d.]+)(?:px)?"/.exec(t), h = /\sheight="([\d.]+)(?:px)?"/.exec(t);
+      if (w && h) return { w: Math.round(+w[1]), h: Math.round(+h[1]) }; if (vb) return { w: Math.round(+vb[1]), h: Math.round(+vb[2]) }; }
+  } catch {}
+  return null;
 }
 
 export function validate(site) {
@@ -122,7 +144,8 @@ export function validate(site) {
   site.sections.forEach((s, i) => {
     const at = `sections.${i} (${s?.type})`;
     if (!s || typeof s !== 'object' || Array.isArray(s)) { E(`sections.${i}: must be an object`); return; }
-    if (!SECTION_TYPES.includes(s?.type)) { E(`${at}: unknown type (use ${SECTION_TYPES.join(', ')})`); return; }
+    if (s.type === 'collection') s = { ...s, type: 'ring' };   // the horizontal list's plain name (audit W5); `ring` stays an alias
+    if (!SECTION_TYPES.includes(s?.type)) { E(`${at}: unknown type (use ${SECTION_TYPES.join(', ')}, collection)`); return; }
     for (const k of NEEDS[s.type] || []) if (!filled(s[k])) E(`${at}: ${k} is required`);
     if (Array.isArray(s.items)) s.items.forEach((it, j) => {
       if (s.type === 'marquee') { if (typeof it !== 'string' || !it.trim()) E(`${at}.items.${j}: must be a line of text`); return; }
@@ -205,12 +228,15 @@ export function portable(outDir) {
 }
 
 // ---------- build ----------
-const sectionHtml = (s, i, ar) => {
-  const id = s.id ? ` id="${esc(s.id)}"` : '', h = (t, lvl = 2) => `<h${lvl}>${esc(t)}</h${lvl}>`;
+/** @param {any} s @param {number} i @param {boolean} ar @param {(src: string) => ({ w: number, h: number } | null)} [dims] */
+const sectionHtml = (s, i, ar, dims = () => null) => {
+  if (s.type === 'collection') s = { ...s, type: 'ring' };
+  const id = s.id ? ` id="${esc(s.id)}"` : '', h = (t, lvl = 2) => (t ? `<h${lvl}>${esc(t)}</h${lvl}>` : '');
+  const wh = (src, fw, fh) => { const d = dims(src); return d ? ` width="${d.w}" height="${d.h}"` : fw ? ` width="${fw}" height="${fh}"` : ''; };
   const cta = (c, cls = '') => c ? `<a class="btn ${cls}" href="${esc(c.href)}">${esc(c.label)}</a>` : '';
   switch (s.type) {
     case 'hero': return `<section class="hero${s.image ? '' : ' hero-text'}"${id}><div class="wrap"><div>${s.eyebrow ? `<p class="label"${s.motion === 'reveal' ? ' data-reveal' : ''}>${esc(s.eyebrow)}</p>` : ''}<h1>${esc(s.title)}</h1>${s.subtitle ? `<p class="sub"${s.motion === 'reveal' ? ' data-reveal' : ''}>${esc(s.subtitle)}</p>` : ''}<div class="actions"${s.motion === 'reveal' ? ' data-reveal' : ''}>${cta(s.cta)}${cta(s.secondary, 'ghost')}</div></div>
-${s.image ? `<div class="visual ${s.imageFit || 'contain'}"><img src="${esc(s.image)}" alt="${esc(s.imageAlt)}" width="${s.imageWidth || 900}" height="${s.imageHeight || 900}" fetchpriority="high"></div>` : ''}</div></section>`;
+${s.image ? `<div class="visual ${s.imageFit || 'contain'}"><img src="${esc(s.image)}" alt="${esc(s.imageAlt)}"${s.imageWidth ? ` width="${s.imageWidth}" height="${s.imageHeight}"` : wh(s.image)} fetchpriority="high"></div>` : ''}</div></section>`;
     case 'problem': return `<section class="problem"${id}><div class="wrap">${h(s.title)}<p class="muted"${s.motion === 'reveal' ? ' data-reveal' : ''}>${esc(s.text)}</p></div></section>`;
     case 'features': return `<section class="features"${id}><div class="wrap">${h(s.title)}${s.text ? `<p class="muted"${s.motion === 'reveal' ? ' data-reveal' : ''}>${esc(s.text)}</p>` : ''}<div class="grid">${s.items.map((it) => `<article class="card"${s.motion === 'reveal' ? ' data-reveal' : ''}>${it.icon ? `<div class="icon" aria-hidden="true">${esc(it.icon)}</div>` : ''}<h3>${esc(it.title)}</h3>${it.text ? `<p>${esc(it.text)}</p>` : ''}</article>`).join('')}</div></div></section>`;
     case 'steps': return `<section class="steps" data-steps${id}><div class="wrap"><div class="pin" aria-hidden="true">${s.items.map((_, k) => `<span${k ? '' : ' class="on"'}>${(k + 1).toLocaleString(ar ? 'ar-EG' : 'en')}</span>`).join('')}</div><div>${h(s.title)}${s.items.map((it, k) => `<div data-step="${k}"><h3>${esc(it.title)}</h3><p class="muted">${esc(it.text)}</p></div>`).join('')}</div></div></section>`;
@@ -224,6 +250,7 @@ ${s.image ? `<div class="visual ${s.imageFit || 'contain'}"><img src="${esc(s.im
     default: return '';
   }
 };
+/** @param {any} site @param {string} outDir @param {{ siteDir?: string }} [opts] */
 export function build(site, outDir, { siteDir } = {}) {
   const v = validate(site);
   if (v.errors.length) throw Object.assign(new Error(`site.json has ${v.errors.length} error(s):\n- ${v.errors.join('\n- ')}`), { validation: v });
@@ -237,6 +264,10 @@ export function build(site, outDir, { siteDir } = {}) {
   // site images (logo, hero, ring items) are copied from the site folder; only local relative paths are allowed
   const media = mediaOf(site).filter((p) => !/^https:/.test(p));
   for (const m of media) { if (!siteDir || !existsSync(join(siteDir, m))) throw new Error(`missing image ${m} (put it next to site.json)`); mkdirSync(dirname(join(outDir, m)), { recursive: true }); copyFileSync(join(siteDir, m), join(outDir, m)); }
+  // real image sizes (local files) so the browser reserves the right shape: no forced 120×34 logo, no 900×900 guess
+  const sizes = new Map(media.map((m) => [m, imageSize(readFileSync(join(siteDir, m)), m)]));
+  const dims = (src) => sizes.get(src) || null;
+  const logo = site.brand.logo ? (() => { const d = dims(site.brand.logo); return d ? { w: Math.round(d.w * 34 / d.h), h: 34 } : null; })() : null;
   // photos/ (WEB.md "Photos folder"): the client's or free-licence photos sit in web/sites/<site>/photos/ with photos/CREDITS.json
   // ([{ file, source, author, licence }]); every photo is copied, and a photo without a credit row is a warning (ASSETS.md licence rule).
   const photoWarnings = [];
@@ -277,11 +308,11 @@ ${face ? `<link rel="preload" href="assets/fonts/${face.file}" as="font" type="f
 </head>
 <body class="hero-${layout.hero} features-${layout.features} width-${layout.width}">
 <a class="skip" href="#main">${ar ? 'تخطَّ إلى المحتوى' : 'Skip to content'}</a>
-<header class="top"><div class="wrap"><a class="brand" href="#top">${site.brand.logo ? `<img src="${esc(site.brand.logo)}" alt="${esc(site.brand.logoAlt)}" width="120" height="34">` : ''}<span>${esc(site.brand.name)}</span></a><nav class="nav" aria-label="${ar ? 'الأقسام' : 'Sections'}">${nav}</nav></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="#top">${site.brand.logo ? `<img src="${esc(site.brand.logo)}" alt="${esc(site.brand.logoAlt)}"${logo ? ` width="${logo.w}" height="${logo.h}"` : ''} style="height:34px;width:auto">` : ''}<span>${esc(site.brand.name)}</span></a><nav class="nav" aria-label="${ar ? 'الأقسام' : 'Sections'}">${nav}</nav></div></header>
 <main id="main">
-${site.sections.map((s, i) => sectionHtml(s, i, ar)).join('\n')}
+${site.sections.map((s, i) => sectionHtml(s, i, ar, dims)).join('\n')}
 </main>
-<footer><div class="wrap"><span>${esc(site.footer?.text || site.brand.name)}</span><span>${(site.footer?.links || []).map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ')}</span></div></footer>
+<footer><div class="wrap"><span>${esc(site.footer?.text || site.brand.name)}</span>${site.footer?.links?.length ? `<span>${site.footer.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ')}</span>` : ''}</div></footer>
 </body>
 </html>
 `;

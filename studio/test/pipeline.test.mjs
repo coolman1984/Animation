@@ -11,7 +11,7 @@ test('one command: draft skips score; review/final mux and gate; unchanged stage
   mkdirSync(film);
   try {
     writeFileSync(join(film, 'film.js'), "export { default } from '../test/fixture/film.js';\n");
-    writeFileSync(join(film, 'config.mjs'), `export default { film: '${name}/film.js', score: '${name}/score.mjs', production: '${name}/production.json', w: 400, h: 450, fps: 30, lufs: -14, tp: -1.5, shareMB: 27, deliveries: [{ name: 'clip4', duration: 4 }], cacheInputs: ['test/fixture'], holds: [] };`);
+    writeFileSync(join(film, 'config.mjs'), `export default { film: '${name}/film.js', score: '${name}/score.mjs', production: '${name}/production.json', w: 400, h: 450, fps: 30, lufs: -14, tp: -1.5, shareMB: 27, darkSpans: [[0, 4]], deliveries: [{ name: 'clip4', duration: 4 }], cacheInputs: ['test/fixture'], holds: [] };`);
     const production = { version: 1, duration: 4, fps: 30, audience: 'QA', promise: 'Deterministic evidence', cta: 'Inspect', direction: 'Geometric test', assets: [], sound: { mode: 'original' }, shots: [{ id: 'one', start: 0, end: 4, purpose: 'test', assetIds: [] }] };
     writeFileSync(join(film, 'production.json'), JSON.stringify({ ...production, shots: [] }));
     await assert.rejects(run('node', [join(ROOT, 'make.mjs'), name]), /shots must be a nonempty array/);
@@ -43,4 +43,19 @@ test('one command: draft skips score; review/final mux and gate; unchanged stage
     assert.equal(final.final, true); assert.equal(final.deliveries.clip4.probe.fps, 30);
     assert.ok(final.deliveries.clip4.gates.every(g => g.ok));
   } finally { for (const path of [film, takes, out]) rmSync(path, { recursive: true, force: true }); }
+});
+
+test('final extras come from data, not the delivery name hero60 (audit B2)', async () => {
+  const { deliveryExtras, captionLanguage } = await import('../lib/finish.mjs');
+  const cfg = { shareMB: 27, thumbs: [1, 2], poster: 5 };
+  const reel = { name: 'reels30', duration: 30, shareMB: 14 }, cut = { name: 'cut15', duration: 15 };
+  const a = deliveryExtras(cfg, reel, { profile: 'final', first: true });
+  assert.equal(a.captions, true); assert.equal(a.sheet, true); assert.equal(a.musicOnly, true); assert.deepEqual(a.thumbs, [1, 2]); assert.equal(a.poster, 5); assert.equal(a.shareMB, 14);
+  const b = deliveryExtras(cfg, cut, { profile: 'final', first: false });
+  assert.equal(b.captions, false); assert.deepEqual(b.thumbs, []); assert.equal(b.poster, null); assert.equal(b.shareMB, undefined);
+  assert.equal(deliveryExtras(cfg, { name: 'hero60', duration: 60 }, { profile: 'final', first: true }).shareMB, 27);   // legacy: one share copy, not two
+  assert.equal(deliveryExtras(cfg, { ...cut, extras: { captions: true } }, { profile: 'final', first: false }).captions, true);
+  assert.equal(deliveryExtras(cfg, reel, { profile: 'review', first: true }).captions, false);
+  assert.equal(deliveryExtras(cfg, { name: 'bumper6', duration: 6 }, { profile: 'final', first: false }).preview, true);
+  assert.equal(captionLanguage([{ text: 'مرحبا' }]), 'ar'); assert.equal(captionLanguage([{ text: 'Hello' }]), 'en');
 });
