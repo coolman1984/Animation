@@ -3,7 +3,9 @@
 import React from "react";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import { BridgeShort } from "./Bridge";
-import caps from "./captions.json";
+import capsFull from "./captions.json";
+import caps15 from "./captions-15.json";
+import { CUTS, CutContext } from "./remap";
 
 // Cairo (OFL, studio/assets/fonts) loaded once before the first frame.
 const fontHandle = typeof document !== "undefined" ? delayRender("cairo font") : 0;
@@ -13,11 +15,11 @@ if (typeof document !== "undefined") {
 }
 
 type Cap = { a: number; b: number; text: string };
-const CAPS = caps as Cap[];
+const CAPS: Record<string, Cap[]> = { full: capsFull as Cap[], "15": caps15 as Cap[] };
 
-export const Captions: React.FC = () => {
+export const Captions: React.FC<{ cut: string }> = ({ cut }) => {
   const f = useCurrentFrame();
-  const c = CAPS.find((x) => f >= x.a && f < x.b);
+  const c = CAPS[cut].find((x) => f >= x.a && f < x.b);
   if (!c) return null;
   const k = Math.min(1, (f - c.a + 1) / 4); // 4-frame pop-in
   return (
@@ -32,9 +34,11 @@ export const Captions: React.FC = () => {
   );
 };
 
-export const BridgeAr: React.FC = () => (
-  <AbsoluteFill>
-    <BridgeShort />
-    <Captions />
-  </AbsoluteFill>
+export const BridgeAr: React.FC<{ cut?: string }> = ({ cut = "full" }) => (
+  <CutContext.Provider value={CUTS[cut]}>
+    <AbsoluteFill>
+      <BridgeShort />
+      <Captions cut={cut} />
+    </AbsoluteFill>
+  </CutContext.Provider>
 );
