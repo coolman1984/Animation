@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Studio Engine — ONE command: spec → analysis → assets → lint → build package → stills gate → final render → sync/motion gates.
-//   node studio-engine/run.mjs <film> [--format=youtube|reel|both] [--fps=60] [--stage=check|stills|preview|final] [--scene=id]
+//   node studio-engine/run.mjs <film> [--format=youtube|reel|shorts|both] [--fps=60] [--stage=check|stills|preview|final] [--scene=id]
 // <film> = studio-engine/films/<film>/spec.json. Default fps 30 (brand), default stage final (check + stills + one final render).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -18,7 +18,7 @@ import { tasteGate } from '../lib/tastegate.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url)), STUDIO = resolve(HERE, '..');
 const [film, ...flags] = process.argv.slice(2);
 const opt = Object.fromEntries(flags.map((f) => f.replace(/^--/, '').split('=')));
-if (!film) { console.log('usage: node studio-engine/run.mjs <film> [--format=youtube|reel|both] [--fps=60] [--stage=check|stills|preview|final] [--scene=id]'); process.exit(2); }
+if (!film) { console.log('usage: node studio-engine/run.mjs <film> [--format=youtube|reel|shorts|both] [--fps=60] [--stage=check|stills|preview|final] [--scene=id]'); process.exit(2); }
 if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(film)) { console.error('film must be a folder name without path separators'); process.exit(2); }
 if (flags.some((flag) => !/^--(format|fps|stage|scene)=.+$/.test(flag)) || (opt.stage && !['check', 'stills', 'preview', 'final'].includes(opt.stage)) || (opt.fps && (!Number.isInteger(+opt.fps) || +opt.fps < 1 || +opt.fps > 120))) { console.error('invalid flag, stage or fps (1..120)'); process.exit(2); }
 const FILM = join(HERE, 'films', film), say = (...a) => console.log(`[engine] ${a.join(' ')}`);
@@ -34,7 +34,7 @@ const tail = (s, n = 6) => String(s || '').trim().split('\n').slice(-n).join('\n
 let failed = false;
 
 for (const f of formats) {
-  const spec = forFormat(base, f); spec.fps = +(opt.fps ?? spec.fps ?? brand.export.fps);
+  const spec = forFormat(base, f); spec.format = f; spec.fps = +(opt.fps ?? spec.fps ?? brand.export.fps);
   const fmt = brand.export.formats[f]; if (!fmt) { console.error(`unknown format ${f}`); process.exit(2); }
   const name = `b-${film}-${f}`, PKG = join(HERE, name), TAKES = join(STUDIO, 'takes', 'studio-engine', name); mkdirSync(PKG, { recursive: true }); mkdirSync(TAKES, { recursive: true });
   say(`${film} · ${f} ${fmt.w}×${fmt.h} @ ${spec.fps} fps`);

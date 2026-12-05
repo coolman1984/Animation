@@ -22,8 +22,13 @@ fi
 
 if [[ "$engine" == blender ]]; then
   [[ -f "$entry" && "$entry" == *.py ]]
-  blender="${STUDIO_BLENDER_BIN:-$(bash studio/native/install.sh blender)}"
-  "$blender" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "$entry"
+  if [[ -n "${STUDIO_BLENDER_PY:-}" ]]; then
+    # Blender as a Python module (install.sh bpy): same script, no app needed
+    "$STUDIO_BLENDER_PY" "$entry"
+  else
+    blender="${STUDIO_BLENDER_BIN:-$(bash studio/native/install.sh blender)}"
+    "$blender" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "$entry"
+  fi
 else
   [[ -f "$entry/project.godot" ]]
   godot="${STUDIO_GODOT_BIN:-$(bash studio/native/install.sh godot)}"

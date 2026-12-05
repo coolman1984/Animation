@@ -5,6 +5,80 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — First Arabic cartoon Short: "the bridge" (bridge-ar)
+
+Owner order: "make the first cartoon Short about the bridge story, in Arabic, with a man's voice (Edge TTS?)".
+- **Film:** `engines/remotion/src/videos/bridge-ar/` — the upstream bridge picture (MIT) retold with our own Arabic script, an offline Arabic male voice,
+  burned-in Arabic captions (Cairo, inside the Shorts band) and the upstream march/SFX synths; 1080×1920, 30 fps, ~77 s. LEDGER beside it.
+- **Voice:** Edge TTS is blocked here (speech.platform.bing.com; the network change was declined), so Piper `ar_JO-kareem` via sherpa-onnx; **pin `sherpa-onnx<2`**
+  (2.x fails with "phoneme_codepoints is empty"). Fully voweled MSA reads correctly; unvoweled text guesses vowels.
+- **Timing by remap:** `tools/build_audio.py` stretches each picture section to its spoken line (`remap.json`, fractional source frames = smooth slow motion)
+  and remaps the music/SFX stems with `atempo` by the same map, so footfalls stay on the picture.
+- **Fixes to run the template on our pins:** `@react-three/postprocessing` 3.2.x creates its composer in an effect, so Remotion's single `advance()` per frame
+  draws nothing (blank frames); pinned 3.0.4 (+ `postprocessing` 6.39.6 for three 0.186). `render.mjs` gained `REMOTION_STILLS`, `REMOTION_SCALE`,
+  `REMOTION_FRAMES`, `REMOTION_PROPS` and browser error logging.
+- Openverse first: blocked here (api.openverse.org 403) — recorded; the synth fallback applies.
+Evidence: 13 QA stills (one per section), a 60-frame full-size test (2.2 s/frame on the cloud CPU). Delivered: the owner's 15 s cut `BridgeAr15`
+(450 frames, every YouTube pack check PASS after a yuv420p/BT.709 re-encode — Remotion's h264 is yuvj420p/bt470bg by default). The 77 s cut is not rendered yet.
+Not verified: the voice by ear (no speakers in the cloud); the Kenney props (kenney.nl blocked) are missing.
+
+## 2026-12-05 — The animated-shorts video: documented, learned, one tool fixed
+
+Owner order: "get every word, document it and learn from it" for the author's video (YouTube OtbLL6OBNE4). YouTube is blocked in the cloud session and the network change was declined twice, so the owner supplied an Arabic summary; a request also waits for Grok in the Inbox.
+- Kept word for word in `docs/studio/ANIMATED-SHORTS-VIDEO.md` (with a note on two figures the repo does not match: "5,000 images", ~4 vs 3.7 words/s); a copy in Video-Creation `tools/animated-shorts/VIDEO_NOTES.md`.
+- New rules in `TECHNIQUES.md` (original audio track, 30 fps analysis, story-driven light, no pure black, idea/fact check, stills first, render small + upscale, 7/1/4 agent split) and two lessons in `CRAFT.md`.
+- **Fix, `tools/reference_motion.py`:** the video's lesson — a tracker blind to slow push-ins — was true of ours. Synthetic zoom clips: 0.15 %/frame push read as a pan in 22 of 29 pairs, 0.1 %/frame missed in 29 of 29. Thresholds are now per second (`classify()`), slow pushes are labelled "slow creep", and a still frame is a hold, not a pan. After: still → hold 29/29; 0.1 %, 0.15 %, 0.2 %/frame → push 29/29; a 40 px/s pan → pan 27/29. Test in `test/forensics-tools.test.mjs`.
+Not verified: the video itself was not seen or heard here.
+
+## 2026-12-04 — Remotion renders through the guarded path (review fix, PR #51)
+
+Codex review (P1): `engines/remotion/render.mjs` rendered straight, bypassing the render rule (orphan reap, memory headroom, build log). `buildCmd`'s guard is now `guardedRun()` in `studio.mjs`, shared by `build` and the new `node studio.mjs remotion [Comp] [out.mp4]` (refuses below 2 GB headroom, logs to `takes/remotion-<Comp>/build-full.log`); `render.mjs` exits 2 unless started by it. Evidence: direct `node render.mjs` refused; `node studio.mjs remotion Proof` rendered in 15.0 s, exit 0, log written; quick suite green.
+
+## 2026-12-04 — YouTube upload and study fetch
+
+Owner order: "do both" (a YouTube downloader and direct upload to the channel).
+- **Upload:** `lib/ytupload.mjs`, `node studio.mjs youtube login | upload <video>`. YouTube Data API v3 with Node fetch only: PKCE loopback sign-in, refresh token in `~/.config/animation-studio/` (never in a repo), resumable 8 MiB chunks with resume-on-error, thumbnail and caption upload. Private by default; YouTube's limits (title 100, description 5000 bytes, no `<`/`>`, tags 500, scheduled = private) checked before sending, so an unfilled pack placeholder can never go up. `--dry-run` prints the request.
+- **Fetch:** `lib/ytfetch.mjs`, `node studio.mjs fetch <url>`, `setup youtube` (yt-dlp 2026.11.23, Unlicense). Public/unlisted, ≤ 300 s, ≤ 720p, no live, no cookies; `source.json` records the licence and the rule (standard = study only, CC = reuse with attribution). A network block is reported as such.
+- Guide: `YOUTUBE.md` §6 (the owner's one-time Google Cloud steps).
+Evidence: `node --test test/ytupload.test.mjs` 5/5 (fakes, no network); CLI: dry run on a 3 s clip, the placeholder refusal, login without a client file. yt-dlp installed here; the cloud network blocks youtube.com (proxy 403), so no real fetch ran.
+Not verified: a real sign-in and upload (needs the owner's Google Cloud client), a real fetch.
+
+## 2026-12-04 — Blender and Godot running in the cloud session
+
+Owner order: "we need Blender and Godot". Godot 4.5.1 installed with `native/install.sh godot` (hash checked); `native/preview.sh godot` wrote the 2 s preview video. The proxy refuses download.blender.org, so `install.sh bpy` installs Blender 5.3.0 as a Python module from PyPI (cached venv) and `preview.sh blender` runs the same script with `STUDIO_BLENDER_PY`: scene.blend + Cycles PNG in ~3 s. Fixed the demo: its teal was viewport-only and Cycles rendered grey; the Principled BSDF now carries the colour. `install.sh` download time is `STUDIO_DOWNLOAD_MAX_TIME` (default 300 s).
+Not verified: the Blender app 4.5.15 download (host blocked here), a Blender scene used in a film, GPU rendering.
+
+## 2026-12-04 — three.js and Remotion installed
+
+Owner order: "install both". `node studio.mjs setup gpu` → three 0.186.1 + pixi.js 8.22.0 in `vendor/` (caps: three ready, pixi ready). Remotion 4.0.548 as an isolated project `engines/remotion/` (exact pins, own README, `render.mjs` using the machine's Chromium so nothing is downloaded); capability `remotion` LEARN → EXPERIMENTAL.
+Evidence: `node render.mjs` rendered `Proof` (three.js cube, 1080×1920, 30 fps, 3.0 s, H.264) in 14.2 s; three frames looked at. Not verified: the claude-animated-shorts bridge source inside Remotion (needs @react-three/postprocessing), Windows Chrome path. Licence: Remotion needs a company licence above 3 people.
+
+## 2026-12-04 — claude-animated-shorts: one copy, lessons and Video-Creation copy
+
+The same upstream was vendored twice the same day (this branch as `toolkit/claude-animated-shorts`, main as `toolkit/claude-animated-shorts`, entry below). Merged onto main's copy: the duplicate folder, skill and manifest row were removed and every link points at `claude-animated-shorts`. Kept from this branch: the numbers in `TECHNIQUES.md` (script formula, camera, depth, light, ink, sound), the measure-then-match lesson in `CRAFT.md`, `YOUTUBE.md` §2b, and a copy for the Video-Creation repo (`tools/animated-shorts/`). The wrapper skill now notes that Remotion is installed in `engines/remotion/`.
+
+## 2026-12-04 — YouTube layer: Shorts format, upload pack, retention guide
+
+Owner order: "videos and Shorts on YouTube made as code in the browser, turned into professional uploads, at the level of the big channels".
+The studio's vertical delivery was built for Meta Reels; nothing modelled YouTube.
+
+- **`shorts` format (Studio Engine):** 1080×1920 with the text band [48, 288, 888, 1248] (right-side buttons, bottom channel/caption row; strictest third-party measurement, verify in the app). `--format=shorts`; a spec's `reel: {}` overrides apply first, then `shorts: {}` (`spec.mjs` `INHERITS`); `only: "reel"` elements stay in. The player now takes the safe box from the named format, not the first one with the same size; the critic treats `shorts` as portrait. `studio.mjs` placements: `shorts` added, the `reels` note no longer claims YouTube.
+- **`node studio.mjs youtube <video>` (`lib/youtube.mjs`):** measured upload checks (H.264, yuv420p, BT.709, AAC, fps, loudness −14±1 LUFS / ≤ −1 dBTP), Short or video (vertical/square ≤ 180 s), YouTube chapter rules on chapters from the spec (`"chapter"` on a scene) or a `0:00 Title` file, `chapters.txt`, a `description.txt` skeleton (no invented copy), three thumbnail candidate frames, captions copied, and `--fix`: a loudness-corrected copy with the picture stream copied.
+- **`YOUTUBE.md`:** the two shapes, retention craft for code-made films, the production path and sourced platform facts.
+
+Evidence: `node --test test/youtube.test.mjs` 5/5 (one encodes a real 2 s clip and fixes its loudness to −14 LUFS); CLI run on a 40 s landscape test clip: 3 valid chapters, fixed copy −14 LUFS. `aixhr --format=shorts --stage=stills`: the text gate refused the reel layout (CTA pill, host names, comparison cards under the Shorts UI) — the format works and a reel is not automatically a Short. `npm test`: 189 tests, 170 pass, 0 fail, 19 skipped.
+Not verified: a Short rendered final and posted; the real YouTube app overlay; YouTube's own loudness behaviour; Arabic captions upload.
+## 2026-12-05 — Arabic code-driven studio guide (docs only)
+
+Owner order: put the Arabic guide on the Animation repo. Added [`docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md`](../docs/studio/CODE_DRIVEN_STUDIO_GUIDE.ar.md) (owner text kept; Markdown headings, lists and code spans only), and linked it from the root handbook and `docs/studio/PROJECTS.md`. Documentation only; no studio code or pipeline changes. Not verified: none of the guide's proposed tools were installed or run in this change.
+
+## 2026-12-04 — claude-animated-shorts vendored (DONE)
+Owner order (a YouTube video, "get this tool and put it on the Animation repo"): Mr omi's free Claude skill, MIT, from the video description.
+- **Vendored** into `studio/toolkit/claude-animated-shorts/` @ e3b817b (SKILL.md, README, STYLE_BIBLE, 7 reports, `templates/` source, LICENSE): wrapper skill
+  `claude-animated-shorts`, SKILLS.md row, capability row, TECH_RADAR row, toolkit README row, Arabic guide in `docs/studio/SKILLS.md`.
+- **Left out on purpose:** `references/frames` and `references/sheets` (about 18 MB of another channel's frames; upstream says study only). Code was read: no network calls,
+  only ffmpeg subprocesses.
+- **Caveat:** its render route uses Remotion (company licence above 3 people). Not run here; no film made with it yet.
 ## 2026-11-19 — Rave Studio: 3D concert visualiser, two-deck DJ, lighting desk, director, layers, recording (Blender + Godot)
 
 Owner (2026-11-19, with three "Trance Plus" pages and two stage references): go beyond them to world level, use Blender and
@@ -39,9 +113,33 @@ Owner order: "learn and add them to our design". emilkowalski/skills @ 715c180 (
 
 Owner order: the 76 studies at miaai-lab.github.io/Claude-Fable-5.2-HTML-Files are "exactly the level I want; make it the foundation of the websites section". All 76 files and briefs were downloaded and measured (76/76 reduced motion, focus-visible, aria and lang; 0 network requests or libraries; SVG 71, Canvas 52, WebGL 8, Web Audio 38; briefs 517–1,127 words) and the seven brand landing pages were viewed at 1440 px and two at 390 px. New [`web/FOUNDATION.md`](web/FOUNDATION.md) (twelve laws, Arabic/real-client adaptation, a 12-question stage-D bar, study map), [`web/templates/WORLD_BRIEF.md`](web/templates/WORLD_BRIEF.md) and DESIGN.md §0. WEB.md, the web-director skill, gallery/LESSONS.md, ART_DIRECTION.md and AGENTS.md point to it; it overrides older taste rules (one family, restraint in motion) where they disagree. Documentation only: no site was built to the new bar yet, and nothing from the reference (no licence) was copied.
 
+## 2026-11-07 — Masar coach site, round 2: human-like swarm motion
+
+Owner: "faster, more agents, random, circular, wavy, smooth like a human hand, like the original". `build-swarm.js` now drives all agents from one requestAnimationFrame loop: random cubic arcs and S-curves with a minimum-jerk profile, a small wave, overshoot and spring-back, 3-ghost trails, idle loops and drift, nearest-part picking, and boxes that grow with the cursor drag. 14 agents on desktop, 8 on phones; an element builds in ≈ 0.35 s. `web audit`: no red. Artifact republished.
+
+## 2026-11-07 — Masar coach site, round 1: English and a professional redesign
+
+Owner: "faster, bigger arrows, all English, professional design, colours and fonts". The page is English/LTR with Manrope + Instrument Serif and a cobalt / navy / warm-paper palette; the swarm builds an element in ≈ 0.45 s (was ≈ 0.7 s), agents are 28 × 35 px with larger tags, and the bar/agent labels follow the page language. `web audit`: no red. Artifact republished.
+
+## 2026-11-07 — Build swarm and the مَسار coach site
+
+From two owner references (a recording of a site built live by a swarm of cursors, and a coach-template screenshot): reusable `web/motion/build-swarm.js` (agents, live W × H selection, guides, word/number/photo reveal, control bar, instant finish off-screen, reduced-motion still page) and an original fictional Arabic coach site `web/gallery/specimens/masar-coach.html` with 11 CC0 photos. `web audit`: no red lights at 390 / 820 / 1440 and reduced motion. Published as a private artifact. Not verified: real phones, the owner's verdict.
+
 ## 2026-11-07 — Remove the Arabic sales page
 
 Deleted the root draft page (`index.html`, `.nojekyll`, `series5/`) and `.github/workflows/pages.yml`, which published only that page. Removed the handbook row that pointed at it.
+
+## 2026-11-06 — Gap tools integrated
+
+- Industrial kit: three-bvh-csg, three-mesh-bvh and postprocessing joined the `gpu` profile and the composer import map; our own `lib/mechparts.js` (involute gears that mesh, pump body, bolts, explodeAt) replaces build123d for parts we design; `lib/xray.js` adds the capped cutaway and the X-ray shell. `examples/industrial-study` (6 s gear pump: cutaway, ghosted cover, working gears, explode → reassemble, outlined drive gear) rendered identically in two runs → `industrial-3d` EXPERIMENTAL.
+- Web delivery: `web optimize|images|fonts` (FFmpeg WebP/AVIF srcset, fontTools WOFF2 subsets renamed for the OFL) and `web speed` (our phone estimate; `--lighthouse` runs Lighthouse 13.6.0). Fixture page: 85 → 100, 910 → 95 KB; real Lighthouse 100.
+- Media: `upscale` (Real-ESRGAN ncnn when installed, labelled Lanczos otherwise) and `stems` (audio-separator when installed, labelled mid/side otherwise), each with a sidecar record. New profiles: `webperf`, `stems`, `cad`, `upscale`.
+- Ideas from Spark, Chatterbox, ACE-Step, Theatre.js and ComfyUI recorded as LEARN in TECH_RADAR.md.
+- Not verified: the Real-ESRGAN and audio-separator AI routes (not installable in the cloud session), build123d, and anything on the owner's Windows PC.
+
+## 2026-11-06 — Tool gap review
+
+Compared the studio's capabilities with well-known GitHub tools and recorded 13 dated decisions in [TECH_RADAR.md](TECH_RADAR.md) ("Gap review against the whole repo"). Research only: nothing installed, cloned or promoted in `capabilities.json`. Next pilots: three-bvh-csg + postprocessing + build123d for the first industrial scene; Lighthouse, sharp and font subsetting for sites; Real-ESRGAN and audio-separator when a film needs them.
 
 ## 2026-11-06 — Athar shelf
 
@@ -62,6 +160,28 @@ Added the [research lab](../docs/studio/RESEARCH.md), ten pinned upstreams, a br
 ## 2026-11-06 — Repository documentation handbook
 
 Added the [Arabic front door](../README.md) and linked guides for project intake, skill routing, milestones, troubleshooting and documentation ownership.
+
+## 2026-11-06 — Prompt library, hero motions, one-section edits, publish guide, site reel (DONE)
+Owner: apply the Skill Leap AI website video report in full, as additions, without publishing, merging or bumping a version.
+Before the work, the unmerged branches (`ccr-62b4b736-sfc6qc`, `codex/reference-led-art-direction`, `codex/web-showcase-foundation`) were merged
+into the working branch; the two codex branches were already squashed into main (#35, #36), so main's newer side was kept in each conflict.
+- **New:** `web/prompts/` (7 groups, 12 briefs tied to gallery examples, Arabic/English template with site.json slots, 12 follow-ups);
+  `web prompts`, `web prompt <id> --site=`; five gallery examples (pipe, 3D bottle with a still twin, pen, edit timeline, RTL split panels) and
+  `gallery/devices.html` (three sizes side by side); site-engine section `story` (one hero motion with a required reason); `photos/` + credits
+  warnings; placeholder-contact warnings; portable-output check; `web edit <site> --section=`; `takes/web/<site>/REVIEW.md` for the phone
+  review; `web reel <site>` (1080×1920 scroll short); `web/PUBLISH.md`; the one-day package in `COMPANY.md`; effort rule in `ANY_MODEL.md`.
+- **Proof:** `test/web-prompts.test.mjs` + the three web tests (14 pass). Chromium at 390 and 1440 + reduced motion for the five examples,
+  the device page and the gallery: no script errors, no sideways scroll; the bottle renders in 3D and falls back under reduced motion.
+  A throwaway copy of the example site with a story section: `web check` all green, `web edit` saved one section and shot only it,
+  `web reel --seconds=3` gave a 90-frame 1080×1920 H.264 file; the copy was deleted.
+- **Not verified:** real phones and tablets; the owner's verdict on the new examples; a real client site through the prompt library;
+  Netlify and the artifact route (no publishing was done, by order).
+
+## 2026-11-05 — Emil Kowalski's skills adopted; gallery re-choreographed (DONE)
+Owner sent the /choreograph post: "learn this well".
+- **New:** toolkit package `emil-skills` (MIT @ c8a7962: 13 web/motion skills + 2 cheatsheets) and wrapper skill `emil-skills` (RTL flip, CSS role pattern, timeline in DESIGN.md §C, film shots).
+- **Applied:** the six gallery examples lost their per-section scroll reveals, the tab stagger, the dashboard loop and the slider lag; each has one role-cast hero entrance (`web/gallery/LESSONS.md` §Motion).
+- **Proof:** frame-by-frame Chromium capture at 0/100/200/400/900 ms (one wave, < 1 s), reduced-motion run, no script errors. **Not verified:** real phones.
 
 ## 2026-11-03 — Gallery round 2: learned from 14 professional sites (DRAFT)
 Owner: "very bad — fonts very bad, design and copy very bad; look at professional sites and learn from them well".

@@ -12,7 +12,8 @@ import { loadRegistry, detect, route, STUDIO } from './lib/capabilities.mjs';
 import { PYTHON, WINDOWS, isMain, memoryBudget } from './lib/platform.mjs';
 
 const PLACEMENTS = {
-  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels, YouTube Shorts (commonly published Meta safe band)' },
+  reels: { w: 1080, h: 1920, safe: [65, 269, 1015, 1248], note: 'Facebook/Instagram Reels (commonly published Meta safe band)' },
+  shorts: { w: 1080, h: 1920, safe: [48, 288, 888, 1248], note: 'YouTube Shorts (right-side buttons; strictest published third-party band, check in the app)' },
   youtube: { w: 1920, h: 1080, safe: [96, 54, 1824, 1026], note: 'normal YouTube video (5 % margins)', share: false }, // YouTube re-encodes uploads: deliver the master
   feed: { w: 1080, h: 1350, safe: [54, 68, 1026, 1282], note: 'Facebook/Instagram portrait feed (5 % margins)' },
   square: { w: 1080, h: 1080, safe: [54, 54, 1026, 1026], note: 'square post (5 % margins)' },
@@ -29,7 +30,7 @@ export const HELP = [
   ['Start here', [
     ['doctor', 'full machine check: browser, ffmpeg, fonts, memory (lib/doctor.mjs)'],
     ['caps', 'every capability: maturity, installed?, best use'],
-    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers) or show links (core, pro)'],
+    ['setup <profile>', 'install a tool pack (vision, audio, live, logo, gpu, physics, color, whisper, covers, webperf, stems, cad, youtube) or show links (core, pro, upscale)'],
     ['agents [--sync]', 'any-model door: AGENTS.md, skill mirror for other agents, MCP client configs + server handshake (ANY_MODEL.md)'],
     ['toolkit [check | update <name> --from=<clone>]', 'third-party agent tools vendored whole (toolkit/README.md)'],
     ['cleanup', 'kill browsers left by crashed runs, remove their temp profiles, show memory headroom'],
@@ -48,10 +49,15 @@ export const HELP = [
   ]],
   ['Render, watch and judge', [
     ['build <film> [--profile=draft|review|final] [--range=a:b] [--only=…]', 'the safe way to render: reaps orphans, sizes workers to memory, resumes, logs to takes/<film>/build-full.log'],
+    ['remotion [Composition] [out.mp4]', 'render a Remotion composition (studio/engines/remotion) through the guarded render path: orphan reap, memory check, build log'],
     ['review <film | out/<film>/takeNN> [--port=8765] [--no-open]', 'playback review: frame steps, A/B, timed notes, hash-bound approval'],
     ['triage <video.mp4> [--format=reel] [--brand=brand.json | --palette=#hex,#hex] [--ask="q1|q2"]', 'code checks every frame; the critic opens only the flagged ones'],
+    ['youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]', 'YouTube pack: upload-format, loudness, Shorts/chapter checks, description + chapters, thumbnail candidates (lib/youtube.mjs)'],
+    ['youtube login  ·  youtube upload <video.mp4> --title=… [--privacy=private] [--publish-at=ISO] [--thumbnail=img] [--dry-run]', 'upload to the owner\'s channel (YouTube Data API, private by default; lib/ytupload.mjs, YOUTUBE.md §6)'],
+    ['fetch <youtube-or-video-url> [--out=dir] [--max-seconds=300] [--height=720]', 'download a public video for STUDY only (yt-dlp; takes/fetch/<id>/ + source.json with its licence; lib/ytfetch.mjs)'],
     ['taste <video.mp4 | film> [--json]  ·  taste calibrate', 'the owner-calibrated taste gate on a finished export'],
     ['color check|scopes|range', 'export colour accuracy (ΔE), scopes for one frame, legal range'],
+    ['upscale <in> <out> [--scale=2|3|4] [--engine=auto|ai|classic]', 'enlarge a still: Real-ESRGAN when installed, else labelled Lanczos; writes a .upscale.json record (lib/upscale.mjs)'],
   ]],
   ['Sound and voice', [
     ['sfx "words" [--n=8] [--music|--effects] [--any-license] [--download=<film> --pick=1]', 'Openverse first (owner rule): free licensed audio with its credit record'],
@@ -60,13 +66,19 @@ export const HELP = [
     ['transcript <pack-folder | transcript.json> [--out=base] [--translation=layer.json --layer=en]', 'captions and edit lists from one transcript'],
     ['captions <video|audio> [--lang=ar|en|auto]', 'local speech-to-text captions (whisper.cpp, faster-whisper, sherpa-onnx)'],
     ['mixcheck <audio|video>', 'clipping, mono fold-down, phone-speaker survival, stereo phase'],
+    ['stems <audio|video> [--out=dir] [--engine=auto|ai|classic] [--model=<file>]', 'voice / rest stems: audio-separator when installed, else labelled mid/side (lib/stems.mjs)'],
   ]],
   ['Websites', [
     ['web plan <site> [--brand= --style= --lang=ar|en --cta= --problem= --promise=]', 'site.json skeleton + DESIGN.md (web/WEB.md, level: web/FOUNDATION.md)'],
     ['web build|check|serve <site> [--draft] [--all]', 'build the static site, check it in a real browser at phone/tablet/desktop (--all lists every finding), or serve it'],
     ['web audit <label> --dir=<existing site folder> [--page=index.html] [--before=<label>] [--all]', 'measure any site before and after an improvement'],
+    ['web speed <site> | web speed <label> --dir=<folder> [--page=] [--lighthouse]', 'phone speed: FCP/LCP/TBT/CLS estimate with image/font findings, or real Lighthouse (web/lib/vitals.mjs)'],
+    ['web optimize|images|fonts <site> [--avif]', 'after build: WebP/AVIF srcset via FFmpeg and subset WOFF2 fonts (web/lib/optimize.mjs, setup webperf)'],
     ['web system "<product, industry, mood>" [--site=<site>]', 'UI UX Pro Max design system for web stage B'],
     ['web styles', 'the three web style presets'],
+    ['web prompts [group] · web prompt <id> [--site=<site>] [--lang=ar|en]', 'ready briefs per business type, filled from site.json (web/prompts/README.md)'],
+    ['web edit <site> --section=<id> [--file=<section.json>]', 'change one section, rebuild, shoot only that section at three sizes'],
+    ['web reel <site> [--seconds=12]', 'the built site scrolling on a phone → 1080×1920 short (takes/web/<site>/reel.mp4)'],
     ['gallery', 'website design gallery: directions to choose from + rating of existing work (web/gallery/README.md)'],
     ['lab', 'motion lab: easing curve, frame ruler, export commands (web/lab/README.md)'],
   ]],
@@ -273,16 +285,22 @@ async function buildCmd(args) {
   const film = args.find((a) => !a.startsWith('--'));
   if (!film) throw usage('node studio.mjs build <film> [--profile=draft|review|final] [--range=a:b] [--only=…] [--workers=n]');
   if (!existsSync(join(STUDIO, film, 'config.mjs'))) throw new Error(`no film "${film}" (studio/${film}/config.mjs is missing). Hand-built films: node studio.mjs new ${film} …; Studio Engine films render with: node studio-engine/run.mjs <film>`);
+  await guardedRun(film, process.execPath, ['make.mjs', ...args], STUDIO, `node make.mjs ${args.join(' ')}`);
+}
+// The render rule (AGENTS.md) for every engine: reap browsers left by crashes, print memory headroom, refuse when it is too low,
+// tee everything to takes/<label>/build-full.log, reap again after a failure.
+async function guardedRun(label, cmd, cmdArgs, cwd, title, { env = process.env, minHeadroomGB = 0 } = {}) {
   const { reap } = await import('./lib/procs.mjs');
   const { createWriteStream, mkdirSync: mk } = await import('node:fs');
   const { spawn } = await import('node:child_process');
   reap({ log: console.log });
   const mb = memoryBudget();
   console.log(`memory headroom ${mb.headroomGB} GB${mb.commitFreeGB !== null ? ` (commit free ${mb.commitFreeGB} GB, page file ${mb.pagefileMB} MB ${mb.pagefileAuto ? 'system-managed' : 'FIXED'})` : ''}`);
-  mk(join(STUDIO, 'takes', film), { recursive: true });
-  const logPath = join(STUDIO, 'takes', film, 'build-full.log'), out = createWriteStream(logPath);
-  out.write(`${new Date().toISOString()} node make.mjs ${args.join(' ')}\n`);
-  const child = spawn(process.execPath, ['make.mjs', ...args], { cwd: STUDIO, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (mb.headroomGB < minHeadroomGB) throw new Error(`only ${mb.headroomGB} GB of memory headroom; this render needs ${minHeadroomGB} GB. Close other programs (or a running render) and try again.`);
+  mk(join(STUDIO, 'takes', label), { recursive: true });
+  const logPath = join(STUDIO, 'takes', label, 'build-full.log'), out = createWriteStream(logPath);
+  out.write(`${new Date().toISOString()} ${title}\n`);
+  const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
   const tee = (chunk) => { process.stdout.write(chunk); out.write(chunk); };
   child.stdout.on('data', tee); child.stderr.on('data', tee);
   const code = await new Promise((res) => child.on('close', (c, sig) => res(c ?? `signal ${sig}`)));
@@ -291,6 +309,15 @@ async function buildCmd(args) {
   if (code !== 0) { reap({ log: console.log }); console.log('the run failed: fix the cause and run the same build again; finished slices are reused (resume)'); }
   process.exitCode = code === 0 ? 0 : 1;
 }
+// Remotion (engines/remotion, isolated): only through the guarded path. One tab, the machine's Chromium.
+async function remotionCmd([comp = 'Proof', outFile], opt) {
+  const dir = join(STUDIO, 'engines', 'remotion');
+  if (!existsSync(join(dir, 'node_modules', 'remotion'))) throw new Error('Remotion is not installed: cd studio/engines/remotion && npm install (licence: studio/engines/remotion/README.md)');
+  if (!/^[A-Za-z][\w-]*$/.test(comp)) throw usage('composition ids are letters, digits, - and _');
+  const out = outFile || join('out', `${comp}.mp4`);
+  await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
+}
+
 async function reviewCmd(target, opt) {
   const { readdirSync, statSync } = await import('node:fs');
   const { dirname, basename, resolve } = await import('node:path');
@@ -410,6 +437,32 @@ async function triageCmd([video], opt) {
   process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
 }
 
+// YouTube pack (lib/youtube.mjs): measured upload checks + the text files an upload needs. --fix writes a loudness-corrected copy.
+async function youtubeCmd([video, file], opt) {
+  if (video === 'login') {
+    const { login } = await import('./lib/ytupload.mjs');
+    const opener = (url) => { if (WINDOWS) spawnSync('cmd', ['/c', 'start', '', url.replace(/&/g, '^&')]); else if (process.platform === 'darwin') spawnSync('open', [url]); };
+    console.log(`signed in; token saved at ${await login({ open: opener })}`); return;
+  }
+  if (video === 'upload') {
+    if (!file) throw usage('node studio.mjs youtube upload <video.mp4> --title="…" [--privacy=private|unlisted|public] [--publish-at=ISO] [--description=file] [--tags=a,b] [--lang=ar] [--category=1] [--thumbnail=img] [--captions=file.srt] [--kids] [--synthetic] [--dry-run]');
+    const { upload } = await import('./lib/ytupload.mjs');
+    const r = await upload(file, opt);
+    if (r.dryRun) { console.log(JSON.stringify({ video: r.video, resource: r.resource, thumbnail: r.thumbnail, captions: r.captions, description: r.descFile }, null, 2)); console.log('dry run: nothing was sent'); return; }
+    console.log(`uploaded: ${r.url} (${r.privacy})`); for (const n of r.notes) console.log(`note: ${n}`); return;
+  }
+  if (!video) throw usage('node studio.mjs youtube <video.mp4> [--spec=spec.json | --chapters=file.txt] [--title=…] [--fix] [--out=dir] [--json]');
+  if (!existsSync(video)) throw new Error(`no such file: ${video}`);
+  for (const k of ['spec', 'chapters']) if (opt[k] && !existsSync(opt[k])) throw new Error(`no such file: ${opt[k]}`);
+  const { youtubePack } = await import('./lib/youtube.mjs');
+  const r = await youtubePack(video, { spec: opt.spec ? JSON.parse(readFileSync(opt.spec, 'utf8')) : null, chaptersText: opt.chapters ? readFileSync(opt.chapters, 'utf8') : null,
+    title: typeof opt.title === 'string' ? opt.title : '', out: typeof opt.out === 'string' ? opt.out : undefined, fix: !!opt.fix });
+  if (opt.json) { console.log(JSON.stringify(r, null, 2)); return; }
+  for (const c of r.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${pad(c.id, 10)} ${c.value} (want ${c.want})`);
+  console.log(`pack: ${r.out}`);
+  process.exitCode = r.checks.every((c) => c.ok) ? 0 : 1;
+}
+
 async function tasteCmd([target], opt) {
   const tg = await import('./lib/tastegate.mjs'), { readdirSync: rd, existsSync: ex, readFileSync: rf, writeFileSync: wf } = await import('node:fs');
   const latest = (film) => { const base = join(STUDIO, 'out', film); if (!ex(base)) return null; const takes = rd(base).filter((d) => /^take\d+$/.test(d)).sort((a, b) => +a.slice(4) - +b.slice(4)); for (const t of takes.reverse()) { const v = rd(join(base, t)).filter((f) => f.endsWith('.mp4')).sort((a, b) => (/-share-/.test(b) ? 1 : 0) - (/-share-/.test(a) ? 1 : 0))[0]; if (v) return join(base, t, v); } return null; };
@@ -473,7 +526,25 @@ async function webCmd([sub, name, ...more], opt) {
     else console.log(text);
     return;
   }
-  if (!name || !/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw usage('node studio.mjs web plan|build|check|serve <site> (lowercase folder name) · web audit <label> --dir=<folder> [--page=index.html] [--before=<label>] · web system "<brief>" · web styles (build/check/serve need a filled DESIGN.md, or --draft)');
+  if (sub === 'prompts') {   // the prompt library (web/prompts/README.md): groups → one brief per example site
+    const { prompts } = await import('./web/lib/prompts.mjs'), P = prompts();
+    for (const g of P.groups.filter((x) => !name || x.id === name)) {
+      console.log(`${g.id} — ${g.ar} / ${g.en}`);
+      for (const x of P.prompts.filter((y) => y.group === g.id)) console.log(`  ${pad(x.id, 22)}${pad('gallery/specimens/' + x.specimen + '.html', 44)}${x.heroMotion}`);
+    }
+    console.log('\nnode studio.mjs web prompt <id> [--site=<site>] prints one brief, filled from that site.json; web/prompts/FOLLOW_UPS.md has the follow-ups.');
+    return;
+  }
+  if (sub === 'prompt') {
+    const { promptText } = await import('./web/lib/prompts.mjs');
+    const sj = opt.site ? join(STUDIO, 'web', 'sites', String(opt.site), 'site.json') : null;
+    if (sj && !ex(sj)) throw new Error(`no web/sites/${opt.site}/site.json (node studio.mjs web plan ${opt.site})`);
+    const text = promptText(name, { site: sj ? JSON.parse(rf(sj, 'utf8')) : null, lang: opt.lang });
+    console.log(text); const left = (text.match(/‹[^›]+›/g) || []).length;
+    if (left) console.error(`\n${left} slot(s) still ‹…›: fill them in site.json (or in the text) before building.`);
+    return;
+  }
+  if (!name || !/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw usage('node studio.mjs web plan|build|check|serve|speed|images|fonts|optimize <site> (lowercase folder name) · web audit <label> --dir=<folder> [--page=index.html] [--before=<label>] · web system "<brief>" · web styles (build/check/serve need a filled DESIGN.md, or --draft)');
   if (sub === 'audit') {   // any existing static site (the owner's site, another framework's build output): measure before and after an improvement
     if (!opt.dir || opt.dir === true) throw usage('node studio.mjs web audit <label> --dir=<folder with index.html> [--page=…] [--before=<earlier label>]');
     if (!ex(join(opt.dir, opt.page || 'index.html'))) throw new Error(`no ${opt.page || 'index.html'} in ${opt.dir}`);
@@ -487,6 +558,22 @@ async function webCmd([sub, name, ...more], opt) {
     return;
   }
   const dir = join(STUDIO, 'web', 'sites', name), file = join(dir, 'site.json'), dist = join(dir, 'dist');
+  if (sub === 'speed') {   // phone speed (own estimate over CDP, or real Lighthouse with --lighthouse after setup webperf); works on any static folder with --dir
+    const root = opt.dir || dist; if (!ex(join(root, opt.page || 'index.html'))) throw new Error(`usage: web speed <site> | web speed <label> --dir=<folder> [--page=index.html] [--lighthouse] (nothing at ${root})`);
+    const { speedAudit } = await import('./web/lib/vitals.mjs'), r = await speedAudit({ dir: root, page: opt.page || 'index.html', outDir: join(STUDIO, 'takes', 'web', name, 'speed'), lighthouse: !!opt.lighthouse });
+    console.log(`${name}: ${r.source}\nperformance ${r.score}/100  FCP ${(r.metrics.fcp / 1000).toFixed(1)} s · LCP ${(r.metrics.lcp / 1000).toFixed(1)} s · TBT ${r.metrics.tbt} ms · CLS ${r.metrics.cls}${r.metrics.transferKB != null ? ` · ${r.metrics.transferKB} KB in ${r.metrics.requests} requests` : ''}`);
+    if (r.categories) console.log(`accessibility ${r.categories.accessibility} · best practices ${r.categories.bestPractices} · SEO ${r.categories.seo}  (report: ${r.report})`);
+    for (const f of r.findings) console.log(`${pad(f.light.toUpperCase(), 7)} ${pad(f.id, 16)} ${f.why}`);
+    return;
+  }
+  if (sub === 'images' || sub === 'fonts' || sub === 'optimize') {   // after web build: responsive WebP/AVIF images (FFmpeg) and subset WOFF2 fonts (fontTools)
+    if (!ex(join(dist, 'index.html'))) throw new Error(`build first: node studio.mjs web build ${name}`);
+    const O = await import('./web/lib/optimize.mjs'), kb = (b) => Math.round(b / 1024);
+    if (sub !== 'fonts') for (const i of O.optimizeImages({ dist, avif: !!opt.avif })) console.log(`image ${pad(i.src, 34)} ${i.natural[0]}px → ${i.widths.join('/')} px WebP${opt.avif ? '+AVIF' : ''}; largest ${kb(i.bytesBefore)} → ${kb(i.bytesAfter)} KB`);
+    if (sub !== 'images') for (const f of O.subsetFonts({ dist })) console.log(`font  ${pad(f.file, 34)} ${kb(f.before)} → ${kb(f.after)} KB (${f.glyphs} glyphs)`);
+    console.log(`done. Measure: node studio.mjs web speed ${name}; then web check ${name}`);
+    return;
+  }
   if (sub === 'plan') {
     if (ex(file) && !opt.force) throw new Error(`${name} already has a site.json (use --force to replace it)`);
     const r = W.plan(opt); mk(dir, { recursive: true }); wf(file, JSON.stringify(r.site, null, 2) + '\n');
@@ -499,21 +586,42 @@ async function webCmd([sub, name, ...more], opt) {
   }
   if (!ex(file)) throw new Error(`no web/sites/${name}/site.json (node studio.mjs web plan ${name})`);
   const site = JSON.parse(rf(file, 'utf8'));
-  if (['build', 'check', 'serve'].includes(sub)) {   // stages A–D come first (WEB.md "One workflow"); --draft previews without them, labelled
+  if (['build', 'check', 'serve', 'edit', 'reel'].includes(sub)) {   // stages A–D come first (WEB.md "One workflow"); --draft previews without them, labelled
     const d = W.designRecord(dir);
     if (!d.ok && !opt.draft) throw new Error(`${name}: ${d.errors.join('; ')}. Fill web/sites/${name}/DESIGN.md first, or add --draft for a labelled preview.`);
     if (!d.ok) console.log(`DRAFT (not a delivery): ${d.errors.join('; ')}`);
   }
-  if (sub === 'build') { const r = W.build(site, dist, { siteDir: dir }); console.log(`built web/sites/${name}/dist: ${r.files.length} files, ${Math.round(r.bytes / 1024)} KB`); for (const w of r.warnings) console.log(`note: ${w}`); return; }
+  if (sub === 'build') { const r = W.build(site, dist, { siteDir: dir }); console.log(`built web/sites/${name}/dist: ${r.files.length} files, ${Math.round(r.bytes / 1024)} KB — one folder, ready to drag onto a static host when the owner says «انشر» (web/PUBLISH.md)`); for (const w of r.warnings) console.log(`note: ${w}`); return; }
+  if (sub === 'edit') {   // one section only (WEB.md "Edit one section"): print it, or swap it from a file, rebuild and re-check that section
+    if (!opt.section) throw new Error(`usage: web edit ${name} --section=<id> [--file=<section.json>]  (ids: ${site.sections.map((s) => s.id).filter(Boolean).join(', ')})`);
+    const cur = site.sections.find((s) => s.id === opt.section);
+    if (!cur) throw new Error(`no section "${opt.section}" in ${name} (ids: ${site.sections.map((s) => s.id).filter(Boolean).join(', ')})`);
+    if (!opt.file) { console.log(JSON.stringify(cur, null, 2)); console.log(`\nsave your changed copy as a file, then: node studio.mjs web edit ${name} --section=${opt.section} --file=<that file>`); return; }
+    const next = W.replaceSection(site, String(opt.section), JSON.parse(rf(String(opt.file), 'utf8'))), v = W.validate(next);
+    if (v.errors.length) throw new Error(`not saved — ${v.errors.join('; ')}`);
+    wf(file, JSON.stringify(next, null, 2) + '\n');
+    const b = W.build(next, dist, { siteDir: dir }); for (const w of b.warnings) console.log(`note: ${w}`);
+    const { checkSite, reviewNote } = await import('./web/lib/check.mjs'), out = join(STUDIO, 'takes', 'web', name), r = await checkSite({ dir: dist, outDir: out, focus: String(opt.section) });
+    wf(join(out, 'REVIEW.md'), reviewNote(name, r));
+    console.log(`${name} #${opt.section} saved and rebuilt: ${r.verdict}`); for (const l of r.lights.filter((x) => x.light !== 'green')) console.log(`${pad(l.light.toUpperCase(), 7)} ${pad(l.id, 20)} ${l.why}`);
+    console.log(`section shots: ${r.viewports.filter((x) => x.sheet).map((x) => x.sheet).join(' · ')}`);
+    process.exitCode = r.lights.some((l) => l.light === 'red') ? 1 : 0; return;
+  }
+  if (sub === 'reel') {   // the site's promo short (WEB.md "Promo reel of a site"); content-factory posts it only after the owner approves
+    if (!ex(join(dist, 'index.html'))) W.build(site, dist, { siteDir: dir });
+    const { scrollReel } = await import('./web/lib/reel.mjs'), r = await scrollReel({ dir: dist, out: join(STUDIO, 'takes', 'web', name, 'reel.mp4'), seconds: +opt.seconds || 12 });
+    console.log(`reel: ${r.file} (${r.frames} frames, ${r.seconds.toFixed(1)} s, 1080×1920, ${r.height} px scrolled). Watch it, then hand it to content-factory; nothing is posted without the owner's approval.`); return;
+  }
   if (sub === 'check') {
     W.build(site, dist, { siteDir: dir });   // always check the current site.json, never an older build
-    const { checkSite } = await import('./web/lib/check.mjs'), out = join(STUDIO, 'takes', 'web', name), r = await checkSite({ dir: dist, outDir: out });
+    const { checkSite, reviewNote } = await import('./web/lib/check.mjs'), out = join(STUDIO, 'takes', 'web', name), r = await checkSite({ dir: dist, outDir: out });
     console.log(`${name}: ${r.verdict}`); printLights(r.lights, opt.all);
     console.log(`screenshots: ${r.viewports.filter((v) => v.sheet).map((v) => v.sheet).join(' · ')}`);
+    wf(join(out, 'REVIEW.md'), reviewNote(name, r)); console.log(`phone review for the owner: ${join(out, 'REVIEW.md')} (send the three strips; ask «تمام ولا تعديل؟»)`);
     process.exitCode = r.lights.some((l) => l.light === 'red') ? 1 : 0; return;
   }
   if (sub === 'serve') { if (!ex(join(dist, 'index.html'))) W.build(site, dist, { siteDir: dir }); const { serve } = await import('./lib/serve.mjs'); const s = await serve(dist, { cache: 'no-cache' }); console.log(`http://127.0.0.1:${s.port}/index.html  (Ctrl+C to stop)`); return; }
-  throw usage(`node studio.mjs web plan|build|check|serve <site> · web audit · web system · web styles   (unknown: web ${sub})`);
+  throw usage(`node studio.mjs web plan|build|check|serve|edit|reel <site> · web prompts · web prompt <id> · web audit · web system · web styles   (unknown: web ${sub})`);
 }
 
 // Move library (library/README.md): Motion Prompt's 120 numbered moves + Cinetic's 273 measured techniques, offline.
@@ -600,6 +708,8 @@ export const COMMANDS = {
   voice: (a) => voiceCmd(pos(a), flags(a)),
   transcript: (a) => transcriptCmd(pos(a)[0], flags(a)),
   captions: (a) => captionsCmd(pos(a)[0], flags(a)),
+  upscale: async (a) => { const { upscale } = await import('./lib/upscale.mjs'), o = flags(a), [i, out] = pos(a); if (!i || !out) throw usage('node studio.mjs upscale <in.png|jpg> <out.png> [--scale=2|3|4] [--engine=auto|ai|classic]'); console.log(JSON.stringify(await upscale({ input: i, output: out, scale: +(o.scale || 2), engine: o.engine || 'auto', model: o.model }), null, 2)); },
+  stems: async (a) => { const { stems } = await import('./lib/stems.mjs'), o = flags(a), i = pos(a)[0]; if (!i) throw usage('node studio.mjs stems <audio|video> [--out=out/stems] [--engine=auto|ai|classic] [--model=<file>]'); console.log(JSON.stringify(await stems({ input: i, outDir: o.out || join(STUDIO, 'out', 'stems'), engine: o.engine || 'auto', model: o.model }), null, 2)); },
   mixcheck: async (a) => { const f = pos(a)[0]; if (!f) throw usage('node studio.mjs mixcheck <audio|video>'); if (!existsSync(f)) throw new Error(`no such file: ${f}`); const { mixCheck } = await import('./lib/mixcheck.mjs'); console.log(JSON.stringify(await mixCheck(f), null, 2)); },
   color: (a) => colorCmd(pos(a), flags(a)),
   build: (a) => buildCmd(a),
@@ -607,6 +717,16 @@ export const COMMANDS = {
   agents: (a) => agentsCmd(flags(a)),
   toolkit: (a) => toolkitCmd(pos(a), flags(a)),
   triage: (a) => triageCmd(pos(a), flags(a)),
+  youtube: (a) => youtubeCmd(pos(a), flags(a)),
+  remotion: (a) => remotionCmd(pos(a), flags(a)),
+  fetch: async (a) => {
+    const [url] = pos(a), opt = flags(a);
+    if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');
+    for (const k of ['max-seconds', 'height']) if (opt[k] !== undefined && !(Number.isInteger(+opt[k]) && +opt[k] > 0)) throw usage(`--${k} must be a positive whole number`);
+    const { fetchReference } = await import('./lib/ytfetch.mjs');
+    const r = fetchReference(url, { out: typeof opt.out === 'string' ? opt.out : undefined, maxSeconds: opt['max-seconds'] ? +opt['max-seconds'] : undefined, height: opt.height ? +opt.height : undefined });
+    console.log(`${r.file}\n${r.info.title} — ${r.info.channel}\nlicence: ${r.info.licence}\nrule: ${r.info.rule}\nnext: node reference.mjs analyze ${r.file}`);
+  },
   taste: (a) => tasteCmd(pos(a), flags(a)),
   styles: async (a) => { const st = await import('./lib/styles.mjs'), o = flags(a), slug = pos(a)[0]; if (slug) console.log(st.readStyle(slug)); else for (const s of st.listStyles({ library: o.library })) console.log(s.library === 'lemo' ? `${pad(s.slug, 30)}${s.essence}` : `${pad(s.slug, 17)}${pad(s.route, 9)}${pad(s.from.join(', '), 34)}${s.bestFor}`); },
   web: (a) => webCmd(pos(a), flags(a)),
