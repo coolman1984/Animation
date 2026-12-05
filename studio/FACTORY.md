@@ -1,10 +1,23 @@
-# FACTORY — the one production line (PROPOSAL, 2026-12-05, waiting for the owner's yes)
+# FACTORY — the one production line (AGREED by the owner 2026-12-05: "موافق")
 
 Owner (2026-12-05): "We need ONE factory, ONE production line we agree on and keep improving, so everything else is built on it or around it."
 Today the studio has six ways to make a film (composer `film.js` + `make.mjs`, Studio Engine `spec.json`, `story.mjs`, episodes `script.json`,
-Remotion, Motion Canvas). Each film improved a different one, so nothing compounds. This file proposes the single line. Once the owner
-agrees, `AGENTS.md` points here first and every new film goes through it; the other engines are frozen (kept, not extended) and their best
-parts are ported into the factory one by one.
+Remotion, Motion Canvas). Each film improved a different one, so nothing compounds. This file is the single line: `AGENTS.md` points here
+first and every new film goes through it; the other engines are frozen (kept, not extended) and their best parts are ported into the factory one by one.
+
+**Quick start (built 2026-12-05):**
+```
+node studio.mjs factory check  <episode>    # gate 1: script, research, shot kinds, assets, credits, honesty words
+node studio.mjs factory voice  <episode>    # gate 2: voice = clock → takes/<ep>/factory/plan.json + mix.wav
+node studio.mjs factory stills <episode>    # gate 3: one frame per shot → sheet.png + numeric checks
+node studio.mjs factory draft  <episode>    # 4: 540×960 with sound, watch it
+node studio.mjs factory final  <episode>    # 5: 1080×1920 BT.709 + frozen-run gate
+node studio.mjs factory pack   <episode>    # 6: description (sources, credits, AI labels) + review request; then youtube --fix
+node studio.mjs factory all    <episode>    # 1 → 4 in a row, stops at the first failed gate
+```
+Code: `lib/factory.mjs` (gates, voice → frames plan, captions, cue times, 5-bus mix) · `engines/remotion/src/factory/` (one `Factory`
+composition: `shots.tsx`, `overlays.tsx`, `captions.tsx`, `safe.ts`) · tests `test/factory.test.mjs` · acceptance episode `episodes/sugar-heart/`.
+Kokoro voices run from `models/kokoro-multi-lang-v1_0` or the small `models/kokoro-en-v0_19` (its own speaker ids; `tools/kokoro_tts.py` maps them).
 
 ## 1. The line (one command per stage, one folder per episode)
 ```
@@ -18,7 +31,7 @@ engines/remotion/src/factory/         THE ENGINE (committed, tested, improves ev
   captions.tsx  safe.ts               caption chunks from words.json, safe-zone layout
 takes/<name>/                         BUILD OUTPUT (never committed): voice, words.json, timeline.json, stills, drafts, final, pack
 ```
-| Stage | Command (to build) | Gate that must pass before the next stage |
+| Stage | Command | Gate that must pass before the next stage |
 |---|---|---|
 | 1 Research + script | `factory check <ep>` | every fact sourced; hook ≤ 3 s; no greeting; wps 2.3–3.0; no over-promise words |
 | 2 Voice = the clock | `factory voice <ep>` | Kokoro/Piper (commercial-safe), dead air trimmed, words.json + timeline.json written |
@@ -29,9 +42,13 @@ takes/<name>/                         BUILD OUTPUT (never committed): voice, wor
 Every film, every model, the same six stages. A failed gate sends the work back to its own stage, never forward.
 
 ## 2. Shot kinds (the vocabulary — new kinds are added to the engine, never written ad hoc inside an episode)
-`still` (photo/key art + living camera) · `plate` (video clip: footage or a Blender/3D render) · `three` (live 3D scene, R3F) · `number`
-(a figure built from particles, like ×2) · `sketch` (hand-drawn chart/map/diagram, Rough.js) · `card` (habit/label card over a shot) · `title`.
-An episode may add ONE custom component in its folder when no kind fits; if it works, it graduates into `shots/` for the next episode.
+Built: `still` (photo/key art + living camera: push-in, pull-out, drift) · `plate` (video clip: footage or a Blender/3D render) · `number`
+(a figure built from particles, like ×2; `land` = the word it finishes on) · `sketch` (hand-drawn bar chart, Rough.js) · `title`.
+Planned: `three` (live 3D scene, R3F). Overlays any shot may carry, each in a fixed safe-zone slot: `headline` (`*word*` = accent), `tag`, `card`
+(habit/label card), `sub` (lines under a number; they replace the spoken caption while shown), `note` (small bottom line).
+A shot after the first in a scene starts `on` a word of the line (2 frames before it is spoken) or `at` seconds after the first word.
+Sound cues sit on words too (`on`), as a file (`src`) or a house synth (`synth`: impact, softHit, riser, whoosh, sweep, ui, click).
+An episode may add ONE custom component in its folder when no kind fits; if it works, it graduates into `shots.tsx` for the next episode.
 
 ## 3. House rules baked into the engine (from what our own films proved)
 - **Determinism:** every value = f(frame); `random(seed)` only; no `Math.random`, clocks or `useFrame(delta)`.
@@ -56,9 +73,10 @@ Frozen, not deleted: Studio Engine (kinetic-type ads), `story.mjs` (painted stor
 films. When an episode needs one of their looks, that look is ported into a factory shot kind (e.g. the painted brush pass → `plate` from the old engine first,
 native later).
 
-## 6. Build order once agreed (Shorts first)
-1. `factory` command + stages 1–2 on the existing episode code (`lib/episode.mjs`, voice, words, timeline).
-2. Shot kinds `still`, `plate`, `card`, `title`, `number`, `sketch` from the sugar-heart and SketchProof code; captions + safe zone.
-3. Stages 3–6 with the numeric gates (stills metrics, draft proxy, final checks, pack).
-4. Rebuild "Sugar and your heart" from `script.json` alone as the acceptance test: same film, no hand-written timing.
-5. Then `three` (live 3D) and the reference-study → `style_bible.json` tool.
+## 6. Build order (Shorts first)
+1. DONE 2026-12-05 — `factory` command + stages 1–2 on the existing episode code (`lib/episode.mjs`, voice, words, timeline).
+2. DONE 2026-12-05 — shot kinds `still`, `plate`, `title`, `number`, `sketch` + overlays (card, tag, headline, sub, note); captions + safe zone.
+3. DONE 2026-12-05 — stages 3–6 with numeric gates (stills: not flat + black-floor warning; final: frozen run, BT.709; pack). Loudness stays in `youtube --fix`.
+4. DONE 2026-12-05 — "Sugar and your heart" rebuilt from `episodes/sugar-heart/script.json` alone: the plan put the scenes at 0/112/274/416/620
+   of 766 frames; the hand-timed V2 had 0/110/274/414/618 of 769. Evidence in `FACTORY_LESSONS.md` #1.
+5. NEXT — `three` (live 3D) and the reference-study → `style_bible.json` tool; Arabic episodes through Piper; forced alignment for word times.

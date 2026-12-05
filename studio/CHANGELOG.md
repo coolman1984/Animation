@@ -5,6 +5,22 @@ Operating rule: **a scope is not closed until this file, `../STATUS.md` and ever
 (`test/docs.test.mjs` enforces the checkable part). Evidence lives in each film's `LEDGER.md`; techniques in `TECHNIQUES.md`;
 lessons in `CRAFT.md`. Renders (`out/`, `takes/`) are never in git.
 
+## 2026-12-05 — THE FACTORY: one production line (owner: "one factory we agree on and keep improving" → "موافق")
+
+- **Agreed line:** `FACTORY.md` (six stages with gates), `FACTORY_LESSONS.md` (numbered lessons), `AGENTS.md` now sends every new film there;
+  Studio Engine, `story.mjs`, composer and Motion Canvas are frozen (kept runnable, not extended).
+- **Command:** `node studio.mjs factory check|voice|stills|draft|final|pack|all <episode>` → `lib/factory.mjs`: factory gates (shot kinds, words,
+  assets, credits, over-promise words), voice → frames plan (scenes 0.25 s before their first word, cuts and number landings 2 frames before their
+  word, sound cues 3 frames earlier), balanced captions (DP chunks, manual `caption` breaks, `sub` replaces the caption), 5-bus mix with music and
+  beds ducked under speech, stills sheet + flat-frame gate + black-floor warning, BT.709 encode, frozen-run gate, description + review request.
+- **Engine:** `engines/remotion/src/factory/` — one `Factory` composition (props `{ episode }`, length from `plan.json`), shot kinds still, plate,
+  number, sketch, title; overlays headline, tag, card, sub, note in fixed safe-zone slots (`safe.ts`).
+- **Episode contract:** `voice.lead`, `voice.gap`, scene `shots[]` and `caption`, top-level `factory` block (schema + `timeline()`); shots cut on a word
+  count as pattern interrupts in `retention()`.
+- **Voice:** `tools/kokoro_tts.py` also runs the small `kokoro-en-v0_19` model (its own speaker ids).
+- **Acceptance:** `episodes/sugar-heart/` rebuilt the V2 Short from data alone (scenes 0/112/274/416/620 of 766 frames vs 0/110/274/414/618 of 769 hand-timed).
+Evidence: `test/factory.test.mjs` (9 tests), stills sheet, draft and final renders (`takes/sugar-heart/factory/`, not in git).
+
 ## 2026-12-05 — Guide gaps: Kokoro voices, lip-sync, episode contract, 3D thumbnail
 
 Owner order: add what the Arabic guide has and the studio lacked (4K upscaling not now). Added:

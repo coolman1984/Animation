@@ -142,10 +142,12 @@ export function estimateDurations(ep) {
   return ep.scenes.map(s => +(tokenize(s.text).length / wps).toFixed(3));
 }
 // Scenes placed back to back on the voice: each scene's pauseBefore is silence before its first word.
+// voice.lead (s before the first word) and voice.gap (a breath between lines, e.g. 0.6 for a calm explainer) are optional, default 0.
 export function timeline(ep, durations = estimateDurations(ep)) {
   let t = 0;
+  const lead = +(ep.voice?.lead || 0), gap = +(ep.voice?.gap || 0);
   return ep.scenes.map((s, i) => {
-    const start = t, voiceStart = +(start + (s.pauseBefore || 0)).toFixed(3), end = +(voiceStart + durations[i]).toFixed(3);
+    const start = t, voiceStart = +(start + (i === 0 ? lead : gap) + (s.pauseBefore || 0)).toFixed(3), end = +(voiceStart + durations[i]).toFixed(3);
     t = end;
     return { id: s.id, beat: s.beat || null, start: +start.toFixed(3), voiceStart, end, duration: +(end - start).toFixed(3) };
   });
@@ -188,6 +190,8 @@ export function retention(ep, { durations } = {}) {
   const events = [0];
   ep.scenes.forEach((s, i) => {
     if (i && (changed(s, ep.scenes[i - 1]) || s.interrupt)) events.push(tl[i].start);
+    // factory shots (FACTORY.md): a later shot cut on a word is a visual interrupt too
+    (s.shots || []).slice(1).forEach(sh => events.push(sh.at !== undefined ? tl[i].voiceStart + sh.at : sh.on !== undefined ? tl[i].voiceStart + wordOffset(s.text, sh.on, tl[i].end - tl[i].voiceStart) : tl[i].start));
     for (const fx of s.effects || []) {
       const at = fx.at !== undefined ? tl[i].voiceStart + fx.at : fx.on !== undefined ? tl[i].voiceStart + wordOffset(s.text, fx.on, tl[i].end - tl[i].voiceStart) : tl[i].start;
       events.push(Math.min(tl[i].end, at));

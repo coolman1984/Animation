@@ -46,6 +46,7 @@ export const HELP = [
     ['moves search <words> [--library=motion-prompt|cinetic|shotcraft --pack= --category=]', 'find a named move (library/README.md)'],
     ['moves show|prompt|code <#id | technique-id>  ·  moves list  ·  moves draw --format=launch|feature|loop|sting|walkthrough|vertical [--energy=calm --seconds=30 --seed=]', 'read one move, list them, or draw a seeded technique plan'],
     ['cover <spec.json> [--out=studio/out/covers/name.png] [--renderer=satori|chromium]', 'title card or thumbnail (lib/covers.mjs)'],
+    ['factory check|voice|stills|draft|final|pack|all <episode> [--draft-voice]', 'THE production line (FACTORY.md): script.json → voice clock → plan → stills sheet + gates → 540×960 draft → final + gates → pack (lib/factory.mjs)'],
     ['episode check|build <name> [--voice --lipsync --thumbnail --final]', 'episode contract: script.json schema + retention rules, then voice → words.json → lipsync.json → thumbnail (EPISODES.md)'],
     ['thumbnail <episode | script.json | spec.json> [--out=studio/takes/…/thumbnail.png]', '1280×720 3D thumbnail scene: dramatic angle, high contrast, ≤ 3 elements, ≤ 3 words (lib/thumbnail.mjs)'],
   ]],
@@ -331,6 +332,25 @@ async function remotionCmd([comp = 'Proof', outFile], opt) {
   if (!/^[A-Za-z][\w-]*$/.test(comp)) throw usage('composition ids are letters, digits, - and _');
   const out = outFile || join('out', `${comp}.mp4`);
   await guardedRun(`remotion-${comp}`, process.execPath, ['render.mjs', comp, out], dir, `node render.mjs ${comp} ${out}`, { env: { ...process.env, STUDIO_GUARDED: '1' }, minHeadroomGB: 2 });
+}
+
+// THE production line (FACTORY.md): one stage per call, or `all` (check → voice → stills → draft; final and pack stay explicit).
+async function factoryCmd([stage, name], opt) {
+  const { STAGES, runStage } = await import('./lib/factory.mjs');
+  if (!name || !(STAGES.includes(stage) || stage === 'all')) throw usage(`node studio.mjs factory ${STAGES.join('|')}|all <episode>`);
+  const render = async (comp, out, env) => {
+    const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    try { await remotionCmd([comp, out]); } finally { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    if (process.exitCode) throw new Error(`render failed (see takes/remotion-${comp}/build-full.log)`);
+  };
+  const stages = stage === 'all' ? ['check', 'voice', 'stills', 'draft'] : [stage];
+  for (const st of stages) {
+    console.log(`\n== factory ${st} ${name}`);
+    const r = await runStage(st, name, { render, mode: opt['draft-voice'] ? 'draft' : 'final' });
+    console.log(JSON.stringify(r, null, 2));
+    if (!r.ok) { process.exitCode = 1; console.log(`gate failed at ${st}: fix it and run  node studio.mjs factory ${st} ${name}  again`); return; }
+  }
 }
 
 async function reviewCmd(target, opt) {
@@ -790,6 +810,7 @@ export const COMMANDS = {
   triage: (a) => triageCmd(pos(a), flags(a)),
   youtube: (a) => youtubeCmd(pos(a), flags(a)),
   remotion: (a) => remotionCmd(pos(a), flags(a)),
+  factory: (a) => factoryCmd(pos(a), flags(a)),
   fetch: async (a) => {
     const [url] = pos(a), opt = flags(a);
     if (!url) throw usage('node studio.mjs fetch <url> [--out=dir] [--max-seconds=300] [--height=720]');

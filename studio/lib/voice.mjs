@@ -27,7 +27,8 @@ export const loadVoices = () => JSON.parse(readFileSync(VOICES_FILE, 'utf8'));
 export const loadLexicon = () => JSON.parse(readFileSync(LEXICON_FILE, 'utf8'));
 
 // Kokoro model folders `setup kokoro` may write (full precision first). STUDIO_KOKORO_DIR points at any other copy.
-export const KOKORO_MODELS = ['kokoro-multi-lang-v1_0', 'kokoro-int8-multi-lang-v1_0'];
+// kokoro-en-v0_19 (English only, 11 speakers) is the small fallback; tools/kokoro_tts.py maps its own speaker ids.
+export const KOKORO_MODELS = ['kokoro-multi-lang-v1_0', 'kokoro-int8-multi-lang-v1_0', 'kokoro-en-v0_19'];
 export function kokoroDir() {
   const env = process.env.STUDIO_KOKORO_DIR;
   if (env && existsSync(join(env, 'voices.bin'))) return env;

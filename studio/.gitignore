@@ -29,3 +29,5 @@ vendor/
 studio-engine/films/baker/work/
 # Downloaded tools (node studio.mjs setup lipsync) stay local.
 bin/
+# Factory plans/assets copied for Remotion by `factory voice` (sources stay in episodes/ and their asset folders).
+engines/remotion/public/factory/
