@@ -6,6 +6,7 @@
 // facts = optional films/<film>/facts.json { claims: [{ id, text, source, sentence }], copy: [approved lines] } (QUALITY_PLAYBOOK §10).
 import { timeline } from './events.js';
 import { lint } from './gates.mjs';
+import { copyOf } from './copy.mjs';
 import { forFormat } from './spec.mjs';
 import { lintStoryboard, shotsFromSpec } from '../../lib/storyboard.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -38,21 +39,7 @@ const TEXT_TYPES = new Set(['words', 'stack', 'pill', 'slab', 'slice', 'wipes', 
 const HERO_TYPES = new Set(['shape', 'path', 'ribbon', 'extrude', 'lockup', 'mark', 'cursor', 'image', 'ring', 'icon']);
 const PAYOFF_TYPES = new Set(['pill', 'lockup', 'mark', 'extrude']);
 // every visible string of an element, with its size (px at a 1080 short side) and its window in beats
-// It reads specs that lint has NOT passed yet (director review, storyboard), so a malformed list or line is skipped, never a crash.
-export function copyOf(e) {
-  if (!e || typeof e !== 'object') return [];
-  const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
-  const at = e.at ?? 0, out = [];
-  if (e.type === 'words' && e.text) out.push({ text: e.text, size: e.size, at, end: e.out });
-  if (e.type === 'stack') for (const [i, l] of list(e.lines).entries()) out.push({ text: l.text, size: l.size || e.size || 120, at: l.at ?? at + i * 0.5, end: e.out, fact: l.fact });
-  if (e.type === 'pill') { const parts = (Array.isArray(e.parts) ? e.parts : [e.text]).filter((p) => typeof p === 'string' ? p : p && typeof p === 'object'); out.push({ text: parts.map((p) => (typeof p === 'string' ? p : p.text)).join(' '), size: Math.min(...parts.map((p) => (typeof p === 'object' && p.size) || e.size || 70)), at, end: e.out }); }
-  if (e.type === 'slab') for (const l of list(e.lines)) out.push({ text: l.text, size: l.size || 120, at: l.at ?? at, end: e.out, fact: l.fact });
-  if (['slice', 'extrude'].includes(e.type) && e.text) out.push({ text: e.text, size: e.size || 300, at, end: e.out });
-  if (e.type === 'wipes') for (const w of list(e.items)) out.push({ text: w.text, size: w.size || 250, at: w.at, end: w.at + 2, fact: w.fact });
-  if (e.type === 'cards') for (const [i, it] of (Array.isArray(e.items) ? e.items : []).entries()) for (const [k, size] of [['title', 76], ['titleAr', 48], ['old', 46], ['oldAr', 40], ['new', 46], ['newAr', 40]]) if (it?.[k]) out.push({ text: it[k], size, at: (e.start ?? 1) + i * (e.step ?? 5), end: (e.start ?? 1) + (i + 1) * (e.step ?? 5), fact: it.fact });
-  if (['lockup', 'mark'].includes(e.type)) out.push({ text: (Array.isArray(e.parts) ? e.parts : []).filter((p) => typeof p === 'string').join(' '), size: e.size || 300, at, end: e.out });
-  return out.filter((c) => typeof c.text === 'string' && c.text.trim());
-}
+export { copyOf };   // moved to copy.mjs: storyboard.mjs needs it, and importing the critic made a circle (audit T5)
 
 // pace of new compositions per mode (motion-director prompt 2026-10-17): the longest gap with nothing new entering or morphing
 export const PACE = { showreel: [1, 2.5], product: [1.4, 3.5] };
@@ -122,7 +109,7 @@ function scoreSpec(base, brand, { format, frames, facts } = {}) {
   const rules = [], add = (id, status, source, evidence, fix = '') => rules.push({ id, status, source, evidence, fix });
   const fmt = format || base.format || 'youtube', spec = forFormat(base, fmt), portrait = fmt === 'reel' || fmt === 'shorts';
   let tl; try { tl = timeline(spec); } catch (e) { return { score: 0, verdict: 'broken spec', rules: [{ id: 'spec', status: 'fail', source: 'catalog.json', evidence: e.message, fix: 'Fix the spec structure first (spec_check).' }] }; }
-  const L = lint(spec, brand), scenes = tl.scenes, n = scenes.length, dur = tl.duration;
+  const L = lint(spec, brand, { format: fmt }), scenes = tl.scenes, n = scenes.length, dur = tl.duration;
   const copy = scenes.flatMap((s) => (s.elements || []).flatMap((e) => copyOf(e).map((c) => ({ ...c, fact: c.fact ?? e.fact, scene: s.id, a: s.a + c.at * tl.B, b: c.end != null ? s.a + c.end * tl.B : s.b, y: e.y ?? 0.5, type: e.type }))));
 
   // 1. structure the owner asked for: hook → idea → payoff (QUALITY_PLAYBOOK §0 "Shape of every film")

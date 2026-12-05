@@ -14,6 +14,7 @@ import { isMain, slash, memoryBudget, plannedWorkers } from './platform.mjs';
 
 const STUDIO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** @param {string} cmd @param {string[]} args @param {{ input?: Buffer | string, quiet?: boolean, cwd?: string, env?: Record<string, string> }} [opts] @returns {Promise<{ out: string, err: string }>} */
 export function run(cmd, args, { input, quiet = true, cwd, env } = {}) {
   return new Promise((res, rej) => {
     const p = spawn(cmd, args, { stdio: [input ? 'pipe' : 'ignore', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}), ...(env ? { env: { ...process.env, ...env } } : {}) });
@@ -31,21 +32,35 @@ export function run(cmd, args, { input, quiet = true, cwd, env } = {}) {
 export const GPU_ARGS = process.env.STUDIO_GPU === 'hardware'
   ? ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', `--use-angle=${process.platform === 'win32' ? 'd3d11' : process.platform === 'darwin' ? 'metal' : 'default'}`]
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+// A film's start (module import, init, fonts, images, registered waits) may take this long before it is called stuck.
+const READY_TIMEOUT = Math.max(5000, +process.env.STUDIO_READY_TIMEOUT || 90000);
+/** @param {number} port @param {string} film @param {{ w: number, h: number, variant?: string, segments?: string, fadeOut?: number, scale?: number, gpu?: boolean }} o */
 export async function openFilm(port, film, { w, h, variant, segments, fadeOut, scale = 1, gpu = false }) {
   const client = await launch({ width: w, height: h, scale, extraArgs: gpu ? GPU_ARGS : [] });
   try {
     const query = new URLSearchParams({ film: '/' + slash(relative(STUDIO, film)), w: String(w), h: String(h), variant: variant || 'hero' });
     if (segments) query.set('segments', segments);
     if (fadeOut) query.set('fadeOut', String(fadeOut));
-    const errors = [];
+    const errors = [], missing = [];
     client.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text));
+    // Any file the page asked for and did not get (font, texture, JSON, module chunk) fails the render (audit R4): <img> alone was checked.
+    await client.send('Network.enable').catch(() => {});
+    client.on('Network.responseReceived', p => { if (p.response?.status >= 400 && !/favicon\.ico$|[?&]optional\b/.test(p.response.url)) missing.push(`${p.response.status} ${p.response.url.replace(/^https?:\/\/127\.0\.0\.1:\d+/, '')}`); });
+    client.on('Network.loadingFailed', p => { if (!p.canceled && p.type !== 'Ping') missing.push(`${p.errorText} (${p.type || 'request'})`); });
     await client.goto(`http://127.0.0.1:${port}/lib/composer.html?${query}`);
-    for (let i = 0; i < 100 && !(await client.eval('!!window.ready')); i++) {
+    // Wait as long as any browser call may take (a heavy init on a slow machine), and say which start phase never finished (audit R3).
+    const deadline = Date.now() + READY_TIMEOUT;
+    while (!(await client.eval('!!window.ready'))) {
       if (errors.length) throw new Error('composer error: ' + errors.join('\n'));
+      if (Date.now() > deadline) throw new Error(`composer did not become ready in ${Math.round(READY_TIMEOUT / 1000)} s; stuck at: ${await client.eval('window.__phase || "page load"').catch(() => '?')}`);
       await new Promise(r => setTimeout(r, 50));
     }
     const info = await client.eval('window.ready');
     if (!info || errors.length) throw new Error('composer failed to become ready: ' + errors.join('\n'));
+    if (missing.length) throw new Error(`the film asked for files that did not load:\n  ${[...new Set(missing)].slice(0, 8).join('\n  ')}`);
+    const generic = /^(serif|sans-serif|monospace|system-ui|cursive|fantasy|emoji|math|ui-[a-z-]+|-apple-system|inherit|initial)$/i;
+    const fallback = (info.usedFonts || []).filter((f) => f && !generic.test(f) && !info.fonts.includes(f));
+    if (fallback.length) console.warn(`warning: text asks for font(s) the composer never loaded, shown in a fallback face: ${fallback.join(', ')} (declare them in lib/composer.html)`);
     await settleCapture(client);
     return { client, info, errors };
   } catch (error) { await client.close(); throw error; }
@@ -77,7 +92,7 @@ export async function stills({ film, times, outDir, w = 1080, h = 1350, variant,
   const rows = Math.ceil(times.length / sheetCols);
   // An explicit list instead of `-pattern_type glob`, which Windows FFmpeg builds do not support.
   const list = join(outDir, 'sheet-list.txt');
-  writeFileSync(list, readdirSync(outDir).filter(f => /^t.*\.png$/.test(f)).sort().map(f => `file '${slash(join(outDir, f)).replaceAll("'", "'\\''")}'`).join('\n'));
+  writeFileSync(list, times.map(t => `t${t.toFixed(2).padStart(6, '0')}.png`).map(f => `file '${slash(join(outDir, f)).replaceAll("'", "'\\''")}'`).join('\n'));
   await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', `scale=${Math.round(w / 4)}:-1,tile=${sheetCols}x${rows}:padding=6:color=0x222222`, '-frames:v', '1', join(outDir, 'sheet.png')]);
   return { info, boxes };
 }
@@ -96,14 +111,17 @@ export async function textTimeline({ film, w = 1080, h = 1350, variant, segments
     for (let t = t0; t < end - 1e-9; t += step) {
       await client.eval(`window.renderAt(${t})`);
       const boxes = await client.eval('window.textBoxes()');
+      const seen = new Map();
       for (const b of boxes) {
-        const key = b.text;
+        // Two lines with the same words on screen at once are two spans, not one merged box (audit R13b).
+        const nth = seen.get(b.text) || 0; seen.set(b.text, nth + 1);
+        const key = nth ? `${b.text}\u0000${nth}` : b.text;
         const s = spans.get(key) || []; const last = s[s.length - 1];
         const box = [b.x0, b.y0, b.x1, b.y1].map(Math.round);
         if (last && Math.abs(last.end - (t - step)) < step / 2) { last.end = t; last.box = [Math.min(last.box[0], box[0]), Math.min(last.box[1], box[1]), Math.max(last.box[2], box[2]), Math.max(last.box[3], box[3])]; }
         else s.push({ start: t, end: t, box });
         spans.set(key, s);
-        if (b.x0 < sx0 || b.x1 > sx1 || b.y0 < sy0 || b.y1 > sy1) issues.push({ t: +t.toFixed(2), kind: 'outside-safe', text: key, box: [b.x0, b.y0, b.x1, b.y1].map(Math.round) });
+        if (b.x0 < sx0 || b.x1 > sx1 || b.y0 < sy0 || b.y1 > sy1) issues.push({ t: +t.toFixed(2), kind: 'outside-safe', text: b.text, box: [b.x0, b.y0, b.x1, b.y1].map(Math.round) });
       }
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i], b = boxes[j];
@@ -117,7 +135,7 @@ export async function textTimeline({ film, w = 1080, h = 1350, variant, segments
       camera = await client.eval(`(() => { const out = []; for (let t = ${t0}; t < ${end} - 1e-9; t += ${dt}) { const c = window.cameraAt(t) || {}; out.push([+t.toFixed(5), c.x ?? 0, c.y ?? 0, c.zoom ?? 1, c.focus ?? 1, c.aperture ?? 0]); } return out; })()`);
     }
   } finally { await client?.close(); srv.close(); }
-  const lines = [...spans.entries()].flatMap(([text, ss]) => ss.map((s) => ({ text, start: +s.start.toFixed(2), end: +Math.min(end, s.end + step).toFixed(2), box: s.box }))).sort((a, b) => a.start - b.start);
+  const lines = [...spans.entries()].flatMap(([key, ss]) => ss.map((s) => ({ text: key.split('\u0000')[0], start: +s.start.toFixed(2), end: +Math.min(end, s.end + step).toFixed(2), box: s.box }))).sort((a, b) => a.start - b.start);
   return { lines, issues, ...(camera ? { camera: { fields: ['t', 'x', 'y', 'zoom', 'focus', 'aperture'], samples: camera } } : {}) };
 }
 
@@ -126,6 +144,7 @@ export async function textTimeline({ film, w = 1080, h = 1350, variant, segments
 // Optional creative grade (config.lut: a .cube, e.g. from tools/ocio_bake.py) runs in RGB before the YUV conversion.
 // Windows: forward slashes, escaped drive colon, quoted for spaces.
 export const lutFilter = (file) => `lut3d=file='${slash(resolve(file)).replace(/:/g, '\\:')}':interp=tetrahedral`;
+/** @param {{ dither?: boolean, lut?: string }} [opts] */
 export function encodeFilter({ dither = false, lut } = {}) {
   const pad = (lut ? lutFilter(lut) + ',' : '') + 'pad=ceil(iw/2)*2:ceil(ih/2)*2';
   return dither
@@ -139,6 +158,23 @@ export const shutterFilter = (S, fps) => {
   return `format=gbrp16le,${lin('pow(val/65535,2.2)*65535')},tmix=frames=${S},${lin('pow(val/65535,1/2.2)*65535')},select='not(mod(n+1\\,${S}))',setpts=N/${fps}/TB,format=rgb48le`;
 };
 
+// The frame number a film sees for time t is always its OWN fps grid, whatever the build fps (drafts render at 15).
+export const captureFrameNumber = (t, filmFps) => Math.round(t * filmFps);
+// Capture times for one output frame: just t, or S sub-frames over half a frame centred on t, clamped inside the film.
+export function subframeTimes(t, S, fps, duration) {
+  if (S <= 1) return [t];
+  return Array.from({ length: S }, (_, i) => Math.min(Math.max(t + (i / (S - 1) - 0.5) * 0.5 / fps, 0), duration - 1e-4));
+}
+
+// Fixed-length time slices (about 4 s of output frames): the resume unit. Pure, so it is tested without a browser.
+export function planSlices(first, last, fps, seconds = 4) {
+  const len = Math.max(1, Math.round(seconds * fps)), out = [];
+  for (let a = first; a < last; a += len) out.push({ a, b: Math.min(last, a + len) });
+  return out;
+}
+// A crashed render resumes only when it was the same render: same content key, frames, fps and slice length (never the worker count).
+export const canResume = (previous, stamp) => !!stamp.key && !!previous && ['key', 'fps', 'first', 'last', 'slice'].every((k) => previous[k] === stamp[k]);
+
 // Frames actually stored in a slice file (ffprobe packet count): a crashed run leaves complete and partial slices behind.
 async function frameCount(file) {
   try { const { out } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file]); return +out.trim() || 0; }
@@ -151,42 +187,42 @@ async function frameCount(file) {
 // slices are reused and only the missing ones are rendered. Slices are deleted only after a successful join.
 export async function video({ film, out, w = 1080, h = 1350, variant, segments, fadeOut,
   workers = Math.min(4, cpus().length), crf = 14, preset = 'slow', t0 = 0, t1,
-  fps: fpsOverride, scale = 1, format = 'png', quality = 95, gpu = false, dither = false, lut, subframes = 1, resumeKey = null, log = (m) => console.log(m) }) {
+  fps: fpsOverride, scale = 1, format = 'png', quality = 95, gpu = false, dither = false, lut, subframes = 1, resumeKey = null, log = (m) => console.log(m), expect = null }) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 16 || !Number.isFinite(scale) || scale <= 0 || scale > 2)
     throw new Error('invalid workers or capture scale');
   if (!['png', 'jpeg'].includes(format)) throw new Error('invalid capture format');
   const srv = await serve(STUDIO);
   const tmp = out + '.slices', keyFile = join(tmp, 'key.json');
+  let probe;
   try {
-    const probe = await openFilm(srv.port, film, { w, h, variant, segments, fadeOut, scale, gpu });
+    probe = await openFilm(srv.port, film, { w, h, variant, segments, fadeOut, scale, gpu });
     const info = probe.info;
-    await probe.client.close();
+    // film.js against config.mjs (audit R6): another fps shifts every frame number; a longer film is silently cut to the delivery.
+    if (expect?.fps && info.fps !== expect.fps) throw new Error(`film.js says ${info.fps} fps but config.mjs says ${expect.fps} fps: make them the same`);
+    if (expect?.duration && info.duration - expect.duration > 1 / info.fps) log(`  note: film.js runs ${info.duration} s; this delivery keeps the first ${expect.duration} s`);
     const fps = fpsOverride ?? info.fps, end = t1 ?? info.duration;
     const { first, last, frames: total } = frameRange(t0, end, info.duration, fps);
     const plan = plannedWorkers({ requested: workers, w, h, scale, gpu }), budget = memoryBudget();
     if (plan.workers !== workers || plan.low) log(`  workers ${workers} → ${plan.workers}: memory headroom ${budget.headroomGB} GB (RAM free ${budget.freeGB}${budget.commitFreeGB !== null ? `, commit free ${budget.commitFreeGB}` : ''} GB), ~${plan.perWorkerGB} GB per worker${plan.low ? '  LOW: close other apps or enlarge the Windows page file' : ''}${plan.forced ? ' (bounded STUDIO_WORKERS request)' : ''}`);
-    const count = Math.min(plan.workers, total), per = Math.ceil(total / count);
-    // Resume only when the previous attempt was the same render (same content key, slice layout and fps).
-    const stamp = { key: resumeKey, count, fps, first, last };
+    // Slices are cut by TIME, not by worker count (audit L2): with one worker the film used to be one slice, so a crash at 95 %
+    // lost everything, and a different worker count on the next run cancelled the resume. Workers pull slices from a queue.
+    const slices = planSlices(first, last, fps);
+    const count = Math.min(plan.workers, slices.length);
+    // Resume only when the previous attempt was the same render (same content key, frames, fps and slice length).
+    const stamp = { key: resumeKey, fps, first, last, slice: slices[0].b - slices[0].a };
     let previous = null; try { previous = JSON.parse(readFileSync(keyFile, 'utf8')); } catch {}
-    const resume = !!resumeKey && !!previous && JSON.stringify(previous) === JSON.stringify(stamp);
+    const resume = canResume(previous, stamp);
     if (!resume) rmSync(tmp, { recursive: true, force: true });
     mkdirSync(tmp, { recursive: true }); writeFileSync(keyFile, JSON.stringify(stamp));
     const SUB = Math.max(1, Math.round(subframes));
     const captureWidth = Math.round(w * scale), captureHeight = Math.round(h * scale);
     const outputWidth = Math.ceil(captureWidth / 2) * 2, outputHeight = Math.ceil(captureHeight / 2) * 2;
     const started = Date.now(); let done = 0, reused = 0;
-    const jobs = Array.from({ length: count }, async (_, k) => {
-      const a = first + k * per, b = Math.min(last, a + per);
-      if (a >= b) return null;
-      const file = join(tmp, `s${String(k).padStart(2, '0')}.mp4`);
-      if (resume && existsSync(file)) {
-        const n = await frameCount(file);
-        if (n === b - a) { done += n; reused += n; log(`  slice ${k}: ${n} frames reused from the crashed run`); return file; }
-        rmSync(file, { force: true });
-      }
-      const open = () => openFilm(srv.port, film, { w, h, variant, segments, fadeOut, scale, gpu });
-      let { client } = await open(), reopened = 0;
+    const open = () => openFilm(srv.port, film, { w, h, variant, segments, fadeOut, scale, gpu });
+    const queue = slices.map((sl, k) => ({ ...sl, k, file: join(tmp, `s${String(k).padStart(3, '0')}.mp4`) }));
+    // One slice = one encoder fed by this worker's page. `page` is the worker's state, so a reopened page stays with the worker.
+    const encodeSlice = async (page, { a, b, k, file }) => {
+      let reopened = 0;
       const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', format === 'png' ? 'png' : 'mjpeg', '-framerate', String(fps * SUB), '-i', '-',
         '-c:v', 'libx264', '-threads', '1', '-preset', preset, '-crf', String(crf), '-pix_fmt', 'yuv420p',
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
@@ -202,32 +238,31 @@ export async function video({ film, out, w = 1080, h = 1350, variant, segments, 
         ff.on('close', c => c === 0 ? res() : rej(new Error('ffmpeg: ' + ferr)));
       });
       closed.catch(() => {}); // Capture failures still await/reap the encoder below.
+      // One capture path for every frame and sub-frame (audit B6): the film's own frame number, stall recovery, width gate.
+      // Sub-frames of one output frame share its frame number, so per-frame grain does not smear into the average.
+      const capture = async (ts, frameNo) => {
+        try { return await frameAt(page.client, ts, frameNo, { format, quality }); }
+        catch (error) {
+          // A page that has rendered hundreds of heavy 3D frames can stop answering captures (film 11, headless software mode);
+          // frames are pure functions of t, so a fresh page continues the slice with identical pixels.
+          if (!/did not answer/.test(error.message) || reopened >= 3) throw error;
+          reopened++; log(`\n  slice ${k}: capture stalled at ${ts.toFixed(3)} s; reopening the page (${reopened}/3)`);
+          await page.client.close().catch(() => {}); ({ client: page.client } = await open());
+          return frameAt(page.client, ts, frameNo, { format, quality });
+        }
+      };
       try {
         for (let f = a; f < b; f++) {
           const t = f / fps;
           // A lower preview fps must keep the film's authored frame-dependent motion.
-          let image;
-          if (SUB > 1) { // 180° shutter: SUB captures spread over half a frame centred on t; ffmpeg averages them in (approximate) linear light
-            for (let i = 0; i < SUB; i++) {
-              const ts = Math.min(Math.max(t + (i / (SUB - 1) - 0.5) * 0.5 / fps, 0), info.duration - 1e-4);
-              const img = await frameAt(client, ts, f, { format, quality });
-              if (ff.stdin.destroyed) throw new Error('encoder stopped: ' + ferr);
-              if (!ff.stdin.write(img)) await once(ff.stdin, 'drain');
-            }
-            done++; continue;
+          // 180° shutter: SUB captures spread over half a frame centred on t; ffmpeg averages them in (approximate) linear light.
+          const frameNo = captureFrameNumber(t, info.fps);
+          for (const ts of subframeTimes(t, SUB, fps, info.duration)) {
+            const image = await capture(ts, frameNo);
+            if (!page.checked) { if (imageWidth(image) !== captureWidth) throw new Error(`frame width ${imageWidth(image)} != ${captureWidth}`); page.checked = true; }
+            if (ff.stdin.destroyed) throw new Error('encoder stopped: ' + ferr);
+            if (!ff.stdin.write(image)) await once(ff.stdin, 'drain');
           }
-          try { image = await frameAt(client, t, Math.round(t * info.fps), { format, quality }); }
-          catch (error) {
-            // A page that has rendered hundreds of heavy 3D frames can stop answering captures (film 11, headless software mode);
-            // frames are pure functions of t, so a fresh page continues the slice with identical pixels.
-            if (!/did not answer/.test(error.message) || reopened >= 3) throw error;
-            reopened++; log(`\n  slice ${k}: capture stalled at frame ${f}; reopening the page (${reopened}/3)`);
-            await client.close().catch(() => {}); ({ client } = await open());
-            image = await frameAt(client, t, Math.round(t * info.fps), { format, quality });
-          }
-          if (f === a && imageWidth(image) !== captureWidth) throw new Error(`frame width ${imageWidth(image)} != ${captureWidth}`);
-          if (ff.stdin.destroyed) throw new Error('encoder stopped: ' + ferr);
-          if (!ff.stdin.write(image)) await once(ff.stdin, 'drain');
           done++;
           if (done % 60 === 0) {
             const el = (Date.now() - started) / 1000;
@@ -235,21 +270,39 @@ export async function video({ film, out, w = 1080, h = 1350, variant, segments, 
           }
         }
         ff.stdin.end(); await closed;
-        return file;
-      } catch (error) { ff.kill('SIGKILL'); await closed.catch(() => {}); throw error; }
-      finally { await client.close(); }
-    });
+      } catch (error) { ff.kill('SIGKILL'); await closed.catch(() => {}); rmSync(file, { force: true }); throw error; }
+    };
+    let probeClient = probe.client, failed = null;
+    const worker = async () => {
+      // The probe's page is reused by the first worker (one browser start fewer); later workers open their own.
+      const page = { client: null, checked: false };
+      try {
+        while (!failed && queue.length) {
+          const sl = queue.shift();
+          if (resume && existsSync(sl.file)) {
+            const n = await frameCount(sl.file);
+            if (n === sl.b - sl.a) { done += n; reused += n; continue; }
+            rmSync(sl.file, { force: true });
+          }
+          if (!page.client) { if (probeClient) { page.client = probeClient; probeClient = null; } else ({ client: page.client } = await open()); }
+          await encodeSlice(page, sl);
+        }
+      } catch (error) { failed ||= error; throw error; }
+      finally { await page.client?.close(); }
+    };
     // Reap all workers before closing the server or deleting their slices.
-    const results = await Promise.allSettled(jobs);
-    const failed = results.find(r => r.status === 'rejected');
-    if (failed) throw failed.reason;
-    const files = results.map(r => r.value).filter(Boolean);
+    const results = await Promise.allSettled(Array.from({ length: count }, worker));
+    await probeClient?.close();
+    const rejected = results.find(r => r.status === 'rejected');
+    if (rejected) throw rejected.reason;
+    if (reused) log(`  ${reused} frames reused from a crashed run`);
+    const files = slices.map((_, k) => join(tmp, `s${String(k).padStart(3, '0')}.mp4`));
     process.stdout.write('\n');
     writeFileSync(join(tmp, 'list.txt'), files.map(f => `file '${slash(f).replaceAll("'", "'\\''")}'`).join('\n'));
     await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(tmp, 'list.txt'), '-c', 'copy', '-movflags', '+faststart', out]);
     rmSync(tmp, { recursive: true, force: true }); // only after a successful join: a failed run keeps its slices for resume
     return { frames: total, fps, width: outputWidth, height: outputHeight, range: [first / fps, last / fps], seconds: (Date.now() - started) / 1000, workers: count, workersRequested: workers, reusedFrames: reused, headroomGB: budget.headroomGB };
-  } finally { srv.close(); }
+  } finally { await probe?.client.close().catch(() => {}); srv.close(); }
 }
 
 if (isMain(import.meta.url)) {

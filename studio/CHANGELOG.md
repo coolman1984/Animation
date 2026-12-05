@@ -125,6 +125,18 @@ Owner: "faster, bigger arrows, all English, professional design, colours and fon
 
 From two owner references (a recording of a site built live by a swarm of cursors, and a coach-template screenshot): reusable `web/motion/build-swarm.js` (agents, live W × H selection, guides, word/number/photo reveal, control bar, instant finish off-screen, reduced-motion still page) and an original fictional Arabic coach site `web/gallery/specimens/masar-coach.html` with 11 CC0 photos. `web audit`: no red lights at 390 / 820 / 1440 and reduced motion. Published as a private artifact. Not verified: real phones, the owner's verdict.
 
+## 2026-11-10 — Owner answers on the audit
+
+Reel safe box unified on the published Meta band in `studio-engine/brand/brand.json` (same as `studio.mjs new`); `films/demo` text moved inside. Loudness range became a note (`lib/measure.mjs`). The root screen recording left git. New dev-only `npm run typecheck` (`studio/tsconfig.json`, TypeScript 5.9.3, pinned in `package.json` and `package-lock.json`) with JSDoc fixes in 10 modules; CI runs it.
+
+## 2026-11-09 — Engine audit fixes
+
+Fixed the confirmed bugs and broken links from `docs/studio/ENGINE_AUDIT_2026-11-09.md` in six commits: lock for one browser job at a time (`lib/procs.mjs`), time-sliced renders that resume with any worker count (`lib/render.mjs`), one duration for engine films, data-driven final extras and one finishing checklist in `make.mjs`, a spec vocabulary (`studio-engine/lib/vocab.js`), brand and config validation, `audio.sounds` with licences, safer Openverse downloads, sites and review approvals. Proved: quick suite, end-to-end build test, a refused second build, a resumed render. Unverified: Windows, a full engine final with narration. The report's status table lists what stays open.
+
+## 2026-11-09 — Engine audit report
+
+Added `docs/studio/ENGINE_AUDIT_2026-11-09.md`: a code review of the front door, build, render, Studio Engine, web builder and MCP server, with file and line for each finding, the fix and the test. Proved by running: truncated help, `review`/`taste` opening the source folder, extras tied to the `hero60` name; by calculation: engine films at BPM 110 fail the frame-range check. No code changed. Unverified: every finding marked READ, and the modules the report lists as not reviewed.
+
 ## 2026-11-07 — Remove the Arabic sales page
 
 Deleted the root draft page (`index.html`, `.nojekyll`, `series5/`) and `.github/workflows/pages.yml`, which published only that page. Removed the handbook row that pointed at it.

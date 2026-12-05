@@ -1,12 +1,13 @@
 // Finishing: audio master (limiter → loudnorm → limiter, measured), mux, 2-pass share copy,
 // captions (SRT + VTT) from the read-back text timeline, thumbnails, animated preview.
-import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { run } from './render.mjs';
 import { loudness, probe } from './measure.mjs';
 import { devNull } from './platform.mjs';
 
 // Cut at exact picture times. 20ms edge fades suppress clicks; these are NOT overlap crossfades.
 // True crossfades would shorten the output unless handles were added to each picture edit.
+/** @param {string} src @param {string} out @param {{ segments?: string, fadeOut?: number }} [opts] */
 export async function assembleAudio(src, out, { segments, fadeOut = 0 } = {}) {
   const info = await probe(src);
   if (!info.acodec || !Number.isFinite(info.duration)) throw new Error('source has no usable audio');
@@ -66,6 +67,7 @@ export async function mux(video, audio, out) {
   return out;
 }
 
+/** @param {string} master @param {string} out @param {{ targetMB?: number, duration?: number, audioKbps?: number }} [opts] */
 export async function shareCopy(master, out, { targetMB = 27, duration, audioKbps = 160 } = {}) {
   // targetMB is MiB (2^20 bytes), matching probe().sizeMB. Refuse budgets that cannot hold audio + a usable picture (audit B12).
   if (!(Number.isFinite(duration) && duration > 0) || !(Number.isFinite(targetMB) && targetMB > 0)) throw new Error(`shareCopy needs a positive duration and size (got ${duration} s, ${targetMB} MiB)`);
@@ -73,17 +75,25 @@ export async function shareCopy(master, out, { targetMB = 27, duration, audioKbp
   const v = Math.floor(totalKbps - audioKbps);
   if (v < 300) throw new Error(`share budget ${targetMB} MiB for ${duration.toFixed(1)} s leaves ${v} kb/s of video (minimum 300); raise shareMB`);
   const log = out + '.2pass';
-  const common = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', `${v}k`, '-maxrate', `${Math.round(v * 1.6)}k`, '-bufsize', `${v * 2}k`, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-passlogfile', log];
-  await run('ffmpeg', ['-v', 'error', '-y', '-i', master, ...common, '-pass', '1', '-an', '-f', 'mp4', devNull]);
-  await run('ffmpeg', ['-v', 'error', '-y', '-i', master, ...common, '-pass', '2', '-c:a', 'aac', '-b:a', `${audioKbps}k`, '-movflags', '+faststart', out]);
-  for (const ext of ['-0.log', '-0.log.mbtree']) rmSync(log + ext, { force: true });
-  return { videoKbps: v };
+  // Two-pass rate control can land a little over budget on short, busy films: one retry at a lower rate instead of failing the
+  // whole build at its last gate (audit R12).
+  let rate = v;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const common = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', `${rate}k`, '-maxrate', `${Math.round(rate * 1.6)}k`, '-bufsize', `${rate * 2}k`, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-passlogfile', log];
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', master, ...common, '-pass', '1', '-an', '-f', 'mp4', devNull]);
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', master, ...common, '-pass', '2', '-c:a', 'aac', '-b:a', `${audioKbps}k`, '-movflags', '+faststart', out]);
+    for (const ext of ['-0.log', '-0.log.mbtree']) rmSync(log + ext, { force: true });
+    const sizeMB = statSync(out).size / 2 ** 20;
+    if (sizeMB <= targetMB || attempt) return { videoKbps: rate, retried: attempt > 0 };
+    rate = Math.max(300, Math.floor(rate * 0.9 * targetMB / sizeMB));
+  }
 }
 
 const ts = (t, sep) => {
   const ms = Math.round(t * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, r = ms % 1000;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(r).padStart(3, '0')}`;
 };
+/** @param {{ text: string, start: number, end: number }[]} lines @param {string} base @param {{ translate?: Record<string, string> }} [opts] */
 export function captions(lines, base, { translate } = {}) {
   const cues = lines.map((l) => ({ ...l, text: translate ? (translate[l.text] ?? l.text) : l.text }));
   const srt = cues.map((c, i) => `${i + 1}\n${ts(c.start, ',')} --> ${ts(c.end, ',')}\n${c.text}\n`).join('\n');
@@ -102,3 +112,20 @@ export async function webpPreview(video, out, { width = 540, fps = 15 } = {}) {
   await run('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', `fps=${fps},scale=${width}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-loop', '0', '-quality', '70', '-an', out]);
   return out;
 }
+
+// What a final delivery gets besides the master (audit B2): these were tied to the delivery NAMES 'hero60' and 'bumper6', so only
+// film2 ever had captions, thumbnails, a poster, a contact sheet or a music-only file. Now: the first delivery of a final build gets
+// captions, the sheet and music-only by default; any delivery can switch each one with `extras: { captions, sheet, musicOnly, preview }`.
+export function deliveryExtras(cfg, d, { profile, first }) {
+  if (profile !== 'final') return { captions: false, sheet: false, musicOnly: false, thumbs: [], poster: null, preview: false, shareMB: undefined };
+  const x = d.extras || {}, own = Number.isFinite(d.poster);
+  return {
+    shareMB: d.shareMB ?? (d.name === 'hero60' ? cfg.shareMB : undefined),   // legacy: hero60 took the film-wide shareMB
+    captions: x.captions ?? first, sheet: x.sheet ?? first, musicOnly: x.musicOnly ?? first,
+    thumbs: first && Array.isArray(cfg.thumbs) ? cfg.thumbs.filter(Number.isFinite) : [],
+    poster: own ? d.poster : first && Number.isFinite(cfg.poster) ? cfg.poster : null, posterName: own ? `poster-${d.name}.jpg` : 'poster.jpg',
+    preview: x.preview ?? d.name === 'bumper6',
+  };
+}
+// Caption files take the language of the text they carry; a translation is written only when a translation map exists.
+export const captionLanguage = (lines) => (lines.some((l) => /[؀-ۿ]/.test(l.text)) ? 'ar' : 'en');

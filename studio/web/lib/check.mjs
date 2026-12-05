@@ -116,7 +116,7 @@ export function compareAudits(before, after) {
 
 export async function checkSite({ dir, outDir, page = 'index.html', focus = null }) {
   mkdirSync(outDir, { recursive: true });
-  const srv = await serve(dir), url = `http://127.0.0.1:${srv.port}/${page}`, errors = [];
+  const srv = await serve(dir), url = `http://127.0.0.1:${srv.port}/${page}`, errors = [], missing = new Set();
   let client;
   const viewports = [];
   try {
@@ -124,6 +124,10 @@ export async function checkSite({ dir, outDir, page = 'index.html', focus = null
     client.on('Runtime.exceptionThrown', (p) => errors.push(p.exceptionDetails?.exception?.description?.split('\n')[0] || p.exceptionDetails?.text));
     client.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push(p.args?.map((a) => a.value ?? a.description).join(' ')); });
     await client.send('Runtime.enable');
+    // a font, stylesheet or script that did not load (audit W3): script errors and broken <img> were the only signals
+    await client.send('Network.enable').catch(() => {});
+    client.on('Network.responseReceived', (p) => { if (p.response?.status >= 400 && !/favicon\.ico$/.test(p.response.url)) missing.add(`${p.response.status} ${p.response.url.replace(/^https?:\/\/127\.0\.0\.1:\d+\//, '')}`); });
+    client.on('Network.loadingFailed', (p) => { if (!p.canceled) missing.add(`${p.errorText} (${p.type || 'request'})`); });
     for (const vp of VIEWPORTS) {
       const m = await visit(client, url, vp);
       const shots = [];
