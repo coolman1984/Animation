@@ -192,7 +192,7 @@ could not be opened from this cloud session (DNS blocked), so their rows rest on
 | Rhubarb Lip Sync 1.14.0 | Mouth cues (Preston Blair A–H + X) from audio; PocketSphinx for English, phonetic recognizer for any language; MIT with BSD/MIT/Boost deps; output belongs to the user | ADOPTED (EXPERIMENTAL): `setup lipsync`, `lipsync`, `voice script --lipsync`, `lib/mouth.js` | github.com/DanielSWolf/rhubarb-lip-sync (LICENSE.md read 2026-12-05) |
 | Qwen3-TTS, Chatterbox, NVIDIA Magpie, Orpheus 3B | Commercially usable per the guide; voice cloning, Arabic (Chatterbox, Magpie), emotion tags | WATCH: heavier (PyTorch/GPU). Add an adapter only after a listening comparison on Egyptian Arabic; Orpheus inherits Llama 3.2 terms | owner's guide §3 |
 | XTTS-v2, F5-TTS, VibeVoice, Fish Audio S2 Pro | Non-commercial / research licences | NEVER for monetised work | owner's guide §3 |
-| Real-ESRGAN 4K upscale | 1080p → 4K on the GPU | DEFERRED by the owner (2026-12-05) | owner's guide §6 |
+| Real-ESRGAN 4K upscale of finished videos | 1080p render → 4K on the GPU | DEFERRED for video by the owner (2026-12-05); stills already have `lib/upscale.mjs` (see below) | owner's guide §6 |
 
 ## SageCut (levantolabs) — 2026-10-27
 | Technology | What was learned | Decision | Source |

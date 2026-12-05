@@ -95,4 +95,4 @@ uses the system tar or Python's tarfile when bzip2 is missing; `.zip` uses Windo
 | three.js | MIT | yes | `setup gpu` (already in the studio) |
 | Lalezar, Archivo fonts | OFL | yes | already in `assets/fonts` |
 Not added: Qwen3-TTS, Chatterbox, Magpie, Orpheus (heavier GPU stacks; add after a listening test), XTTS-v2, F5-TTS, VibeVoice, Fish Audio S2 Pro
-(non-commercial, never). Real-ESRGAN 4K upscaling is deferred by owner decision.
+(non-commercial, never). Real-ESRGAN 4K upscaling of finished videos is deferred by owner decision (stills: `lib/upscale.mjs`).
