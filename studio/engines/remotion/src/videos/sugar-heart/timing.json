@@ -1,21 +1,21 @@
 {
  "fps": 30,
- "total": 900,
+ "total": 832,
  "scenes": [
   0,
-  102,
-  247,
-  414,
-  588,
-  727
+  156,
+  312,
+  422,
+  596,
+  715
  ],
  "lineEnds": [
-  100,
-  245,
-  412,
-  586,
-  725,
-  807
+  154,
+  310,
+  420,
+  594,
+  713,
+  792
  ],
  "beats": [
   0.12,
@@ -23,73 +23,70 @@
   1.938,
   2.847,
   3.756,
-  4.661,
-  5.553,
-  6.434,
-  7.303,
-  8.162,
-  9.011,
-  9.849,
-  10.679,
-  11.498,
-  12.309,
-  13.111,
-  13.905,
-  14.691,
-  15.468,
-  16.238,
-  17.001,
-  17.756,
-  18.505,
-  19.246,
-  19.981,
-  20.918,
-  21.856,
-  22.793,
-  23.731,
-  24.668,
-  25.606,
-  26.543,
-  27.481,
-  28.418,
-  29.356
+  4.665,
+  5.575,
+  6.478,
+  7.368,
+  8.246,
+  9.111,
+  9.965,
+  10.808,
+  11.64,
+  12.462,
+  13.273,
+  14.075,
+  14.868,
+  15.652,
+  16.427,
+  17.194,
+  17.953,
+  18.704,
+  19.447,
+  20.183,
+  21.12,
+  22.058,
+  22.995,
+  23.933,
+  24.87,
+  25.808,
+  26.745
  ],
  "lines": [
   {
    "line": 0,
-   "text": "Your heart beats about a hundred thousand times a day.",
+   "text": "High blood sugar can quietly damage the blood vessels your heart depends on.",
    "start": 0.35,
-   "end": 3.325
+   "end": 5.131
   },
   {
    "line": 1,
-   "text": "But when your blood sugar stays high, every beat pushes something like sandpaper.",
-   "start": 3.645,
-   "end": 8.172
+   "text": "Over time, it harms the vessel walls, and fatty plaque can build up and narrow them.",
+   "start": 5.451,
+   "end": 10.344
   },
   {
    "line": 2,
-   "text": "Over the years, it damages your blood vessels, and the nerves that keep your heart in rhythm.",
-   "start": 8.492,
-   "end": 13.72
+   "text": "It can also damage the nerves that help control your heart.",
+   "start": 10.664,
+   "end": 13.984
   },
   {
    "line": 3,
    "text": "That's why people with diabetes are twice as likely to have heart disease or a stroke.",
-   "start": 14.04,
-   "end": 19.545
+   "start": 14.304,
+   "end": 19.809
   },
   {
    "line": 4,
-   "text": "The good news? Keeping your sugar in range protects every single beat.",
-   "start": 19.865,
-   "end": 24.176
+   "text": "Managing your blood sugar can help lower that risk over time.",
+   "start": 20.129,
+   "end": 23.765
   },
   {
    "line": 5,
-   "text": "Check your number. Your heart is counting.",
-   "start": 24.496,
-   "end": 26.908
+   "text": "Check your number. Talk to your doctor.",
+   "start": 24.085,
+   "end": 26.407
   }
  ]
 }

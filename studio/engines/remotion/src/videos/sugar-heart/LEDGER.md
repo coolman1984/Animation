@@ -33,3 +33,19 @@ Two still rounds (8 + 7 frames): first round the heart and vessel overfilled the
 ## Final QA (2026-12-05)
 Real photos checked in stills (frames 20, 45, 640, 700): sugar opener readable under the caption; three cards cover-cropped with a slow push.
 Full-resolution render, bt709 re-encode, YouTube pack `--fix` (−14 LUFS). Delivered `studio/out/sugar-heart/sugar-heart.youtube/sugar-heart-youtube.mp4` (render 143 s at full size; pack: every check PASS after `--fix`, −13.9 LUFS / −2.4 dBTP).
+
+## V2 — after Grok's review and the owner's "graphics are very weak, direction is weak" (2026-12-05)
+Grok's review (7/10 visually; "don't publish as is"): the sandpaper image implied sugar scratches the wall; the heart link came late; the
+ending promised too much ("protects every single beat") and showed the artery instantly normal; end card ran ~3 s alone.
+Changes:
+- Script rewritten (`voice/script.txt`; v1 kept as `script-v1.txt`): opens on the heart ("…the blood vessels your heart depends on"),
+  "over time … plaque can build up and narrow them", nerves, "twice as likely" (people with diabetes vs without, CDC link in the description),
+  "Managing your blood sugar can help lower that risk over time", "Check your number. Talk to your doctor." Film = voice + 1.3 s (832 frames).
+- Picture: the owner's reference (billy's AI key art) as a 2.6 s hook, then a real anatomical heart rendered in Blender 4.5 Cycles from
+  BodyParts3D meshes (CC BY-SA 2.1 JP: heart wall, aorta + arch branches, vena cava, coronaries; AO-driven fat in the grooves, AgX Punchy);
+  billy's artery cutaway, then our cutaway where plaque grows and red cells slow ("Over the years · illustration"); gold nerve threads that
+  dim while the ECG skips; ×2 over billy's blood flow, blurred; real Pexels footage (plate, movement) with "Daily habits" labels; the meter photo
+  with "Check your number. / Talk to your doctor." Hard cuts, no white flashes; no sugar particles anywhere inside the body.
+- Sound: scrape removed (it sold the wrong mechanism); water under scenes 1–2; heartbeat and monitor as before.
+- Blender: `blender/heart_lib.py` + `blender/shots.py` (bpy 4.5 wheel in a Python 3.11 venv; EEVEE needs a GPU/EGL here, so Cycles CPU
+  16 spp + OIDN at 540×960 ≈ 7 s/frame on 4 cores; only the frames the edit uses are rendered: A 75–155, B 85–155, C 0–109).

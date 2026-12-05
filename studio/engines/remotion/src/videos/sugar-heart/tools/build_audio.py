@@ -5,7 +5,7 @@
 import sys, os, json, numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.dirname(HERE)
 model, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-FPS, SR, TOTAL = 30, 48000, 30.0
+FPS, SR, TOTAL = 30, 48000, 30.0                   # TOTAL is cut to the voice + 1.3 s below (end card short)
 SID, SPEED, LEAD, GAP = 6, 1.0, 0.35, 0.32          # am_michael: calm adult male
 import sherpa_onnx
 tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
@@ -19,6 +19,7 @@ for l in lines:
 N = int(TOTAL * SR); voice = np.zeros(N, np.float32); starts, t = [], LEAD
 for x in clips: starts.append(t); voice[int(t * SR): int(t * SR) + len(x)] += x; t += len(x) / SR + GAP
 assert t - GAP < TOTAL - 0.8, f'voice runs {t:.2f} s'
+TOTAL = min(TOTAL, np.ceil((t - GAP + 1.3) * FPS) / FPS); N = int(TOTAL * SR); voice = voice[:N]
 # scene starts: each scene begins 0.25 s before its line (the picture leads the word); scene 1 at 0
 scenes = [0] + [int(round((s - 0.25) * FPS)) for s in starts[1:]]
 ends = [int(round((s + len(c) / SR) * FPS)) for s, c in zip(starts, clips)]
@@ -81,11 +82,8 @@ if os.path.isdir(REAL):
     sfx[:] = 0; mus[:] = 0                         # the synth layers above become the fallback only
     hb = cut_peak(load('heartbeat-stethoscope.mp3'), 0.12, 0.55)
     for b in beats: add(sfx, 0.95 * hb, b - 0.12)  # the real lub-dub on every beat of the score
-    sc = load('rough-scrape.mp3'); sc /= np.abs(sc).max() + 1e-9
-    for b in beats:
-        if s[1] <= b < s[3]: add(sfx, 0.32 * sc[: int(0.45 * SR)] * env(int(0.45 * SR), 0.02, 0.18)[: len(sc[: int(0.45 * SR)])], b + 0.05)
-    wa = load('gentle-water.mp3'); wa /= np.abs(wa).max() + 1e-9; n = int((s[2] - s[1]) * SR)
-    seg = np.resize(wa, n) * np.minimum(1, np.minimum(np.arange(n) / (0.4 * SR), (n - np.arange(n)) / (0.4 * SR))); add(sfx, 0.22 * seg, s[1])
+    wa = load('gentle-water.mp3'); wa /= np.abs(wa).max() + 1e-9; n = int(s[2] * SR)
+    seg = np.resize(wa, n) * np.minimum(1, np.minimum(np.arange(n) / (0.4 * SR), (n - np.arange(n)) / (0.4 * SR))); add(sfx, 0.18 * seg, 0)
     bp = cut_peak(load('hospital-monitor.mp3'), 0.02, 0.16)
     for k, b in enumerate(beats):               # monitor: steady, skipping while the nerve is hurt, steady again after the good news
         if s[3] - 1 <= b < s[3] or b >= s[4]: add(sfx, 0.22 * bp, b)
